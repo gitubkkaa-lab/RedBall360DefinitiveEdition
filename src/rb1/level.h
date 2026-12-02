@@ -121,6 +121,7 @@ private:
 	float playerStartX = 0, playerStartY = 0;
 	Channel ballDieSoundChannel, ballJumpSoundChannel, levelSoundChannel;
 	DisplayObject dummy_;
+	bool nan_logged_ = false;
 };
 
 // ClockDisp: the speedrun clock; counts frames and delivers the win and death delays.

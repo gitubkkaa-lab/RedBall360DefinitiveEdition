@@ -88,10 +88,7 @@ bool Library::load(const std::string &dir) {
 			im->ox = (float)atof(f[8].c_str());
 			im->oy = (float)atof(f[9].c_str());
 			im->zoom = (float)atof(f[10].c_str());
-			im->u0 = im->px / (float)page_size;
-			im->v0 = im->py / (float)page_size;
-			im->u1 = (im->px + im->pw) / (float)page_size;
-			im->v1 = (im->py + im->ph) / (float)page_size;
+			// texture coordinates once the page's size is known (pages of big images have their own)
 			imgs.push_back({cid, frame, im.get()});
 			images_.push_back(std::move(im));
 		} else if (f[0] == "SYM") {
@@ -157,10 +154,15 @@ bool Library::load(const std::string &dir) {
 			textures_.push_back(0);
 			continue;
 		}
-		// alpha masks of small images, for hit tests against the shape
 		for (auto &k : imgs) {
 			Image *im = k.img;
-			if (im->page != p || (size_t)im->pw * im->ph > 300 * 300) continue;
+			if (im->page != p) continue;
+			im->u0 = im->px / (float)w;
+			im->v0 = im->py / (float)h;
+			im->u1 = (im->px + im->pw) / (float)w;
+			im->v1 = (im->py + im->ph) / (float)h;
+			// alpha masks of small images, for hit tests against the shape
+			if ((size_t)im->pw * im->ph > 300 * 300) continue;
 			im->mask.resize((size_t)im->pw * im->ph);
 			for (int y = 0; y < im->ph; y++)
 				for (int x = 0; x < im->pw; x++)
