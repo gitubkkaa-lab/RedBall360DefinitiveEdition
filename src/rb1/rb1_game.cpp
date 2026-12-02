@@ -1,0 +1,228 @@
+#include "rb1_game.h"
+#include "../engine/audio.h"
+#include "../engine/display.h"
+#include "../engine/gfx.h"
+#include "../engine/platform.h"
+#include "../engine/ui.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
+namespace rb1 {
+
+static int load_sound(const char *name) { return audio::load(std::string("rb1/sounds/") + name + ".wav"); }
+
+int Rb1Game::saved_level() const {
+	std::string s;
+	if (!plat::load_save("rb1", s)) return 0;
+	int level = 0;
+	sscanf(s.c_str(), "level=%d", &level);
+	return level > 1 && level <= kLevels ? level : 0;
+}
+
+void Rb1Game::save_progress(int level) {
+	char buf[64];
+	snprintf(buf, sizeof buf, "level=%d\nbest=%d\n", level, best_frames_);
+	plat::store_save("rb1", buf);
+}
+
+bool Rb1Game::start(bool continue_progress) {
+	if (!lib_.load("rb1")) return false;
+	snd.ballDie = load_sound("BallDieSound");
+	snd.ballJump = load_sound("BallJumpSound");
+	snd.ballDown = load_sound("BallDownSound");
+	snd.level = load_sound("LevelSound");
+	snd.checkBox = load_sound("CheckBoxSound");
+	snd.jumpPlatform = load_sound("JumpPlatformSound");
+	snd.car = load_sound("CarSound");
+	snd.train = load_sound("TrainSound");
+	snd.bell = load_sound("sfxBell");
+	sky_ = DisplayObject::create(&lib_, 723);
+	if (sky_) {
+		sky_->set_x(275);
+		sky_->set_y(200);
+	}
+	std::string s;
+	if (plat::load_save("rb1", s)) {
+		const char *b = strstr(s.c_str(), "best=");
+		if (b) best_frames_ = atoi(b + 5);
+	}
+	completed_ = exit_ = pause_ = quit_ = false;
+	soundIs = true;
+	// Game(): the clock runs from the level entered; level 1 starts it on the first key
+	Level::beginFlag = true;
+	Level::lastCheckNum = 0;
+	ResetLevelStatics();
+	m_currId = continue_progress && saved_level() ? saved_level() : 1;
+	entered = m_currId;
+	clockDisp.lastLevelCompleted = 0;
+	clockDisp.reset();
+	if (entered != 1) clockDisp.unpause();
+	SetLevel(m_currId);
+	return true;
+}
+
+void Rb1Game::stop() {
+	delete level_;
+	level_ = nullptr;
+	delete sky_;
+	sky_ = nullptr;
+	audio::unload_all();
+	lib_.unload();
+}
+
+void Rb1Game::SetLevel(int id) {
+	delete level_;
+	level_ = nullptr;
+	m_currId = id;
+	level_ = CreateLevel(&lib_, id);
+}
+
+// R: restart the level (from the last checkpoint)
+void Rb1Game::Restart() {
+	SetLevel(m_currId);
+	if (m_currId == entered && Level::lastCheckNum == 0) {
+		clockDisp.reset();
+		if (m_currId != 1) clockDisp.unpause();
+		Level::beginFlag = true;
+	}
+}
+
+void Rb1Game::SetPause(bool p) {
+	pause_ = p;
+	menu_sel_ = 0;
+	if (pause_) {
+		level_->OutControl();
+		beforePauseSoundIs = soundIs;
+	} else {
+		level_->SetControl();
+	}
+}
+
+void Rb1Game::tick(const Input &in) {
+	if (!level_) return;
+	if (completed_) {
+		if (++finish_frames_ > 31 * 4 || in.hit(BTN_A) || in.hit(BTN_START)) exit_ = true;
+		return;
+	}
+	if (quit_) {
+		if (in.hit(BTN_A)) {
+			exit_ = true; // Game.ExitGame
+			Level::lastCheckNum = 0;
+			ResetLevelStatics();
+		}
+		if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
+			quit_ = false;
+			level_->SetControl();
+		}
+		return;
+	}
+	if (pause_) {
+		if (in.hit(BTN_UP)) menu_sel_ = (menu_sel_ + 3) % 4;
+		if (in.hit(BTN_DOWN)) menu_sel_ = (menu_sel_ + 1) % 4;
+		int choose = in.hit(BTN_A) ? menu_sel_ : -1;
+		if (in.hit(BTN_START) || in.hit(BTN_B)) choose = 0;
+		if (in.hit(BTN_X)) choose = 1;
+		if (in.hit(BTN_Y)) choose = 2;
+		if (in.hit(BTN_BACK)) choose = 3;
+		if (choose == 0) SetPause(false);
+		if (choose == 1) {
+			SetPause(false);
+			Restart();
+		}
+		if (choose == 2) soundIs = !soundIs;
+		if (choose == 3) {
+			pause_ = false;
+			quit_ = true;
+		}
+		return;
+	}
+	if (in.hit(BTN_START)) {
+		SetPause(true);
+		return;
+	}
+	if (in.hit(BTN_BACK)) {
+		level_->OutControl();
+		quit_ = true;
+		return;
+	}
+	if (in.hit(BTN_X)) Restart();
+	if (in.hit(BTN_Y)) soundIs = !soundIs;
+
+	// keyboard events, as the level listened for them
+	struct Map { Button b; int key; } map[] = {{BTN_LEFT, Level::KEY_LEFT}, {BTN_RIGHT, Level::KEY_RIGHT}, {BTN_UP, Level::KEY_UP}, {BTN_A, Level::KEY_UP}};
+	bool jump_now = in.held(BTN_UP) || in.held(BTN_A);
+	for (auto &m : map) {
+		if (in.hit(m.b)) level_->KeyDown(m.key);
+	}
+	if (!in.held(BTN_LEFT)) level_->KeyUp(Level::KEY_LEFT);
+	if (!in.held(BTN_RIGHT)) level_->KeyUp(Level::KEY_RIGHT);
+	if (!jump_now) level_->KeyUp(Level::KEY_UP);
+	// a level started while a direction is held still moves, as key repeat did in Flash
+	if (in.held(BTN_LEFT)) level_->KeyDown(Level::KEY_LEFT);
+	if (in.held(BTN_RIGHT)) level_->KeyDown(Level::KEY_RIGHT);
+	if (jump_now) level_->KeyDown(Level::KEY_UP);
+
+	level_->m_sprite->advance();
+	clockDisp.Update();
+	level_->Update();
+	if (level_->Win()) {
+		++m_currId;
+		Level::lastCheckNum = 0;
+		if (m_currId <= kLevels) {
+			save_progress(m_currId);
+			SetLevel(m_currId);
+		} else {
+			// the whole game in one run: keep the best time
+			if (entered == 1 && (best_frames_ == 0 || clockDisp.frames < best_frames_)) best_frames_ = clockDisp.frames;
+			save_progress(1);
+			completed_ = true;
+			finish_frames_ = 0;
+			ResetLevelStatics();
+		}
+	} else if (level_->Lose()) {
+		SetLevel(m_currId);
+	}
+}
+
+void Rb1Game::render() {
+	gfx::begin_frame(0x000000);
+	Matrix view = ui::stage_view();
+	if (sky_) sky_->render(view, 1, nullptr);
+	if (level_) level_->m_sprite->render(view, (pause_ || quit_) ? 0.5f : 1.0f, nullptr);
+	float s = ui::kStageScale;
+	// ClockDisp: in Flash at (30, 29) over the level; here in the corner, clear of level titles
+	(void)s;
+	draw_rect(20, 18, ui::mono.measure(clockDisp.text, 30) + 28, 46, 0x90FFFFFF);
+	ui::mono.draw(clockDisp.text, 34, 24, 30, 0xFF000000);
+	char buf[64];
+	snprintf(buf, sizeof buf, "Fase %d/%d", m_currId > kLevels ? kLevels : m_currId, kLevels);
+	ui::font.draw(buf, 1280 - 40, 40, 34, 0xFF222222, 2);
+	if (!soundIs) ui::font.draw("Som desligado (Y)", 1280 - 40, 80, 24, 0xFF444444, 2);
+	ui::font.draw("A pular   X reiniciar   START pausa   BACK sair", 640, 690, 24, 0x99222222, 1);
+	if (pause_) {
+		ui::panel(390, 170, 500, 380);
+		ui::font.draw("PAUSA", 640, 200, 52, 0xFF000000, 1);
+		const char *items[4] = {"Continuar", "Reiniciar fase  (X)", soundIs ? "Som: ligado  (Y)" : "Som: desligado  (Y)", "Sair para o launcher"};
+		for (int i = 0; i < 4; i++) {
+			unsigned c = i == menu_sel_ ? 0xFFD00000 : 0xFF1A2A55;
+			if (i == menu_sel_) ui::font.draw(">", 450, 290 + i * 60, 40, c);
+			ui::font.draw(items[i], 640, 290 + i * 60, 40, c, 1);
+		}
+	}
+	if (quit_) {
+		ui::panel(340, 260, 600, 200);
+		ui::font.draw("Quer mesmo sair?", 640, 290, 50, 0xFF000000, 1);
+		ui::font.draw("(A) Sim     (B) N\xC3\xA3o", 640, 380, 40, 0xFF1A2A55, 1);
+	}
+	if (completed_) {
+		ui::panel(290, 200, 700, 320);
+		ui::font.draw("Red Ball conclu\xC3\xAD" "do!", 640, 230, 56, 0xFFD00000, 1);
+		ui::font.draw(clockDisp.text, 640, 330, 44, 0xFF000000, 1);
+		if (best_frames_) ui::font.draw("Melhor tempo: " + ClockDisp::cvt(best_frames_), 640, 400, 34, 0xFF333333, 1);
+	}
+	gfx::end_frame();
+}
+
+} // namespace rb1

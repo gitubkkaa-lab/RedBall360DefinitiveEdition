@@ -1,0 +1,192 @@
+#include "library.h"
+#include "gfx.h"
+#include "platform.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <sstream>
+
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#define STBI_NO_STDIO
+#include "stb_image.h"
+
+Matrix Matrix::operator*(const Matrix &m) const {
+	Matrix r;
+	r.a = a * m.a + c * m.b;
+	r.b = b * m.a + d * m.b;
+	r.c = a * m.c + c * m.d;
+	r.d = b * m.c + d * m.d;
+	r.tx = a * m.tx + c * m.ty + tx;
+	r.ty = b * m.tx + d * m.ty + ty;
+	return r;
+}
+
+Matrix Matrix::inverse() const {
+	Matrix r;
+	float det = a * d - b * c;
+	if (det == 0) return r;
+	float id = 1.0f / det;
+	r.a = d * id;
+	r.b = -b * id;
+	r.c = -c * id;
+	r.d = a * id;
+	r.tx = -(r.a * tx + r.c * ty);
+	r.ty = -(r.b * tx + r.d * ty);
+	return r;
+}
+
+bool load_png(const std::string &path, int &w, int &h, std::vector<uint8_t> &rgba) {
+	std::vector<uint8_t> file;
+	if (!plat::read_file(path, file)) return false;
+	int n = 0;
+	unsigned char *px = stbi_load_from_memory(file.data(), (int)file.size(), &w, &h, &n, 4);
+	if (!px) return false;
+	rgba.assign(px, px + (size_t)w * h * 4);
+	stbi_image_free(px);
+	return true;
+}
+
+static std::vector<std::string> split(const std::string &s) {
+	std::vector<std::string> out;
+	std::istringstream is(s);
+	std::string t;
+	while (is >> t) out.push_back(t);
+	return out;
+}
+
+bool Library::load(const std::string &dir) {
+	unload();
+	dir_ = dir;
+	std::vector<uint8_t> text;
+	if (!plat::read_file(dir + "/scene.txt", text)) {
+		plat::log("library: no %s/scene.txt", dir.c_str());
+		return false;
+	}
+	std::string all(text.begin(), text.end());
+	std::istringstream lines(all);
+	std::string line;
+	int pages = 0, page_size = 2048;
+	Symbol *cur = nullptr;
+	int frame_hint = 0;
+	struct ImgKey { int cid, frame; Image *img; };
+	std::vector<ImgKey> imgs;
+	while (std::getline(lines, line)) {
+		auto f = split(line);
+		if (f.empty()) continue;
+		if (f[0] == "PAGES") {
+			pages = atoi(f[1].c_str());
+			page_size = atoi(f[2].c_str());
+		} else if (f[0] == "IMG") {
+			auto im = std::make_unique<Image>();
+			int cid = atoi(f[1].c_str()), frame = atoi(f[2].c_str());
+			im->page = atoi(f[3].c_str());
+			im->px = atoi(f[4].c_str());
+			im->py = atoi(f[5].c_str());
+			im->pw = atoi(f[6].c_str());
+			im->ph = atoi(f[7].c_str());
+			im->ox = (float)atof(f[8].c_str());
+			im->oy = (float)atof(f[9].c_str());
+			im->zoom = (float)atof(f[10].c_str());
+			im->u0 = im->px / (float)page_size;
+			im->v0 = im->py / (float)page_size;
+			im->u1 = (im->px + im->pw) / (float)page_size;
+			im->v1 = (im->py + im->ph) / (float)page_size;
+			imgs.push_back({cid, frame, im.get()});
+			images_.push_back(std::move(im));
+		} else if (f[0] == "SYM") {
+			Symbol &s = symbols_[atoi(f[1].c_str())];
+			s.id = atoi(f[1].c_str());
+			s.container = f[2] == "C";
+			s.frames = atoi(f[3].c_str());
+			s.bounds = {(float)atof(f[4].c_str()), (float)atof(f[5].c_str()), (float)atof(f[6].c_str()), (float)atof(f[7].c_str())};
+			s.cls = f[8] == "-" ? "" : f[8];
+			if (!s.cls.empty()) classes_[s.cls] = s.id;
+			s.images.assign(s.frames, nullptr);
+			if (s.container) s.display.resize(s.frames);
+			s.labels.resize(s.frames);
+			cur = &s;
+		} else if (f[0] == "FRAME" && cur) {
+			int fi = atoi(f[1].c_str());
+			if (fi < (int)cur->labels.size()) cur->labels[fi] = f[2] == "-" ? "" : f[2];
+		} else if (f[0] == "CHILD" && cur && cur->container && f.size() >= 12) {
+			Placement p;
+			p.depth = atoi(f[1].c_str());
+			p.character = atoi(f[2].c_str());
+			p.ratio = atoi(f[3].c_str());
+			p.m.a = (float)atof(f[4].c_str());
+			p.m.b = (float)atof(f[5].c_str());
+			p.m.c = (float)atof(f[6].c_str());
+			p.m.d = (float)atof(f[7].c_str());
+			p.m.tx = (float)atof(f[8].c_str());
+			p.m.ty = (float)atof(f[9].c_str());
+			p.name = f[10] == "-" ? "" : f[10];
+			if (f[11] != "-") {
+				int v[8] = {256, 256, 256, 256, 0, 0, 0, 0};
+				sscanf(f[11].c_str(), "%d,%d,%d,%d,%d,%d,%d,%d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7]);
+				p.has_cx = true;
+				for (int i = 0; i < 4; i++) {
+					p.mul[i] = v[i] / 256.0f;
+					p.add[i] = v[4 + i] / 255.0f;
+				}
+			}
+			// the last FRAME line names the frame these belong to
+			if (frame_hint < (int)cur->display.size()) cur->display[frame_hint].push_back(p);
+		} else if (f[0] == "CLASS") {
+			classes_[f[1]] = atoi(f[2].c_str());
+		}
+		if (f[0] == "FRAME") frame_hint = atoi(f[1].c_str());
+		if (f[0] == "SYM") frame_hint = 0;
+	}
+	// attach images to symbols
+	for (auto &k : imgs) {
+		auto it = symbols_.find(k.cid);
+		if (it == symbols_.end()) continue;
+		Symbol &s = it->second;
+		if (k.frame < (int)s.images.size()) s.images[k.frame] = k.img;
+		s.ratio_images[k.frame] = k.img;
+	}
+	// pages
+	for (int p = 0; p < pages; p++) {
+		int w = 0, h = 0;
+		std::vector<uint8_t> px;
+		char name[64];
+		snprintf(name, sizeof name, "/atlas%d.png", p);
+		if (!load_png(dir + name, w, h, px)) {
+			plat::log("library: can't read %s%s", dir.c_str(), name);
+			textures_.push_back(0);
+			continue;
+		}
+		// alpha masks of small images, for hit tests against the shape
+		for (auto &k : imgs) {
+			Image *im = k.img;
+			if (im->page != p || (size_t)im->pw * im->ph > 300 * 300) continue;
+			im->mask.resize((size_t)im->pw * im->ph);
+			for (int y = 0; y < im->ph; y++)
+				for (int x = 0; x < im->pw; x++)
+					im->mask[(size_t)y * im->pw + x] = px[((size_t)(im->py + y) * w + im->px + x) * 4 + 3];
+		}
+		textures_.push_back(gfx::create_texture(w, h, px.data()));
+	}
+	plat::log("library %s: %d symbols, %d images, %d pages", dir.c_str(), (int)symbols_.size(), (int)images_.size(), pages);
+	return true;
+}
+
+void Library::unload() {
+	for (int t : textures_)
+		if (t) gfx::destroy_texture(t);
+	textures_.clear();
+	images_.clear();
+	symbols_.clear();
+	classes_.clear();
+}
+
+Symbol *Library::symbol(int id) {
+	auto it = symbols_.find(id);
+	return it == symbols_.end() ? nullptr : &it->second;
+}
+
+Symbol *Library::by_class(const std::string &cls) {
+	auto it = classes_.find(cls);
+	return it == classes_.end() ? nullptr : symbol(it->second);
+}

@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Converts a Flash game (SWF) into data the native engine loads.
+
+Steps: SWF -> XML (JPEXS) -> display tree; symbols that are small enough are "baked"
+(rendered by JPEXS's own renderer, filters and text included) into images, the rest
+stay containers whose children are placed at run time. Images are packed into
+2048x2048 atlas pages. Output: <out>/atlasN.png, <out>/scene.txt, <out>/sounds/*.wav
+
+usage: build_assets.py <game.swf> <outdir> [--roots Class1,Class2,...]
+"""
+import os, sys, subprocess, pickle, argparse, glob, shutil
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import swfparse
+
+ap = argparse.ArgumentParser()
+ap.add_argument('swf'); ap.add_argument('out')
+ap.add_argument('--roots', default='')
+ap.add_argument('--extra', default='', help='more character ids to include')
+ap.add_argument('--zoom', type=float, default=2.0)
+ap.add_argument('--jpexs', default=os.environ.get('JPEXS_DIR', '/tmp/claude-0/jpexs/dist'))
+ap.add_argument('--maxbake', type=float, default=1000.0, help='max size in stage px of a baked symbol')
+ap.add_argument('--page', type=int, default=2048)
+args = ap.parse_args()
+
+out = os.path.abspath(args.out); os.makedirs(out, exist_ok=True)
+work = os.path.join(out, '_work'); os.makedirs(work, exist_ok=True)
+CP = os.path.join(args.jpexs, 'lib', '*')
+FFDEC = os.path.join(args.jpexs, 'ffdec-cli.jar')
+
+def run(cmd):
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode: print(r.stdout); raise SystemExit('failed: %s' % cmd)
+    return r.stdout
+
+# --- 1. parse
+xml = os.path.join(work, 'swf.xml')
+if not os.path.exists(xml):
+    run(['java', '-jar', FFDEC, '-swf2xml', args.swf, xml])
+chars, symbols, main = swfparse.load(xml)
+classes = {v: k for k, v in symbols.items()}
+
+jdir = os.path.join(work, 'java'); os.makedirs(jdir, exist_ok=True)
+for j in ('Render.java', 'Rects.java'):
+    shutil.copy(os.path.join(HERE, j), jdir)
+if not os.path.exists(os.path.join(jdir, 'Render.class')):
+    run(['javac', '-cp', CP, '-d', jdir, os.path.join(jdir, 'Render.java'), os.path.join(jdir, 'Rects.java')])
+
+def jrender(jobs):
+    jf = os.path.join(work, 'jobs.txt'); of = os.path.join(work, 'jobs.out')
+    open(jf, 'w').write('\n'.join(jobs) + '\n')
+    run(['java', '-cp', CP + ':' + jdir, 'Render', args.swf, str(args.zoom), jf, of])
+    res = []
+    for l in open(of):
+        if l.startswith('ERR'): print(l.strip()); res.append(None); continue
+        res.append(l.split())
+    return res
+
+# --- 2. bounds (with filters: display rects; plain: hit-test bounds)
+rects = {}
+for l in run(['java', '-cp', CP + ':' + jdir, 'Rects', args.swf]).splitlines():
+    p = l.split()
+    if p and p[0] == 'sprite': rects[int(p[1])] = [int(x) / 20 for x in p[2:6]]
+for cid, ch in chars.items():
+    if 'bounds' in ch and cid not in rects: rects[cid] = ch['bounds']
+plain = {}
+bjobs = ['bounds %d' % cid for cid, ch in chars.items() if ch['kind'] in ('sprite', 'shape', 'text', 'stext', 'morph', 'button')]
+for r in jrender(bjobs):
+    if r and r[0] == 'bounds': plain[int(r[1])] = [int(x) / 20 for x in r[2:6]]
+
+# --- 3. decide baked vs container
+animated_memo = {}
+def animated(cid):
+    if cid in animated_memo: return animated_memo[cid]
+    ch = chars.get(cid, {})
+    res = False
+    if ch.get('kind') == 'sprite':
+        if len(ch['frames']) > 1: res = True
+        else:
+            for e in ch['frames'][0]['dl'].values():
+                if 'char' in e and animated(e['char']): res = True
+    animated_memo[cid] = res
+    return res
+
+def size(cid):
+    r = rects.get(cid)
+    if not r: return 0
+    return max(r[2] - r[0], r[3] - r[1])
+
+roots = set()
+for name, cid in symbols.items():
+    if name.startswith('Levels.') or name in args.roots.split(','): roots.add(cid)
+FORCE_CONTAINER = set(roots)
+
+baked = {}      # cid -> [ (frame, ratio) ]
+containers = set()
+def visit(cid, depth=0):
+    ch = chars.get(cid)
+    if ch is None: return
+    k = ch['kind']
+    if k == 'sprite':
+        nf = len(ch['frames'])
+        if cid in containers or cid in baked: return
+        single_with_anim = nf == 1 and animated(cid)
+        if cid in FORCE_CONTAINER or size(cid) > args.maxbake or single_with_anim:
+            containers.add(cid)
+            for f in ch['frames']:
+                for e in f['dl'].values():
+                    if 'char' in e:
+                        visit(e['char'], depth + 1)
+                        if chars.get(e['char'], {}).get('kind') == 'morph':
+                            baked.setdefault(e['char'], set()).add(e.get('ratio', 0))
+        else:
+            baked[cid] = set(range(nf))
+    elif k in ('shape', 'text', 'stext', 'button'):
+        baked.setdefault(cid, set()).add(0)
+    elif k == 'morph':
+        baked.setdefault(cid, set()).add(0)
+
+for r in sorted(roots): visit(r)
+for e in args.extra.split(','):
+    if e: visit(int(e))
+for name in ('PlayerBox', 'PlayerDiePart', 'Shipik', 'Ships10', 'BackGround'):
+    if name in symbols: visit(symbols[name])
+print('containers', len(containers), 'baked', len(baked), 'images', sum(len(v) for v in baked.values()))
+
+# --- 4. render baked images
+imgdir = os.path.join(work, 'img'); os.makedirs(imgdir, exist_ok=True)
+jobs = []; keys = []
+for cid in sorted(baked):
+    s = size(cid) or 1
+    z = min(args.zoom, 2000.0 / s)
+    for f in sorted(baked[cid]):
+        fn = os.path.join(imgdir, '%d_%d.png' % (cid, f))
+        jobs.append('%d %d %s %g' % (cid, f, fn, z)); keys.append((cid, f, z))
+res = jrender(jobs)
+images = []   # (cid, frame, path, ox, oy, zoom, w, h)
+for (cid, f, z), r in zip(keys, res):
+    if r is None: continue
+    images.append([cid, f, r[0], int(r[1]) / 20, int(r[2]) / 20, z, int(r[3]), int(r[4])])
+
+# --- 5. trim transparent borders and pack into atlas pages (shelf packer, tallest first)
+P = args.page; PAD = 2
+order = []
+for im in images:
+    pic = Image.open(im[2]).convert('RGBA')
+    bb = pic.getbbox()
+    if bb is None: bb = (0, 0, 1, 1)
+    pic = pic.crop(bb)
+    im[3] += bb[0] / im[5]; im[4] += bb[1] / im[5]
+    im[6], im[7] = pic.size
+    order.append((im, pic))
+class Skyline:
+    """Skyline bottom-left packer for one page."""
+    def __init__(self, w, h): self.w, self.h, self.sky = w, h, [(0, 0, w)]   # (x, y, width)
+    def fit(self, i, w, h):
+        x, y = self.sky[i][0], self.sky[i][1]
+        if x + w > self.w: return None
+        rem, j = w, i
+        while rem > 0:
+            if j >= len(self.sky): return None
+            y = max(y, self.sky[j][1])
+            if y + h > self.h: return None
+            rem -= self.sky[j][2]; j += 1
+        return y
+    def insert(self, w, h):
+        best = None
+        for i in range(len(self.sky)):
+            y = self.fit(i, w, h)
+            if y is not None and (best is None or y + h < best[0] + best[2] or (y + h == best[0] + best[2] and self.sky[i][0] < best[1])):
+                best = (y, self.sky[i][0], h, i)
+        if best is None: return None
+        y, x, _, i = best
+        new = [(x, y + h, w)]
+        rest = []
+        for (sx, sy, sw) in self.sky:
+            if sx + sw <= x or sx >= x + w: rest.append((sx, sy, sw)); continue
+            if sx < x: rest.append((sx, sy, x - sx))
+            if sx + sw > x + w: rest.append((x + w, sy, sx + sw - x - w))
+        sky = sorted(rest + new)
+        merged = []
+        for seg in sky:
+            if merged and merged[-1][1] == seg[1] and merged[-1][0] + merged[-1][2] == seg[0]:
+                merged[-1] = (merged[-1][0], seg[1], merged[-1][2] + seg[2])
+            else: merged.append(seg)
+        self.sky = merged
+        return x, y
+order.sort(key=lambda t: -(t[1].size[1] * 4096 + t[1].size[0]))
+pages = []; packers = []
+placed = {}
+for im, pic in order:
+    w, h = pic.size[0] + PAD, pic.size[1] + PAD
+    pos = None
+    for pi, pk in enumerate(packers):
+        pos = pk.insert(w, h)
+        if pos: break
+    if not pos:
+        packers.append(Skyline(P - PAD, P - PAD)); pages.append(Image.new('RGBA', (P, P), (0, 0, 0, 0)))
+        pi = len(packers) - 1; pos = packers[pi].insert(w, h)
+    x, y = pos
+    pages[pi].paste(pic, (x + PAD, y + PAD))
+    placed[(im[0], im[1])] = (pi, x + PAD, y + PAD, pic.size[0], pic.size[1], im[3], im[4], im[5])
+assert len(placed) == len(order), 'not every image packed'
+for f in glob.glob(os.path.join(out, 'atlas*.png')): os.remove(f)
+for i, p in enumerate(pages):
+    # premultiplied alpha, so bilinear filtering doesn't bleed dark fringes
+    px = p.load()
+    for yy in range(P):
+        for xx in range(P):
+            r, g, b, a = px[xx, yy]
+            if a == 0: px[xx, yy] = (0, 0, 0, 0)
+            elif a < 255: px[xx, yy] = (r * a // 255, g * a // 255, b * a // 255, a)
+    p.save(os.path.join(out, 'atlas%d.png' % i), optimize=True)
+print('atlas pages', len(pages))
+
+# --- 6. scene description
+L = []
+L.append('PAGES %d %d' % (len(pages), P))
+for (cid, f), (pg, x, y, w, h, ox, oy, z) in sorted(placed.items()):
+    L.append('IMG %d %d %d %d %d %d %d %.3f %.3f %.4f' % (cid, f, pg, x, y, w, h, ox, oy, z))
+def fmt_m(m): return ' '.join('%.5f' % v for v in (m or [1, 0, 0, 1, 0, 0]))
+for cid in sorted(set(list(containers) + list(baked))):
+    ch = chars[cid]
+    b = plain.get(cid, rects.get(cid, [0, 0, 0, 0]))
+    nf = len(ch['frames']) if ch['kind'] == 'sprite' else 1
+    kind = 'C' if cid in containers else 'B'
+    L.append('SYM %d %s %d %.2f %.2f %.2f %.2f %s' % (cid, kind, nf, b[0], b[1], b[2], b[3], classes.get(cid, '-')))
+    if cid in containers:
+        for fi, fr in enumerate(ch['frames']):
+            L.append('FRAME %d %s' % (fi, fr['label'] or '-'))
+            for d in sorted(fr['dl']):
+                e = fr['dl'][d]
+                if 'char' not in e or 'clip' in e: continue
+                cx = e.get('cx')
+                cxs = '-'
+                if cx:
+                    mul = [cx.get(k, 256) if cx['hasMult'] else 256 for k in ('redMultTerm', 'greenMultTerm', 'blueMultTerm', 'alphaMultTerm')]
+                    add = [cx.get(k, 0) if cx['hasAdd'] else 0 for k in ('redAddTerm', 'greenAddTerm', 'blueAddTerm', 'alphaAddTerm')]
+                    cxs = ','.join(str(v) for v in mul + add)
+                L.append('CHILD %d %d %d %s %s %s' % (d, e['char'], e.get('ratio', 0), fmt_m(e.get('m')), e.get('name') or '-', cxs))
+for name, cid in sorted(symbols.items()):
+    L.append('CLASS %s %d' % (name, cid))
+open(os.path.join(out, 'scene.txt'), 'w').write('\n'.join(L) + '\n')
+
+# --- 7. sounds -> 16-bit PCM wav (mono for effects, keeps native rate)
+sdir = os.path.join(out, 'sounds'); os.makedirs(sdir, exist_ok=True)
+sw = os.path.join(work, 'sounds')
+if not os.path.isdir(sw):
+    run(['java', '-jar', FFDEC, '-export', 'sound', sw, args.swf])
+for f in glob.glob(os.path.join(sw, 'sounds', '*.mp3')) + glob.glob(os.path.join(sw, 'sounds', '*.wav')):
+    base = os.path.splitext(os.path.basename(f))[0]
+    if '_' not in base: continue
+    name = base.split('_', 1)[1]
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f, '-ac', '2', '-ar', '48000', '-sample_fmt', 's16', os.path.join(sdir, name + '.wav')])
+print('done')
