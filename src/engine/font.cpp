@@ -57,7 +57,7 @@ void Font::draw(const std::string &t, float x, float y, float size, unsigned arg
 			float x0 = x + g.bx * k, y0 = y + g.by * k, x1 = x0 + g.w * k, y1 = y0 + g.h * k;
 			float u0 = g.x / (float)tw_, v0 = g.y / (float)th_, u1 = (g.x + g.w) / (float)tw_, v1 = (g.y + g.h) / (float)th_;
 			gfx::Vertex v[4] = {{x0, y0, u0, v0, r, gg, b, a}, {x1, y0, u1, v0, r, gg, b, a}, {x1, y1, u1, v1, r, gg, b, a}, {x0, y1, u0, v1, r, gg, b, a}};
-			gfx::quad(tex_, v);
+			gfx::draw_quad(tex_, v);
 		}
 		x += g.adv * k;
 	}

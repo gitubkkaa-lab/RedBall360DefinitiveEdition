@@ -262,14 +262,14 @@ void draw_image(Library *lib, const Image *im, const Matrix &m, float alpha, con
 	for (auto &vx : v) {
 		vx.r = r * alpha; vx.g = g * alpha; vx.b = b * alpha; vx.a = alpha;
 	}
-	gfx::quad(lib->page_texture(im->page), v);
+	gfx::draw_quad(lib->page_texture(im->page), v);
 }
 
 void draw_rect(float x, float y, float w, float h, uint32_t argb) {
 	float a = ((argb >> 24) & 255) / 255.0f;
 	float r = ((argb >> 16) & 255) / 255.0f * a, g = ((argb >> 8) & 255) / 255.0f * a, b = (argb & 255) / 255.0f * a;
 	gfx::Vertex v[4] = {{x, y, 0, 0, r, g, b, a}, {x + w, y, 0, 0, r, g, b, a}, {x + w, y + h, 0, 0, r, g, b, a}, {x, y + h, 0, 0, r, g, b, a}};
-	gfx::quad(0, v);
+	gfx::draw_quad(0, v);
 }
 
 void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_in) const {
@@ -307,6 +307,6 @@ void LineLayer::render(const Matrix &view, float alpha_in, const float *) const 
 		float r = ((l.rgb >> 16) & 255) / 255.0f * a, g = ((l.rgb >> 8) & 255) / 255.0f * a, b = (l.rgb & 255) / 255.0f * a;
 		gfx::Vertex v[4] = {{x0 + nx, y0 + ny, 0, 0, r, g, b, a}, {x1 + nx, y1 + ny, 0, 0, r, g, b, a},
 			{x1 - nx, y1 - ny, 0, 0, r, g, b, a}, {x0 - nx, y0 - ny, 0, 0, r, g, b, a}};
-		gfx::quad(0, v);
+		gfx::draw_quad(0, v);
 	}
 }

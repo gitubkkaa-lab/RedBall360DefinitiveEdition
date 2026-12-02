@@ -94,7 +94,7 @@ void begin_frame(uint32_t rgb) {
 	SDL_RenderClear(renderer);
 	SDL_SetRenderDrawBlendMode(renderer, straight_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_BLEND_PREMULTIPLIED);
 }
-void quad(int texture, const Vertex q[4]) {
+void draw_quad(int texture, const Vertex q[4]) {
 	SDL_Vertex v[4];
 	for (int i = 0; i < 4; i++) {
 		v[i].position = {q[i].x, q[i].y};

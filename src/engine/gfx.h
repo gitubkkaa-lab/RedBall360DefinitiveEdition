@@ -21,7 +21,7 @@ void destroy_texture(int id);
 // Frame: begin, any number of quads, end. Quads are drawn in order.
 void begin_frame(uint32_t clear_rgb);
 // Four corners in order: top-left, top-right, bottom-right, bottom-left.
-void quad(int texture, const Vertex v[4]);
+void draw_quad(int texture, const Vertex v[4]);
 // A solid rectangle (texture 0 draws untextured).
 void end_frame();
 

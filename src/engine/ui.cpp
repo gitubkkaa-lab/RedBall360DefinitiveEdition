@@ -21,7 +21,7 @@ bool load_texture(const std::string &path, Tex &t) {
 void draw_tex(const Tex &t, float x, float y, float w, float h, float alpha, unsigned rgb) {
 	float r = ((rgb >> 16) & 255) / 255.0f * alpha, g = ((rgb >> 8) & 255) / 255.0f * alpha, b = (rgb & 255) / 255.0f * alpha;
 	gfx::Vertex v[4] = {{x, y, 0, 0, r, g, b, alpha}, {x + w, y, 1, 0, r, g, b, alpha}, {x + w, y + h, 1, 1, r, g, b, alpha}, {x, y + h, 0, 1, r, g, b, alpha}};
-	gfx::quad(t.id, v);
+	gfx::draw_quad(t.id, v);
 }
 
 void panel(float x, float y, float w, float h, unsigned argb) {
