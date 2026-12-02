@@ -167,7 +167,8 @@ void Rb1Game::tick(const Input &in) {
 	level_->m_sprite->advance();
 	clockDisp.Update();
 	level_->Update();
-	if (level_->Win()) {
+	if (level_->Win() || (plat::dev_mode && in.hit(BTN_RB))) {
+		plat::log("rb1: level %d won at %s", m_currId, clockDisp.text.c_str());
 		++m_currId;
 		Level::lastCheckNum = 0;
 		if (m_currId <= kLevels) {
@@ -182,6 +183,7 @@ void Rb1Game::tick(const Input &in) {
 			ResetLevelStatics();
 		}
 	} else if (level_->Lose()) {
+		plat::log("rb1: level %d lost", m_currId);
 		SetLevel(m_currId);
 	}
 }

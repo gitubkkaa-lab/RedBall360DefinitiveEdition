@@ -30,6 +30,7 @@ static bool straight_alpha = false;
 
 // ---- platform ----
 namespace plat {
+bool dev_mode = false;
 bool read_file(const std::string &path, std::vector<uint8_t> &out) {
 	std::ifstream f(data_dir + "/" + path, std::ios::binary);
 	if (!f) return false;
@@ -159,6 +160,7 @@ int main(int argc, char **argv) {
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--data") && i + 1 < argc) data_dir = argv[++i];
 		else if (!strcmp(argv[i], "--script") && i + 1 < argc) script_path = argv[++i];
+		else if (!strcmp(argv[i], "--dev")) plat::dev_mode = true;
 	}
 	bool headless = !script_path.empty();
 	if (headless) {
