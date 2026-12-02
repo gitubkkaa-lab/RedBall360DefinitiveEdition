@@ -1,0 +1,58 @@
+import com.jpexs.decompiler.flash.SWF;
+import com.jpexs.decompiler.flash.tags.*;
+import com.jpexs.decompiler.flash.tags.base.*;
+import com.jpexs.decompiler.flash.types.*;
+import com.jpexs.decompiler.flash.timeline.Timeline;
+import com.jpexs.decompiler.flash.exporters.commonshape.*;
+import com.jpexs.helpers.SerializableImage;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.util.*;
+// usage: Render swf zoom jobs.txt  ; jobs lines: charId frame outfile   ; prints: outfile Xmin Ymin w h  (rect twips, image px)
+// also "bounds charId" prints plain bounds (no filters)
+public class Render {
+  public static void main(String[] a) throws Exception {
+    SWF swf = new SWF(new BufferedInputStream(new FileInputStream(a[0])), false);
+    double zoom0 = Double.parseDouble(a[1]);
+    BufferedReader br = new BufferedReader(new FileReader(a[2]));
+    PrintStream out = new PrintStream(new FileOutputStream(a[3]));
+    String line;
+    while ((line = br.readLine()) != null) {
+      String[] p = line.trim().split(" ");
+      if (p.length < 2) continue;
+      try {
+      if (p[0].equals("bounds")) {
+        CharacterTag ct = swf.getCharacter(Integer.parseInt(p[1]));
+        RECT r = ((BoundedTag) ct).getRect();
+        out.println("bounds " + p[1] + " " + r.Xmin + " " + r.Ymin + " " + r.Xmax + " " + r.Ymax);
+        continue;
+      }
+      int id = Integer.parseInt(p[0]); int frame = Integer.parseInt(p[1]); String file = p[2]; double zoom = p.length > 3 ? Double.parseDouble(p[3]) : zoom0;
+      CharacterTag ct = swf.getCharacter(id);
+      BufferedImage bi; RECT rect;
+      if (ct instanceof DefineSpriteTag) {
+        Timeline tim = ((DefineSpriteTag) ct).getTimeline();
+        rect = tim.getDisplayRectWithFilters();
+        bi = SWF.frameToImageGet(tim, frame, 0, null, 0, rect, new Matrix(), null, null, zoom, true, 1).getBufferedImage();
+      } else {
+        DrawableTag dt = (DrawableTag) ct;
+        rect = dt.getRectWithFilters();
+        int w = (int) Math.ceil(rect.getWidth() * zoom / SWF.unitDivisor), h = (int) Math.ceil(rect.getHeight() * zoom / SWF.unitDivisor);
+        if (w < 1) w = 1; if (h < 1) h = 1;
+        SerializableImage img = new SerializableImage(w, h, SerializableImage.TYPE_INT_ARGB_PRE);
+        img.fillTransparent();
+        Matrix m2 = Matrix.getScaleInstance(zoom);
+        m2.translate(-rect.Xmin, -rect.Ymin);
+        dt.toImage(frame, 0, frame, new RenderContext(), img, img, false, m2, new Matrix(), m2, m2, new CXFORMWITHALPHA(), zoom, false, new ExportRectangle(rect), new ExportRectangle(rect), true, Timeline.DRAW_MODE_ALL, 0, true, 1);
+        bi = img.getBufferedImage();
+      }
+      BufferedImage conv = new BufferedImage(bi.getWidth(), bi.getHeight(), BufferedImage.TYPE_INT_ARGB);
+      conv.getGraphics().drawImage(bi, 0, 0, null);
+      ImageIO.write(conv, "png", new File(file));
+      out.println(file + " " + rect.Xmin + " " + rect.Ymin + " " + bi.getWidth() + " " + bi.getHeight());
+      } catch (Throwable e) { out.println("ERR " + line + " " + e); }
+    }
+    out.close();
+  }
+}

@@ -1,0 +1,312 @@
+#include "display.h"
+#include "gfx.h"
+#include <algorithm>
+#include <cmath>
+
+static const float kRadToDeg = 57.29577951308232f;
+
+DisplayObject::DisplayObject(Library *lib, Symbol *sym, int ratio) : lib_(lib), sym_(sym), ratio_(ratio) {
+	if (sym_ && sym_->container) build_frame(0, true);
+	if (sym_ && sym_->frames <= 1) playing_ = false;
+}
+
+DisplayObject::~DisplayObject() {
+	for (auto *c : children_) delete c;
+}
+
+DisplayObject *DisplayObject::create(Library *lib, int character, int ratio) {
+	Symbol *s = lib->symbol(character);
+	if (!s) return nullptr;
+	return new DisplayObject(lib, s, ratio);
+}
+
+DisplayObject *DisplayObject::create_class(Library *lib, const std::string &cls) {
+	Symbol *s = lib->by_class(cls);
+	if (!s) return nullptr;
+	return new DisplayObject(lib, s, 0);
+}
+
+float DisplayObject::rotation() const { return atan2f(m_.b, m_.a) * kRadToDeg; }
+float DisplayObject::scale_x() const { return sqrtf(m_.a * m_.a + m_.b * m_.b); }
+float DisplayObject::scale_y() const { return sqrtf(m_.c * m_.c + m_.d * m_.d); }
+
+void DisplayObject::set_rotation(float deg) {
+	float sx = scale_x(), sy = scale_y();
+	float r = deg / kRadToDeg;
+	float c = cosf(r), s = sinf(r);
+	m_.a = c * sx;
+	m_.b = s * sx;
+	m_.c = -s * sy;
+	m_.d = c * sy;
+}
+
+void DisplayObject::set_scale(float sx, float sy) {
+	float r = rotation() / kRadToDeg;
+	float c = cosf(r), s = sinf(r);
+	m_.a = c * sx;
+	m_.b = s * sx;
+	m_.c = -s * sy;
+	m_.d = c * sy;
+}
+
+// Rebuilds a container's children for a frame, keeping the ones at the same depth and character
+// (as Flash keeps instances across frames).
+void DisplayObject::build_frame(int frame, bool initial) {
+	if (!sym_ || !sym_->container) return;
+	const auto &dl = sym_->display[frame];
+	std::vector<DisplayObject *> keep;
+	std::vector<DisplayObject *> added_at_runtime;
+	for (auto *c : children_) {
+		if (c->depth < 0) {
+			added_at_runtime.push_back(c);
+			continue;
+		}
+		bool found = false;
+		for (auto &p : dl)
+			if (p.depth == c->depth && c->sym_ && p.character == c->sym_->id) found = true;
+		if (found) keep.push_back(c);
+		else delete c;
+	}
+	children_.clear();
+	for (auto &p : dl) {
+		DisplayObject *o = nullptr;
+		for (auto *k : keep)
+			if (k->depth == p.depth) o = k;
+		if (!o) {
+			Symbol *s = lib_->symbol(p.character);
+			if (!s) continue;
+			o = new DisplayObject(lib_, s, p.ratio);
+			o->depth = p.depth;
+			o->name = p.name;
+			o->parent = this;
+		}
+		if (initial || !o->sym_ || true) {
+			o->m_ = p.m;
+			o->ratio_ = p.ratio;
+			if (p.has_cx) {
+				for (int i = 0; i < 3; i++) o->mul[i] = p.mul[i];
+				o->alpha = p.mul[3];
+			}
+		}
+		children_.push_back(o);
+	}
+	for (auto *c : added_at_runtime) children_.push_back(c);
+}
+
+void DisplayObject::goto_and_stop(int frame) {
+	int f = std::max(0, std::min(total_frames() - 1, frame - 1));
+	if (f != frame_) {
+		frame_ = f;
+		build_frame(frame_, false);
+	}
+	playing_ = false;
+}
+
+void DisplayObject::goto_and_play(int frame) {
+	goto_and_stop(frame);
+	playing_ = total_frames() > 1;
+}
+
+void DisplayObject::advance() {
+	if (playing_ && total_frames() > 1) {
+		frame_ = (frame_ + 1) % total_frames();
+		build_frame(frame_, false);
+	}
+	for (size_t i = 0; i < children_.size(); i++) children_[i]->advance();
+}
+
+DisplayObject *DisplayObject::child(const std::string &n) const {
+	for (auto *c : children_)
+		if (c->name == n) return c;
+	return nullptr;
+}
+
+void DisplayObject::add_child(DisplayObject *o) { add_child_at(o, (int)children_.size()); }
+
+void DisplayObject::add_child_at(DisplayObject *o, int index) {
+	if (o->parent) o->parent->detach_child(o);
+	o->parent = this;
+	o->depth = -1; // added by code: kept across frame changes
+	index = std::max(0, std::min((int)children_.size(), index));
+	children_.insert(children_.begin() + index, o);
+}
+
+DisplayObject *DisplayObject::detach_child(DisplayObject *o) {
+	auto it = std::find(children_.begin(), children_.end(), o);
+	if (it == children_.end()) return nullptr;
+	children_.erase(it);
+	o->parent = nullptr;
+	return o;
+}
+
+void DisplayObject::remove_child(DisplayObject *o) {
+	if (detach_child(o)) delete o;
+}
+
+int DisplayObject::child_index(DisplayObject *o) const {
+	for (size_t i = 0; i < children_.size(); i++)
+		if (children_[i] == o) return (int)i;
+	return -1;
+}
+
+void DisplayObject::set_child_index(DisplayObject *o, int index) {
+	auto it = std::find(children_.begin(), children_.end(), o);
+	if (it == children_.end()) return;
+	children_.erase(it);
+	index = std::max(0, std::min((int)children_.size(), index));
+	children_.insert(children_.begin() + index, o);
+}
+
+void DisplayObject::for_each(const std::function<void(DisplayObject *)> &f) {
+	for (size_t i = 0; i < children_.size(); i++) f(children_[i]);
+}
+
+Matrix DisplayObject::concatenated() const {
+	Matrix m = m_;
+	for (const DisplayObject *p = parent; p; p = p->parent) m = p->m_ * m;
+	return m;
+}
+
+void DisplayObject::local_to_global(float x, float y, float &gx, float &gy) const { concatenated().apply(x, y, gx, gy); }
+
+void DisplayObject::global_to_local(float gx, float gy, float &x, float &y) const {
+	concatenated().inverse().apply(gx, gy, x, y);
+}
+
+Rect DisplayObject::local_bounds() const {
+	if (sym_) return sym_->bounds;
+	Rect r;
+	bool any = false;
+	for (auto *c : children_) {
+		Rect cb = c->local_bounds();
+		if (cb.empty()) continue;
+		float xs[4], ys[4];
+		c->m_.apply(cb.x0, cb.y0, xs[0], ys[0]);
+		c->m_.apply(cb.x1, cb.y0, xs[1], ys[1]);
+		c->m_.apply(cb.x1, cb.y1, xs[2], ys[2]);
+		c->m_.apply(cb.x0, cb.y1, xs[3], ys[3]);
+		for (int i = 0; i < 4; i++) {
+			if (!any) { r = {xs[i], ys[i], xs[i], ys[i]}; any = true; }
+			r.x0 = std::min(r.x0, xs[i]); r.y0 = std::min(r.y0, ys[i]);
+			r.x1 = std::max(r.x1, xs[i]); r.y1 = std::max(r.y1, ys[i]);
+		}
+	}
+	return r;
+}
+
+Rect DisplayObject::global_bounds() const {
+	Rect b = local_bounds();
+	Matrix m = concatenated();
+	float xs[4], ys[4];
+	m.apply(b.x0, b.y0, xs[0], ys[0]);
+	m.apply(b.x1, b.y0, xs[1], ys[1]);
+	m.apply(b.x1, b.y1, xs[2], ys[2]);
+	m.apply(b.x0, b.y1, xs[3], ys[3]);
+	Rect r = {xs[0], ys[0], xs[0], ys[0]};
+	for (int i = 1; i < 4; i++) {
+		r.x0 = std::min(r.x0, xs[i]); r.y0 = std::min(r.y0, ys[i]);
+		r.x1 = std::max(r.x1, xs[i]); r.y1 = std::max(r.y1, ys[i]);
+	}
+	return r;
+}
+
+bool DisplayObject::hit_test_object(const DisplayObject *o) const {
+	if (!o) return false;
+	return global_bounds().intersects(o->global_bounds());
+}
+
+bool DisplayObject::hit_local(float lx, float ly, bool shape) const {
+	if (!sym_) return false;
+	if (!sym_->container) {
+		const Rect &b = sym_->bounds;
+		if (lx < b.x0 || lx > b.x1 || ly < b.y0 || ly > b.y1) return false;
+		if (!shape) return true;
+		Image *im = frame_ < (int)sym_->images.size() ? sym_->images[frame_] : nullptr;
+		if (!im) return true;
+		if (im->mask.empty()) return true;
+		int px = (int)((lx - im->ox) * im->zoom), py = (int)((ly - im->oy) * im->zoom);
+		if (px < 0 || py < 0 || px >= im->pw || py >= im->ph) return false;
+		return im->mask[(size_t)py * im->pw + px] > 40;
+	}
+	for (auto *c : children_) {
+		float cx, cy;
+		c->m_.inverse().apply(lx, ly, cx, cy);
+		if (c->hit_local(cx, cy, shape)) return true;
+	}
+	return false;
+}
+
+bool DisplayObject::hit_test_point(float gx, float gy, bool shape) const {
+	float lx, ly;
+	global_to_local(gx, gy, lx, ly);
+	if (!shape) {
+		Rect b = global_bounds();
+		return gx >= b.x0 && gx <= b.x1 && gy >= b.y0 && gy <= b.y1;
+	}
+	return hit_local(lx, ly, true);
+}
+
+void draw_image(Library *lib, const Image *im, const Matrix &m, float alpha, const float *mul) {
+	if (!im || alpha <= 0.002f) return;
+	float w = im->pw / im->zoom, h = im->ph / im->zoom;
+	float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
+	gfx::Vertex v[4];
+	m.apply(im->ox, im->oy, v[0].x, v[0].y);
+	m.apply(im->ox + w, im->oy, v[1].x, v[1].y);
+	m.apply(im->ox + w, im->oy + h, v[2].x, v[2].y);
+	m.apply(im->ox, im->oy + h, v[3].x, v[3].y);
+	v[0].u = im->u0; v[0].v = im->v0;
+	v[1].u = im->u1; v[1].v = im->v0;
+	v[2].u = im->u1; v[2].v = im->v1;
+	v[3].u = im->u0; v[3].v = im->v1;
+	for (auto &vx : v) {
+		vx.r = r * alpha; vx.g = g * alpha; vx.b = b * alpha; vx.a = alpha;
+	}
+	gfx::draw_quad(lib->page_texture(im->page), v);
+}
+
+void draw_rect(float x, float y, float w, float h, uint32_t argb) {
+	float a = ((argb >> 24) & 255) / 255.0f;
+	float r = ((argb >> 16) & 255) / 255.0f * a, g = ((argb >> 8) & 255) / 255.0f * a, b = (argb & 255) / 255.0f * a;
+	gfx::Vertex v[4] = {{x, y, 0, 0, r, g, b, a}, {x + w, y, 0, 0, r, g, b, a}, {x + w, y + h, 0, 0, r, g, b, a}, {x, y + h, 0, 0, r, g, b, a}};
+	gfx::draw_quad(0, v);
+}
+
+void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_in) const {
+	if (!visible) return;
+	float a = alpha_in * alpha;
+	if (a <= 0.002f) return;
+	float m3[3];
+	for (int i = 0; i < 3; i++) m3[i] = (mul_in ? mul_in[i] : 1) * mul[i];
+	Matrix mv = view * m_;
+	if (sym_ && !sym_->container) {
+		Image *im = nullptr;
+		if (sym_->ratio_images.size() > 1 || (ratio_ && sym_->ratio_images.count(ratio_))) {
+			auto it = sym_->ratio_images.find(ratio_);
+			if (it != sym_->ratio_images.end()) im = it->second;
+		}
+		if (!im && frame_ < (int)sym_->images.size()) im = sym_->images[frame_];
+		draw_image(lib_, im, mv, a, m3);
+	}
+	for (auto *c : children_) c->render(mv, a, m3);
+}
+
+void LineLayer::render(const Matrix &view, float alpha_in, const float *) const {
+	if (!visible) return;
+	Matrix mv = view * m_;
+	for (auto &l : lines) {
+		float x0, y0, x1, y1;
+		mv.apply(l.x0, l.y0, x0, y0);
+		mv.apply(l.x1, l.y1, x1, y1);
+		float dx = x1 - x0, dy = y1 - y0, len = sqrtf(dx * dx + dy * dy);
+		if (len < 0.001f) continue;
+		float sc = sqrtf(mv.a * mv.a + mv.b * mv.b);
+		float hw = std::max(0.5f, l.width * sc * 0.5f);
+		float nx = -dy / len * hw, ny = dx / len * hw;
+		float a = alpha_in * alpha;
+		float r = ((l.rgb >> 16) & 255) / 255.0f * a, g = ((l.rgb >> 8) & 255) / 255.0f * a, b = (l.rgb & 255) / 255.0f * a;
+		gfx::Vertex v[4] = {{x0 + nx, y0 + ny, 0, 0, r, g, b, a}, {x1 + nx, y1 + ny, 0, 0, r, g, b, a},
+			{x1 - nx, y1 - ny, 0, 0, r, g, b, a}, {x0 - nx, y0 - ny, 0, 0, r, g, b, a}};
+		gfx::draw_quad(0, v);
+	}
+}

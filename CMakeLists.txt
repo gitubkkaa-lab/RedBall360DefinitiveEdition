@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.20)
+project(RedBall360 C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+	set(CMAKE_BUILD_TYPE Release)
+endif()
+
+file(GLOB BOX2D_SOURCES third_party/box2d/*/*.cpp third_party/box2d/*/*/*.cpp)
+file(GLOB GAME_SOURCES src/engine/*.cpp src/rb1/*.cpp src/launcher/*.cpp)
+
+add_library(box2d STATIC ${BOX2D_SOURCES})
+target_include_directories(box2d PUBLIC third_party/box2d)
+target_compile_definitions(box2d PUBLIC NDEBUG)
+
+add_library(game STATIC ${GAME_SOURCES})
+target_include_directories(game PUBLIC third_party third_party/box2d)
+target_link_libraries(game PUBLIC box2d)
+
+if(XSDK)
+	# Xbox 360: cmake -DCMAKE_TOOLCHAIN_FILE=<xsdk>/cmake/xsdk.cmake
+	add_executable(redball360 platform/xbox/main_xbox.cpp)
+	target_link_libraries(redball360 PRIVATE game)
+	xsdk_add_shaders(redball360 platform/xbox/sprite.vert platform/xbox/sprite.frag)
+	target_include_directories(redball360 PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+	xsdk_add_xex(redball360 TITLE_ID 0x52423630 NAME "Red Ball 360 Definitive Edition" VERSION 1.0.0.0)
+else()
+	find_package(SDL3 REQUIRED)
+	add_executable(redball360 platform/pc/main_sdl.cpp)
+	target_link_libraries(redball360 PRIVATE game SDL3::SDL3)
+endif()

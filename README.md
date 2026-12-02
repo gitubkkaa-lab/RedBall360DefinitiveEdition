@@ -1,1 +1,102 @@
-# RedBall360DefinitiveEdition
+# Red Ball 360 Definitive Edition
+
+Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência:
+
+| # | Jogo | Situação |
+|---|------|----------|
+| 1 | Red Ball (17 fases) | **jogável** |
+| 2 | Red Ball 2 | EM BREVE |
+| 3 | Red Ball 3 | EM BREVE |
+| 4 | Red Ball 4 – Volume 1 | EM BREVE |
+| 5 | Red Ball 4 – Volume 2 | EM BREVE |
+| 6 | Red Ball 4 – Volume 3 | EM BREVE |
+
+Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 10 segundos para o próximo da lista
+(A começa na hora, B volta ao launcher). Enquanto o próximo ainda estiver "em breve", a contagem termina com o aviso
+"chega em breve!" e o launcher volta com o card dele selecionado.
+
+## Rodar no Xbox 360 (RGH/JTAG)
+
+Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o console (HDD ou USB) e abra
+`default.xex` pelo seu dashboard/explorador. O progresso fica em `saves/` ao lado do `.xex`.
+
+| Controle | No launcher | No jogo |
+|---|---|---|
+| Direcional / analógico | escolher o jogo | mover a bola (cima também pula) |
+| A | jogar / continuar | pular |
+| X | novo jogo (no aviso de continuar) | reiniciar a fase (do último checkpoint) |
+| Y | – | som liga/desliga |
+| START | jogar | pausa (continuar, reiniciar, som, sair) |
+| BACK / B | voltar | sair para o launcher (pede confirmação) |
+
+O relógio de speedrun da Tournament Edition foi mantido; zerar as 17 fases numa só corrida guarda o melhor tempo.
+
+## Rodar no PC (para testar)
+
+Precisa de CMake e SDL3.
+
+```
+cmake -S . -B build/pc -DCMAKE_PREFIX_PATH=/caminho/do/SDL3
+cmake --build build/pc -j
+build/pc/redball360 --data data
+```
+
+Teclado: setas/WASD movem, Espaço/Z pula, R reinicia, M som, Enter pausa, Esc sai, F11 tela cheia. Controles USB
+funcionam como no Xbox.
+
+Modo de teste sem janela, com roteiro de teclas e screenshots (usado no desenvolvimento):
+
+```
+build/pc/redball360 --data data --script roteiro.txt [--dev]
+```
+
+Cada linha do roteiro é `tick comando argumento`: `down RIGHT`, `up RIGHT`, `tap A`, `shot saida.png`, `quit`. Com
+`--dev`, RB pula a fase atual.
+
+## Compilar o `.xex`
+
+Usa o [xsdk](https://github.com/xenosworks/xsdk): toolchain `powerpc-xsdk-elf` (GCC 15) instalada em `~/xsdk-gcc`
+pelo `tools/toolchain/build.sh` do xsdk, `make` no xsdk para a `libxsdk.a`, e `glslang` no PATH para os shaders.
+
+```
+XSDK=/caminho/do/xsdk tools/xbox/package.sh
+```
+
+Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` como `default.xex` mais `data/`).
+
+## Como funciona
+
+- `src/engine/` – motor portátil em C++: uma árvore de display que imita a do Flash (MovieClips, matrizes, quadros,
+  `hitTestObject`/`hitTestPoint`), mixer de áudio, fontes bitmap, e uma interface de renderização de quads com alfa
+  pré-multiplicado.
+- `third_party/box2d/` – Box2D 2.0 em C++, a mesma versão do Box2DFlash que o jogo usa, então a física se comporta
+  igual.
+- `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
+  ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
+  checkpoints, pausa, relógio).
+- `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
+- `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
+  alimentadora, controles pelo XAM.
+- `platform/pc/` – PC com SDL3.
+
+### Assets
+
+Os gráficos, sons e fases vêm do SWF original (`source/rb1/`), decompilado com o
+[JPEXS Free Flash Decompiler](https://github.com/jindrapetrik/jpexs-decompiler):
+
+```
+python3 tools/assets/build_assets.py source/rb1/Red_Ball_-_Tournament_Edition.swf data/rb1 \
+    --extra 723,774,803,685,686,766,681 --zoom 2 --jpexs /caminho/do/jpexs/dist
+python3 tools/assets/make_font.py Kronika.ttf 44 data/common/ui DejaVuSans-Bold.ttf
+python3 tools/assets/make_font.py DejaVuSansMono-Bold.ttf 34 data/common/mono
+python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
+```
+
+`build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048
+(`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
+
+## Próximos jogos
+
+Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 2: gerar `data/rb2` do SWF dele com o
+mesmo pipeline, portar as fases para `src/rb2/` e trocar `nullptr` pela fábrica dele em `kGames`
+(`src/launcher/app.cpp`); o card perde o "EM BREVE" sozinho.
