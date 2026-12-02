@@ -249,7 +249,10 @@ sdir = os.path.join(out, 'sounds'); os.makedirs(sdir, exist_ok=True)
 sw = os.path.join(work, 'sounds')
 if not os.path.isdir(sw):
     run(['java', '-jar', FFDEC, '-export', 'sound', sw, args.swf])
-for f in glob.glob(os.path.join(sw, 'sounds', '*.mp3')) + glob.glob(os.path.join(sw, 'sounds', '*.wav')):
+# JPEXS writes them into the folder itself (older versions into a sounds/ under it)
+found = [f for d in (sw, os.path.join(sw, 'sounds')) for e in ('*.mp3', '*.wav') for f in glob.glob(os.path.join(d, e))]
+if not found: raise SystemExit('no sounds exported from ' + args.swf)
+for f in found:
     base = os.path.splitext(os.path.basename(f))[0]
     if '_' not in base: continue
     name = base.split('_', 1)[1]

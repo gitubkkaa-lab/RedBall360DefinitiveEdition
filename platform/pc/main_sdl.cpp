@@ -150,6 +150,9 @@ static void save_shot(const std::string &path) {
 	SDL_DestroySurface(s);
 }
 
+// headless: the mixer's output, 48 kHz stereo float, written as the ticks run
+static FILE *audio_out;
+
 struct ScriptLine {
 	long tick;
 	std::string cmd, arg;
@@ -161,10 +164,12 @@ int main(int argc, char **argv) {
 		if (!strcmp(argv[i], "--data") && i + 1 < argc) data_dir = argv[++i];
 		else if (!strcmp(argv[i], "--script") && i + 1 < argc) script_path = argv[++i];
 		else if (!strcmp(argv[i], "--dev")) plat::dev_mode = true;
+		else if (!strcmp(argv[i], "--audio-out") && i + 1 < argc) audio_out = fopen(argv[++i], "wb");
 	}
 	bool headless = !script_path.empty();
 	if (headless) {
 		straight_alpha = true;
+		// the test drives the mixer itself (--audio-out); the device stays silent
 		SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
 		SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
 	} else if (data_dir == "data") {
@@ -193,7 +198,7 @@ int main(int argc, char **argv) {
 	SDL_SetTextureScaleMode(target, SDL_SCALEMODE_LINEAR);
 
 	SDL_AudioSpec spec = {SDL_AUDIO_F32, 2, 48000};
-	audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio_callback, nullptr);
+	if (!headless) audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio_callback, nullptr);
 	if (audio_stream) SDL_ResumeAudioStreamDevice(audio_stream);
 
 	if (!app::init()) {
@@ -297,6 +302,13 @@ int main(int argc, char **argv) {
 			}
 			app::tick(in);
 			tick_no++;
+			if (audio_out) {
+				static std::vector<float> buf;
+				int frames = (int)(48000 / app::frame_rate());
+				buf.resize(frames * 2);
+				audio::mix(buf.data(), frames);
+				fwrite(buf.data(), sizeof(float), buf.size(), audio_out);
+			}
 		}
 		if (headless) continue;
 		app::render();

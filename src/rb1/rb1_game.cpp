@@ -38,6 +38,8 @@ bool Rb1Game::start(bool continue_progress) {
 	snd.car = load_sound("CarSound");
 	snd.train = load_sound("TrainSound");
 	snd.bell = load_sound("sfxBell");
+	snd.gameLoop = load_sound("GameLoop1");
+	music_ = 0;
 	sky_ = DisplayObject::create(&lib_, 723);
 	if (sky_) {
 		sky_->set_x(275);
@@ -64,6 +66,8 @@ bool Rb1Game::start(bool continue_progress) {
 }
 
 void Rb1Game::stop() {
+	audio::stop(music_);
+	music_ = 0;
 	delete level_;
 	level_ = nullptr;
 	delete sky_;
@@ -102,6 +106,9 @@ void Rb1Game::SetPause(bool p) {
 
 void Rb1Game::tick(const Input &in) {
 	if (!level_) return;
+	// background music follows the sound switch (Y, or the pause menu)
+	if (soundIs && !audio::playing(music_)) music_ = audio::play(snd.gameLoop, 0.45f, 0);
+	if (!soundIs && audio::playing(music_)) audio::stop(music_);
 	if (completed_) {
 		if (++finish_frames_ > 31 * 4 || in.hit(BTN_A) || in.hit(BTN_START)) exit_ = true;
 		return;
