@@ -197,7 +197,7 @@ def pad_voice(freq, n, phase_seed):
 
 def music():
     """A calm ambient loop: four slow chords (Cmaj9, Am9, Fmaj9, Gsus2/6) twice, pads crossfading into each other,
-    a soft sub bass, and a sparse bell melody on the pentatonic scale. Everything that rings past the end wraps
+    and a soft sub bass, no bells or percussion. Everything that rings past the end wraps
     to the start, so it loops without a seam."""
     bars = [  # (bass, chord tones)
         (36, (60, 64, 67, 71, 74)),
@@ -229,21 +229,6 @@ def music():
         sub = np.sin(2 * np.pi * hz(bass) * t) * shape * 0.28
         add_wrapped(L, sub, start)
         add_wrapped(R, sub, start)
-
-    # bells: a few notes per bar from the chord's pentatonic, never busy
-    penta = [72, 74, 76, 79, 81, 84, 86, 88]
-    beat = bar_sec / 8
-    for b, (bass, chord) in enumerate(order):
-        pcs = {c % 12 for c in chord}
-        allowed = [m for m in penta if m % 12 in pcs] or penta
-        steps = sorted(rng.choice(8, size=rng.integers(2, 4), replace=False))
-        for s in steps:
-            m = int(rng.choice(allowed))
-            sig = bell(hz(m), 3.0, decay=0.9, bright=0.35, attack=0.004) * 0.11
-            at = int((b * bar_sec + s * beat) * SR)
-            pan = rng.uniform(0.25, 0.75)
-            add_wrapped(L, sig * (1 - pan) * 2 ** 0.5, at)
-            add_wrapped(R, sig * pan * 2 ** 0.5, at)
 
     st = np.stack([L, R], 1)
     # reverb over three copies, keeping the middle one: its tail and its start are the loop's own
