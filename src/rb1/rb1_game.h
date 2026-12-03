@@ -34,8 +34,6 @@ private:
 	int finish_frames_ = 0;
 	int menu_sel_ = 0;
 	int best_frames_ = 0;
-	int music_ = 0; // GameLoop1: in the SWF but never played by this edition; here as background music
-	bool jump_lock_ = false; // ignore a jump button held over from a menu
 };
 
 } // namespace rb1

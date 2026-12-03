@@ -69,8 +69,8 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
 - `src/engine/` – motor portátil em C++: uma árvore de display que imita a do Flash (MovieClips, matrizes, quadros,
   `hitTestObject`/`hitTestPoint`), mixer de áudio, fontes bitmap, e uma interface de renderização de quads com alfa
   pré-multiplicado.
-- `third_party/box2d/` – Box2D 2.0 em C++, com o solver ajustado para o do Box2DFlash 2.0.1 que o jogo usa
-  (`B2_FLASH_SOLVER` em `b2Settings.h`), então carros, trens e plataformas se comportam igual ao original.
+- `third_party/box2d/` – Box2D 2.0 em C++, a mesma versão do Box2DFlash que o jogo usa, então a física se comporta
+  igual.
 - `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
   ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
   checkpoints, pausa, relógio).

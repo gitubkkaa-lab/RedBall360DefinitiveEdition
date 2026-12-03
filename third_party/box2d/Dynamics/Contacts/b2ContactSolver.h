@@ -41,7 +41,6 @@ struct b2ContactConstraintPoint
 	float32 equalizedMass;
 	float32 separation;
 	float32 velocityBias;
-	float32 positionImpulse; // accumulated, as Box2DFlash 2.0.1 clamps it
 };
 
 struct b2ContactConstraint
