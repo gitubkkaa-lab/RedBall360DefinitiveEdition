@@ -24,12 +24,10 @@ extern "C" {
 #include "xsdk/splash.h"
 #include "xsdk/texture.h"
 #include "xsdk/thread.h"
-#include "xsdk/xam.h"
 }
 
 static const char *kData = "game:/data/";
-// Saves from before profiles: the first profile chosen takes a copy (see import_old_save).
-static const char *kOldSaves = "game:/saves/";
+static const char *kSaves = "game:/saves/";
 
 // ---- platform ----
 static std::mutex audio_mutex;
@@ -46,26 +44,8 @@ bool read_file(const std::string &path, std::vector<uint8_t> &out) {
 	fclose(f);
 	return (long)got == n;
 }
-} // namespace plat
-
-// ---- profiles: the chosen signed-in user's save package, in their content on the hard disk, mounted as save: ----
-// XAM runs the mount, flush and close while the title goes on presenting (the Guide and dialogs show only then), so
-// profile_state() moves them along once a frame.
-namespace {
-enum SaveState { SAVE_NONE, SAVE_MOUNTING, SAVE_READY, SAVE_UNMOUNTING, SAVE_FAILED };
-XsdkSave save_pkg;     // XAM writes into it while a call on it runs: it stays here
-SaveState save_state = SAVE_NONE;
-int chosen_slot = -1;  // the profile mounted (or being mounted)
-int wanted_slot = -1;  // the profile asked for; -1: none
-char chosen_name[XSDK_XAM_GAMERTAG_BYTES];
-XAM_OVERLAPPED flush_ov;
-bool flushing = false, flush_again = false;
-const char *kSaveDrive = "save";
-const char *kSaveFile = "RedBall360Progress";
-const char16_t kSaveTitle[] = u"Red Ball 360 - progresso";
-
-bool read_text(const std::string &path, std::string &out) {
-	FILE *f = fopen(path.c_str(), "rb");
+bool load_save(const std::string &name, std::string &out) {
+	FILE *f = fopen((kSaves + name + ".sav").c_str(), "rb");
 	if (!f) return false;
 	char buf[512];
 	size_t n = fread(buf, 1, sizeof buf, f);
@@ -73,146 +53,12 @@ bool read_text(const std::string &path, std::string &out) {
 	out.assign(buf, n);
 	return true;
 }
-bool write_text(const std::string &path, const std::string &data) {
-	FILE *f = fopen(path.c_str(), "wb");
-	if (!f) return false;
-	bool ok = fwrite(data.data(), 1, data.size(), f) == data.size();
-	fclose(f); // closed at once: Xbox Home ends the title without flushing stdio
-	return ok;
-}
-bool signed_in_as(int slot, char name[XSDK_XAM_GAMERTAG_BYTES]) {
-	if (slot < 0 || slot >= XSDK_XAM_USERS || XamUserGetSigninState(slot) == 0) return false;
-	name[0] = 0;
-	return XamUserGetName(slot, name, XSDK_XAM_GAMERTAG_BYTES) == ERROR_SUCCESS && name[0];
-}
-void flush_save() {
-	if (save_state != SAVE_READY) return;
-	if (flushing) {
-		flush_again = true;
-		return;
-	}
-	flush_again = false;
-	xsdk_xam_prepare(&flush_ov);
-	uint32_t r = xsdk_xam_returned(&flush_ov, XamContentFlush(kSaveDrive, &flush_ov));
-	flushing = r == ERROR_IO_PENDING;
-	if (!flushing && r != ERROR_SUCCESS) plat::log("profiles: flush failed 0x%08X", (unsigned)r);
-}
-// The progress saved in the game folder before saves went to profiles: the first profile chosen with no save of
-// its own takes a copy, once (a marker beside it says it was taken). The old file stays.
-void import_old_save() {
-	const std::string marker = std::string(kOldSaves) + "copiado_para_perfil.txt";
-	std::string old, mine, done;
-	if (read_text(marker, done) || !read_text(std::string(kOldSaves) + "rb1.sav", old)) return;
-	if (read_text("save:/rb1.sav", mine)) return;
-	if (!write_text("save:/rb1.sav", old)) return;
-	write_text(marker, std::string("rb1.sav -> ") + chosen_name + "\n");
-	plat::log("profiles: the old rb1.sav copied to %s", chosen_name);
-	flush_save();
-}
-void start_mount(int slot) {
-	chosen_slot = slot;
-	if (!signed_in_as(slot, chosen_name)) {
-		save_state = SAVE_FAILED;
-		return;
-	}
-	uint32_t r = xsdk_save_mount(&save_pkg, slot, kSaveDrive, kSaveFile, (const uint16_t *)kSaveTitle);
-	if (r == ERROR_IO_PENDING) {
-		save_state = SAVE_MOUNTING;
-	} else if (r == ERROR_SUCCESS) {
-		save_state = SAVE_READY;
-		import_old_save();
-	} else {
-		plat::log("profiles: mounting %s's save failed 0x%08X", chosen_name, (unsigned)r);
-		save_state = SAVE_FAILED;
-	}
-}
-void start_unmount() {
-	uint32_t r = xsdk_save_unmount(&save_pkg);
-	save_state = r == ERROR_IO_PENDING ? SAVE_UNMOUNTING : SAVE_NONE;
-	if (save_state == SAVE_NONE) chosen_slot = -1;
-}
-} // namespace
-
-namespace plat {
-std::vector<Profile> profiles() {
-	std::vector<Profile> out;
-	char name[XSDK_XAM_GAMERTAG_BYTES];
-	for (int slot = 0; slot < XSDK_XAM_USERS; slot++)
-		if (signed_in_as(slot, name)) out.push_back({slot, name});
-	return out;
-}
-bool show_sign_in() {
-	uint32_t r = XamShowSigninUI(1, 0);
-	if (r == ERROR_SUCCESS || r == ERROR_IO_PENDING) return true;
-	plat::log("profiles: XamShowSigninUI 0x%08X", (unsigned)r);
-	return false;
-}
-void choose_profile(int slot) {
-	wanted_slot = slot;
-	if (save_state == SAVE_FAILED) save_state = SAVE_NONE;
-	(void)profile_state();
-}
-ProfileState profile_state() {
-	if (flushing) {
-		uint32_t r = xsdk_xam_wait(&flush_ov, 0, nullptr);
-		if (r != ERROR_IO_INCOMPLETE) {
-			flushing = false;
-			if (r != ERROR_SUCCESS) plat::log("profiles: flush failed 0x%08X", (unsigned)r);
-			if (flush_again) flush_save();
-		}
-	}
-	switch (save_state) {
-	case SAVE_MOUNTING: {
-		uint32_t r = xsdk_save_wait(&save_pkg, 0);
-		if (r == ERROR_IO_INCOMPLETE) return PROFILE_LOADING;
-		if (r == ERROR_SUCCESS) {
-			save_state = SAVE_READY;
-			plat::log("profiles: %s's save %s", chosen_name, save_pkg.disposition == XSDK_SAVE_CREATED ? "made" : "opened");
-			import_old_save();
-		} else {
-			plat::log("profiles: mounting %s's save failed 0x%08X", chosen_name, (unsigned)r);
-			save_state = SAVE_FAILED;
-		}
-		break;
-	}
-	case SAVE_UNMOUNTING:
-		if (xsdk_save_wait(&save_pkg, 0) == ERROR_IO_INCOMPLETE) return PROFILE_LOADING;
-		save_state = SAVE_NONE;
-		chosen_slot = -1;
-		break;
-	default:
-		break;
-	}
-	if (save_state == SAVE_READY) {
-		// the profile signed out, or another was asked for: close this one first (after its flush)
-		char name[XSDK_XAM_GAMERTAG_BYTES];
-		bool gone = !signed_in_as(chosen_slot, name) || strcmp(name, chosen_name) != 0;
-		if (gone && wanted_slot == chosen_slot) wanted_slot = -1;
-		if ((gone || wanted_slot != chosen_slot) && !flushing) start_unmount();
-		if (save_state != SAVE_READY) return PROFILE_LOADING;
-	}
-	if (save_state == SAVE_NONE && wanted_slot >= 0) start_mount(wanted_slot);
-	switch (save_state) {
-	case SAVE_READY: return PROFILE_READY;
-	case SAVE_FAILED: return PROFILE_FAILED;
-	case SAVE_NONE: return PROFILE_NONE;
-	default: return PROFILE_LOADING;
-	}
-}
-std::string profile_name() { return save_state == SAVE_READY ? chosen_name : ""; }
-bool system_ui_open() { return xsdk_system_ui_open(); }
-
-// beside the .xex, as the saves were before profiles
-bool load_config(std::string &out) { return read_text("game:/config.txt", out); }
-void store_config(const std::string &data) { write_text("game:/config.txt", data); }
-
-bool load_save(const std::string &name, std::string &out) {
-	return save_state == SAVE_READY && read_text("save:/" + name + ".sav", out);
-}
 void store_save(const std::string &name, const std::string &data) {
-	if (save_state != SAVE_READY) return;
-	if (write_text("save:/" + name + ".sav", data)) flush_save();
-	else plat::log("profiles: writing %s.sav failed", name.c_str());
+	mkdir("game:/saves", 0777);
+	FILE *f = fopen((kSaves + name + ".sav").c_str(), "wb");
+	if (!f) return;
+	fwrite(data.data(), 1, data.size(), f);
+	fclose(f); // closed at once: Xbox Home ends the title without flushing stdio
 }
 void log(const char *fmt, ...) {
 	char buf[512];
@@ -460,7 +306,6 @@ int main() {
 		plat::log("redball360: data folder missing or incomplete (game:/data)");
 		return 1;
 	}
-	(void)plat::system_ui_open(); // starts listening for the Guide and XAM's dialogs
 	bool prev[BTN_COUNT] = {};
 	auto last = std::chrono::steady_clock::now();
 	double acc = 0;

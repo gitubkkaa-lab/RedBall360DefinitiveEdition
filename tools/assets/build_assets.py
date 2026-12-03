@@ -104,11 +104,7 @@ def visit(cid, depth=0):
         nf = len(ch['frames'])
         if cid in containers or cid in baked: return
         single_with_anim = nf == 1 and animated(cid)
-        # the engine draws no masks: a masked sprite (every platform: a ground texture clipped to its outline) is
-        # baked whole, however big, at a lower zoom where it must fit a page
-        masked = any('clip' in e for f in ch['frames'] for e in f['dl'].values())
-        too_big = size(cid) > args.maxbake and not masked
-        if cid in FORCE_CONTAINER or too_big or single_with_anim:
+        if cid in FORCE_CONTAINER or size(cid) > args.maxbake or single_with_anim:
             containers.add(cid)
             for f in ch['frames']:
                 for e in f['dl'].values():
@@ -128,9 +124,6 @@ for e in args.extra.split(','):
     if e: visit(int(e))
 for name in ('PlayerBox', 'PlayerDiePart', 'Shipik', 'Ships10', 'BackGround'):
     if name in symbols: visit(symbols[name])
-for cid in sorted(containers):
-    if any('clip' in e for f in chars[cid]['frames'] for e in f['dl'].values()):
-        print('warning: masked container %d (size %.0f): its mask is not drawn' % (cid, size(cid)))
 print('containers', len(containers), 'baked', len(baked), 'images', sum(len(v) for v in baked.values()))
 
 # --- 4. render baked images
@@ -138,7 +131,7 @@ imgdir = os.path.join(work, 'img'); os.makedirs(imgdir, exist_ok=True)
 jobs = []; keys = []
 for cid in sorted(baked):
     s = size(cid) or 1
-    z = min(args.zoom, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
+    z = min(args.zoom, 2000.0 / s)
     for f in sorted(baked[cid]):
         fn = os.path.join(imgdir, '%d_%d.png' % (cid, f))
         jobs.append('%d %d %s %g' % (cid, f, fn, z)); keys.append((cid, f, z))
@@ -199,17 +192,8 @@ pages = []; packers = []
 placed = {}
 for im, pic in order:
     w, h = pic.size[0] + PAD, pic.size[1] + PAD
-    if w > P - PAD or h > P - PAD:
-        # a page of its own, as big as the image (the engine reads each page's size from its png)
-        pw, ph = (pic.size[0] + 2 * PAD + 3) // 4 * 4, (pic.size[1] + 2 * PAD + 3) // 4 * 4
-        packers.append(None); pages.append(Image.new('RGBA', (pw, ph), (0, 0, 0, 0)))
-        pi = len(pages) - 1
-        pages[pi].paste(pic, (PAD, PAD))
-        placed[(im[0], im[1])] = (pi, PAD, PAD, pic.size[0], pic.size[1], im[3], im[4], im[5])
-        continue
     pos = None
     for pi, pk in enumerate(packers):
-        if pk is None: continue
         pos = pk.insert(w, h)
         if pos: break
     if not pos:
@@ -223,8 +207,8 @@ for f in glob.glob(os.path.join(out, 'atlas*.png')): os.remove(f)
 for i, p in enumerate(pages):
     # premultiplied alpha, so bilinear filtering doesn't bleed dark fringes
     px = p.load()
-    for yy in range(p.size[1]):
-        for xx in range(p.size[0]):
+    for yy in range(P):
+        for xx in range(P):
             r, g, b, a = px[xx, yy]
             if a == 0: px[xx, yy] = (0, 0, 0, 0)
             elif a < 255: px[xx, yy] = (r * a // 255, g * a // 255, b * a // 255, a)
@@ -265,10 +249,7 @@ sdir = os.path.join(out, 'sounds'); os.makedirs(sdir, exist_ok=True)
 sw = os.path.join(work, 'sounds')
 if not os.path.isdir(sw):
     run(['java', '-jar', FFDEC, '-export', 'sound', sw, args.swf])
-# JPEXS writes them into the folder itself (older versions into a sounds/ under it)
-found = [f for d in (sw, os.path.join(sw, 'sounds')) for e in ('*.mp3', '*.wav') for f in glob.glob(os.path.join(d, e))]
-if not found: raise SystemExit('no sounds exported from ' + args.swf)
-for f in found:
+for f in glob.glob(os.path.join(sw, 'sounds', '*.mp3')) + glob.glob(os.path.join(sw, 'sounds', '*.wav')):
     base = os.path.splitext(os.path.basename(f))[0]
     if '_' not in base: continue
     name = base.split('_', 1)[1]

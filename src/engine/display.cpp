@@ -1,7 +1,5 @@
 #include "display.h"
 #include "gfx.h"
-#include "settings.h"
-#include "ui.h"
 #include <algorithm>
 #include <cmath>
 
@@ -274,52 +272,6 @@ void draw_rect(float x, float y, float w, float h, uint32_t argb) {
 	gfx::draw_quad(0, v);
 }
 
-// A text field in the language chosen, laid out as Flash did: from the box's 2 px gutter, wrapped to its width.
-static void draw_text_field(const TextField &t, std::string s, const Matrix &mv, float a, const float *m3) {
-	for (size_t p; (p = s.find("{jump}")) != std::string::npos;) s.replace(p, 6, jump_keys());
-	float sc = sqrtf(mv.a * mv.a + mv.b * mv.b);
-	float size = t.size * sc, width = (t.box.x1 - t.box.x0 - 4) * sc;
-	std::vector<std::string> lines;
-	size_t start = 0;
-	while (start <= s.size()) {
-		size_t nl = s.find('\n', start);
-		std::string para = s.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
-		start = nl == std::string::npos ? s.size() + 1 : nl + 1;
-		if (!t.wrap || ui::font.measure(para, size) <= width) {
-			lines.push_back(para);
-			continue;
-		}
-		std::string line;
-		size_t i = 0;
-		while (i < para.size()) {
-			size_t sp = para.find(' ', i);
-			std::string word = para.substr(i, sp == std::string::npos ? std::string::npos : sp - i);
-			i = sp == std::string::npos ? para.size() : sp + 1;
-			std::string tryline = line.empty() ? word : line + " " + word;
-			if (!line.empty() && ui::font.measure(tryline, size) > width) {
-				lines.push_back(line);
-				line = word;
-			} else {
-				line = tryline;
-			}
-		}
-		lines.push_back(line);
-	}
-	unsigned r = (unsigned)(((t.rgb >> 16) & 255) * m3[0]), g = (unsigned)(((t.rgb >> 8) & 255) * m3[1]),
-			 b = (unsigned)((t.rgb & 255) * m3[2]);
-	unsigned argb = (unsigned)(std::min(1.0f, a) * 255) << 24 | std::min(r, 255u) << 16 | std::min(g, 255u) << 8 | std::min(b, 255u);
-	int align = t.align == 1 ? 2 : t.align == 2 ? 1 : 0; // Flash: 0 left, 1 right, 2 center
-	float lh = ui::font.line_height(size) + t.leading * sc;
-	for (size_t i = 0; i < lines.size(); i++) {
-		float lx = t.box.x0 + 2, ly = t.box.y0 + 2;
-		if (align == 1) lx = (t.box.x0 + t.box.x1) / 2;
-		if (align == 2) lx = t.box.x1 - 2;
-		float x, y;
-		mv.apply(lx, ly, x, y);
-		ui::font.draw(lines[i], x, y + i * lh, size, argb, align);
-	}
-}
-
 void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_in) const {
 	if (!visible) return;
 	float a = alpha_in * alpha;
@@ -327,10 +279,7 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 	float m3[3];
 	for (int i = 0; i < 3; i++) m3[i] = (mul_in ? mul_in[i] : 1) * mul[i];
 	Matrix mv = view * m_;
-	const TextField *tf = sym_ && lib_ ? lib_->text_field(sym_->id) : nullptr;
-	if (tf && tf->has[settings().lang]) {
-		draw_text_field(*tf, tf->text[settings().lang], mv, a, m3);
-	} else if (sym_ && !sym_->container) {
+	if (sym_ && !sym_->container) {
 		Image *im = nullptr;
 		if (sym_->ratio_images.size() > 1 || (ratio_ && sym_->ratio_images.count(ratio_))) {
 			auto it = sym_->ratio_images.find(ratio_);

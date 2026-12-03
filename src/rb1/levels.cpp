@@ -1326,7 +1326,6 @@ public:
 	Level_15(Library *lib) : Level(lib, "Levels.Level_15", 15) {
 
 		id = 15;
-		m_substeps = 4; // see Level::m_substeps
 		CreateBody("rampa2","Polygon",0,defaultFriction,defaultRestitution,"[[[-543.75,-135.5],[-487.75,-116.5],[-147.8,14.5],[-24.8,89.05],[-128.4,77.55],[-659.1,-3.15],[-866.95,-54.4],[-866.95,-170],[-766.65,-170],[-726.65,-167.5],[-630.7,-154.5],[-588.65,-146.5]],[[-1606.85,-54.4],[-866.95,-54.4],[-659.1,-3.15],[-1606.85,-3.15]],[[291.95,40.05],[291.95,89.05],[281.45,45.05]],[[281.45,45.05],[291.95,89.05],[267.95,49.55]],[[267.95,49.55],[291.95,89.05],[252,52.55]],[[291.95,89.05],[-24.8,89.05],[227.5,55.05],[252,52.55]],[[227.5,55.05],[-24.8,89.05],[163.45,57.5]],[[163.45,57.5],[-24.8,89.05],[142.45,57.5]],[[142.45,57.5],[-24.8,89.05],[46.45,51.55]],[[46.45,51.55],[-24.8,89.05],[-13.55,44.55]],[[-13.55,44.55],[-24.8,89.05],[-75.8,33.5],[-41.05,39.65]],[[-75.8,33.5],[-24.8,89.05],[-121.3,22.5]],[[-121.3,22.5],[-24.8,89.05],[-147.8,14.5]]]");
 		shopLeftSideBody = CreateBody("shopLeftSide","Polygon",0,defaultFriction,defaultRestitution,"[[[81.95,-91.5],[81.95,-53.5],[-230.7,-53.5],[-263,-91.5]],[[182.95,91.5],[-263,91.5],[-230.7,81.75],[182.95,81.75]],[[-263,91.5],[-263,-91.5],[-230.7,-53.5],[-230.7,81.75]]]");
 		CreateBody("shopRightSide","Polygon",0,defaultFriction,defaultRestitution,"[[[105.35,-10.9],[105.35,-48.7],[175.45,-48.7],[153.35,-10.9]],[[-175.5,20.95],[153.35,20.95],[175.45,48.7],[-175.5,48.7]],[[153.35,20.95],[153.35,-10.9],[175.45,-48.7],[175.45,48.7]]]");
@@ -1381,11 +1380,7 @@ public:
 		{
 			C("redCheck")->goto_and_stop(2);
 			m_world->DestroyBody(redGateBody);
-			// The open gate lies as a bridge over the shaft, its near end ~1 px above the end of the shop floor: a
-			// step the cart's 3 px wheels could not climb (the cart stopped and tipped over it). Its corner that
-			// meets the wheels is bevelled into a gentle ramp starting below the floor (physics only, the
-			// picture is unchanged). The hinge cannot move: the gate swings with 0.35 px to spare.
-			redGateBody = CreateBody("redGate","Polygon",defaultDensity,defaultFriction,defaultRestitution,"[[[-4,-77.65],[4,-77.65],[4,5.35],[-2.8,5.35],[-4,0.35]]]");
+			redGateBody = CreateBody("redGate","Polygon",defaultDensity,defaultFriction,defaultRestitution,"[[[-4,-77.65],[4,-77.65],[4,5.35],[-4,5.35]]]");
 			_loc2_ = b2RevoluteJointDef();
 			_loc2_.Initialize(shopLeftSideBody,redGateBody,redGateBody->GetPosition());
 			m_world->CreateJoint(&_loc2_);
