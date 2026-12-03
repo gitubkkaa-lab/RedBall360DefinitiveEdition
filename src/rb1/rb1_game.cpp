@@ -3,7 +3,6 @@
 #include "../engine/display.h"
 #include "../engine/gfx.h"
 #include "../engine/platform.h"
-#include "../engine/settings.h"
 #include "../engine/ui.h"
 #include <cstdio>
 #include <cstdlib>
@@ -11,9 +10,6 @@
 #include <string>
 
 namespace rb1 {
-
-// continue, restart, settings, quit. The sound has no switch of its own: the settings' volumes are it.
-static const int kPauseItems = 4;
 
 static int load_sound(const char *name) { return audio::load(std::string("rb1/sounds/") + name + ".wav"); }
 
@@ -25,23 +21,9 @@ int Rb1Game::saved_level() const {
 	return level > 1 && level <= kLevels ? level : 0;
 }
 
-// "done=1" once the last level is won. A best time also means the whole game was won (saves from before
-// the flag existed).
-static bool save_says_finished(const std::string &s) {
-	const char *d = strstr(s.c_str(), "done=");
-	if (d && atoi(d + 5) > 0) return true;
-	const char *b = strstr(s.c_str(), "best=");
-	return b && atoi(b + 5) > 0;
-}
-
-bool Rb1Game::level_select_unlocked() const {
-	std::string s;
-	return plat::load_save("rb1", s) && save_says_finished(s);
-}
-
 void Rb1Game::save_progress(int level) {
-	char buf[80];
-	snprintf(buf, sizeof buf, "level=%d\nbest=%d\ndone=%d\n", level, best_frames_, finished_ ? 1 : 0);
+	char buf[64];
+	snprintf(buf, sizeof buf, "level=%d\nbest=%d\n", level, best_frames_);
 	plat::store_save("rb1", buf);
 }
 
@@ -56,8 +38,6 @@ bool Rb1Game::start(bool continue_progress) {
 	snd.car = load_sound("CarSound");
 	snd.train = load_sound("TrainSound");
 	snd.bell = load_sound("sfxBell");
-	snd.gameLoop = load_sound("GameLoop1");
-	music_ = 0;
 	sky_ = DisplayObject::create(&lib_, 723);
 	if (sky_) {
 		sky_->set_x(275);
@@ -67,7 +47,6 @@ bool Rb1Game::start(bool continue_progress) {
 	if (plat::load_save("rb1", s)) {
 		const char *b = strstr(s.c_str(), "best=");
 		if (b) best_frames_ = atoi(b + 5);
-		finished_ = save_says_finished(s);
 	}
 	completed_ = exit_ = pause_ = quit_ = false;
 	soundIs = true;
@@ -76,22 +55,15 @@ bool Rb1Game::start(bool continue_progress) {
 	Level::lastCheckNum = 0;
 	ResetLevelStatics();
 	m_currId = continue_progress && saved_level() ? saved_level() : 1;
-	if (!continue_progress && chosen_level_ >= 1 && chosen_level_ <= kLevels) m_currId = chosen_level_;
-	chosen_level_ = 0;
 	entered = m_currId;
-	// developer mode: start at a checkpoint (RB_CHECKPOINT=n), to test a level's later parts
-	if (plat::dev_mode && getenv("RB_CHECKPOINT")) Level::lastCheckNum = atoi(getenv("RB_CHECKPOINT"));
 	clockDisp.lastLevelCompleted = 0;
 	clockDisp.reset();
 	if (entered != 1) clockDisp.unpause();
 	SetLevel(m_currId);
-	jump_lock_ = true; // the A that confirmed "jogar/continuar" is still down
 	return true;
 }
 
 void Rb1Game::stop() {
-	audio::stop(music_);
-	music_ = 0;
 	delete level_;
 	level_ = nullptr;
 	delete sky_;
@@ -125,14 +97,11 @@ void Rb1Game::SetPause(bool p) {
 		beforePauseSoundIs = soundIs;
 	} else {
 		level_->SetControl();
-		jump_lock_ = true; // the A that chose "continuar" must not make the ball jump
 	}
 }
 
 void Rb1Game::tick(const Input &in) {
 	if (!level_) return;
-	// background music, at the settings' music volume
-	if (!audio::playing(music_)) music_ = audio::play(snd.gameLoop, 0.45f, 0, 0, audio::GROUP_MUSIC);
 	if (completed_) {
 		if (++finish_frames_ > 31 * 4 || in.hit(BTN_A) || in.hit(BTN_START)) exit_ = true;
 		return;
@@ -146,30 +115,23 @@ void Rb1Game::tick(const Input &in) {
 		if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
 			quit_ = false;
 			level_->SetControl();
-			jump_lock_ = true;
 		}
 		return;
 	}
 	if (pause_) {
-		if (settings_menu_.is_open()) {
-			settings_menu_.tick(in);
-			return;
-		}
-		if (in.hit(BTN_UP)) menu_sel_ = (menu_sel_ + kPauseItems - 1) % kPauseItems;
-		if (in.hit(BTN_DOWN)) menu_sel_ = (menu_sel_ + 1) % kPauseItems;
+		if (in.hit(BTN_UP)) menu_sel_ = (menu_sel_ + 3) % 4;
+		if (in.hit(BTN_DOWN)) menu_sel_ = (menu_sel_ + 1) % 4;
 		int choose = in.hit(BTN_A) ? menu_sel_ : -1;
 		if (in.hit(BTN_START) || in.hit(BTN_B)) choose = 0;
 		if (in.hit(BTN_X)) choose = 1;
+		if (in.hit(BTN_Y)) choose = 2;
 		if (in.hit(BTN_BACK)) choose = 3;
-		if (choose == 2) {
-			settings_menu_.preview_sound = snd.ballJump;
-			settings_menu_.open();
-		}
 		if (choose == 0) SetPause(false);
 		if (choose == 1) {
 			SetPause(false);
 			Restart();
 		}
+		if (choose == 2) soundIs = !soundIs;
 		if (choose == 3) {
 			pause_ = false;
 			quit_ = true;
@@ -186,19 +148,14 @@ void Rb1Game::tick(const Input &in) {
 		return;
 	}
 	if (in.hit(BTN_X)) Restart();
+	if (in.hit(BTN_Y)) soundIs = !soundIs;
 
-	// keyboard events, as the level listened for them. The jump: the button the settings chose, and up (stick or
-	// d-pad) if they say so.
-	Button jump_button = settings().jump_button;
-	bool jump_up = settings().jump_up;
-	bool jump_held = in.held(jump_button) || (jump_up && in.held(BTN_UP));
-	bool jump_hit = in.hit(jump_button) || (jump_up && in.hit(BTN_UP));
-	// a jump button still held from a menu confirm counts only once it is released and pressed again
-	if (jump_lock_ && !jump_held) jump_lock_ = false;
-	bool jump_now = !jump_lock_ && jump_held;
-	if (in.hit(BTN_LEFT)) level_->KeyDown(Level::KEY_LEFT);
-	if (in.hit(BTN_RIGHT)) level_->KeyDown(Level::KEY_RIGHT);
-	if (jump_hit && jump_now) level_->KeyDown(Level::KEY_UP);
+	// keyboard events, as the level listened for them
+	struct Map { Button b; int key; } map[] = {{BTN_LEFT, Level::KEY_LEFT}, {BTN_RIGHT, Level::KEY_RIGHT}, {BTN_UP, Level::KEY_UP}, {BTN_A, Level::KEY_UP}};
+	bool jump_now = in.held(BTN_UP) || in.held(BTN_A);
+	for (auto &m : map) {
+		if (in.hit(m.b)) level_->KeyDown(m.key);
+	}
 	if (!in.held(BTN_LEFT)) level_->KeyUp(Level::KEY_LEFT);
 	if (!in.held(BTN_RIGHT)) level_->KeyUp(Level::KEY_RIGHT);
 	if (!jump_now) level_->KeyUp(Level::KEY_UP);
@@ -220,7 +177,6 @@ void Rb1Game::tick(const Input &in) {
 		} else {
 			// the whole game in one run: keep the best time
 			if (entered == 1 && (best_frames_ == 0 || clockDisp.frames < best_frames_)) best_frames_ = clockDisp.frames;
-			finished_ = true;
 			save_progress(1);
 			completed_ = true;
 			finish_frames_ = 0;
@@ -243,35 +199,30 @@ void Rb1Game::render() {
 	draw_rect(20, 18, ui::mono.measure(clockDisp.text, 30) + 28, 46, 0x90FFFFFF);
 	ui::mono.draw(clockDisp.text, 34, 24, 30, 0xFF000000);
 	char buf[64];
-	snprintf(buf, sizeof buf, "%s %d/%d", T("Fase", "Level", "Nivel"), m_currId > kLevels ? kLevels : m_currId, kLevels);
+	snprintf(buf, sizeof buf, "Fase %d/%d", m_currId > kLevels ? kLevels : m_currId, kLevels);
 	ui::font.draw(buf, 1280 - 40, 40, 34, 0xFF222222, 2);
-	std::string hint = T("Pular: ", "Jump: ", "Saltar: ") + jump_keys() +
-		T("    X: reiniciar    START: pausa    BACK: sair", "    X: restart    START: pause    BACK: quit",
-		  "    X: reiniciar    START: pausa    BACK: salir");
-	ui::font.draw(hint, 640, 690, 24, 0x99222222, 1);
-	if (pause_ && !settings_menu_.is_open()) {
-		ui::panel(370, 170, 540, 380);
-		ui::font.draw(T("PAUSA", "PAUSE", "PAUSA"), 640, 195, 52, 0xFF000000, 1);
-		const char *items[kPauseItems] = {T("Continuar", "Continue", "Continuar"), T("Reiniciar fase  (X)", "Restart level  (X)", "Reiniciar nivel  (X)"),
-			T("Configura\xC3\xA7\xC3\xB5" "es", "Settings", "Ajustes"), T("Sair para o launcher", "Quit to the launcher", "Salir al launcher")};
-		for (int i = 0; i < kPauseItems; i++) {
+	if (!soundIs) ui::font.draw("Som desligado (Y)", 1280 - 40, 80, 24, 0xFF444444, 2);
+	ui::font.draw("A pular   X reiniciar   START pausa   BACK sair", 640, 690, 24, 0x99222222, 1);
+	if (pause_) {
+		ui::panel(390, 170, 500, 380);
+		ui::font.draw("PAUSA", 640, 200, 52, 0xFF000000, 1);
+		const char *items[4] = {"Continuar", "Reiniciar fase  (X)", soundIs ? "Som: ligado  (Y)" : "Som: desligado  (Y)", "Sair para o launcher"};
+		for (int i = 0; i < 4; i++) {
 			unsigned c = i == menu_sel_ ? 0xFFD00000 : 0xFF1A2A55;
-			if (i == menu_sel_) ui::font.draw(">", 420, 280 + i * 60, 40, c);
-			ui::font.draw(items[i], 640, 280 + i * 60, 40, c, 1);
+			if (i == menu_sel_) ui::font.draw(">", 450, 290 + i * 60, 40, c);
+			ui::font.draw(items[i], 640, 290 + i * 60, 40, c, 1);
 		}
 	}
-	settings_menu_.render();
 	if (quit_) {
 		ui::panel(340, 260, 600, 200);
-		ui::font.draw(T("Quer mesmo sair?", "Do you really want to quit?", "\xC2\xBFSeguro que quieres salir?"), 640, 290, 46, 0xFF000000, 1);
-		ui::font.draw(T("(A) Sim     (B) N\xC3\xA3o", "(A) Yes     (B) No", "(A) S\xC3\xAD     (B) No"), 640, 380, 40, 0xFF1A2A55, 1);
+		ui::font.draw("Quer mesmo sair?", 640, 290, 50, 0xFF000000, 1);
+		ui::font.draw("(A) Sim     (B) N\xC3\xA3o", 640, 380, 40, 0xFF1A2A55, 1);
 	}
 	if (completed_) {
 		ui::panel(290, 200, 700, 320);
-		ui::font.draw(T("Red Ball conclu\xC3\xAD" "do!", "Red Ball complete!", "\xC2\xA1Red Ball completado!"), 640, 230, 56, 0xFFD00000, 1);
+		ui::font.draw("Red Ball conclu\xC3\xAD" "do!", 640, 230, 56, 0xFFD00000, 1);
 		ui::font.draw(clockDisp.text, 640, 330, 44, 0xFF000000, 1);
-		if (best_frames_) ui::font.draw(T("Melhor tempo: ", "Best time: ", "Mejor tiempo: ") + ClockDisp::cvt(best_frames_), 640, 400, 34, 0xFF333333, 1);
-		ui::font.draw(T("Agora voc\xC3\xAA pode escolher qualquer fase!", "Now you can choose any level!", "\xC2\xA1" "Ahora puedes elegir cualquier nivel!"), 640, 455, 30, 0xFF1A2A55, 1);
+		if (best_frames_) ui::font.draw("Melhor tempo: " + ClockDisp::cvt(best_frames_), 640, 400, 34, 0xFF333333, 1);
 	}
 	gfx::end_frame();
 }

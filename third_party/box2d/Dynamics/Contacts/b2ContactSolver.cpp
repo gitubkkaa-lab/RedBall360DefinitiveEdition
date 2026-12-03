@@ -84,7 +84,6 @@ b2ContactSolver::b2ContactSolver(const b2TimeStep& step, b2Contact** contacts, i
 				ccp->normalImpulse = cp->normalImpulse;
 				ccp->tangentImpulse = cp->tangentImpulse;
 				ccp->separation = cp->separation;
-				ccp->positionImpulse = 0.0f;
 
 				ccp->localAnchor1 = cp->localPoint1;
 				ccp->localAnchor2 = cp->localPoint2;
@@ -120,21 +119,6 @@ b2ContactSolver::b2ContactSolver(const b2TimeStep& step, b2Contact** contacts, i
 				ccp->tangentMass = 1.0f /  kTangent;
 
 				// Setup a velocity bias for restitution.
-#if B2_FLASH_SOLVER
-				// Box2DFlash 2.0.1: a fixed 60 for the separation, and restitution added on top of it
-				ccp->velocityBias = 0.0f;
-				if (ccp->separation > 0.0f)
-				{
-					ccp->velocityBias = -60.0f * ccp->separation;
-				}
-				{
-					float32 vRel = b2Dot(cc->normal, v2 + b2Cross(w2, ccp->r2) - v1 - b2Cross(w1, ccp->r1));
-					if (vRel < -b2_velocityThreshold)
-					{
-						ccp->velocityBias += -cc->restitution * vRel;
-					}
-				}
-#else
 				ccp->velocityBias = 0.0f;
 				if (ccp->separation > 0.0f)
 				{
@@ -148,7 +132,6 @@ b2ContactSolver::b2ContactSolver(const b2TimeStep& step, b2Contact** contacts, i
 						ccp->velocityBias = -cc->restitution * vRel;
 					}
 				}
-#endif
 			}
 
 			// If we have two points, then prepare the block solver.
@@ -244,57 +227,6 @@ void b2ContactSolver::InitVelocityConstraints(const b2TimeStep& step)
 
 void b2ContactSolver::SolveVelocityConstraints()
 {
-#if B2_FLASH_SOLVER
-	// Box2DFlash 2.0.1: one point at a time, normal and friction from the same relative velocity, and the
-	// friction bound from the normal impulse accumulated before this iteration
-	for (int32 i = 0; i < m_constraintCount; ++i)
-	{
-		b2ContactConstraint* c = m_constraints + i;
-		b2Body* b1 = c->body1;
-		b2Body* b2 = c->body2;
-		float32 w1 = b1->m_angularVelocity;
-		float32 w2 = b2->m_angularVelocity;
-		b2Vec2& v1 = b1->m_linearVelocity;
-		b2Vec2& v2 = b2->m_linearVelocity;
-		float32 invMass1 = b1->m_invMass;
-		float32 invI1 = b1->m_invI;
-		float32 invMass2 = b2->m_invMass;
-		float32 invI2 = b2->m_invI;
-		b2Vec2 normal = c->normal;
-		b2Vec2 tangent = b2Cross(normal, 1.0f);
-		float32 friction = c->friction;
-
-		for (int32 j = 0; j < c->pointCount; ++j)
-		{
-			b2ContactConstraintPoint* ccp = c->points + j;
-			b2Vec2 dv = v2 + b2Cross(w2, ccp->r2) - v1 - b2Cross(w1, ccp->r1);
-			float32 vn = b2Dot(dv, normal);
-			float32 vt = b2Dot(dv, tangent);
-			float32 lambdaN = -ccp->normalMass * (vn - ccp->velocityBias);
-			float32 lambdaT = ccp->tangentMass * -vt;
-
-			float32 newImpulseN = b2Max(ccp->normalImpulse + lambdaN, 0.0f);
-			lambdaN = newImpulseN - ccp->normalImpulse;
-
-			float32 maxFriction = friction * ccp->normalImpulse;
-			float32 newImpulseT = b2Clamp(ccp->tangentImpulse + lambdaT, -maxFriction, maxFriction);
-			lambdaT = newImpulseT - ccp->tangentImpulse;
-
-			b2Vec2 P = lambdaN * normal + lambdaT * tangent;
-			v1 -= invMass1 * P;
-			w1 -= invI1 * b2Cross(ccp->r1, P);
-			v2 += invMass2 * P;
-			w2 += invI2 * b2Cross(ccp->r2, P);
-
-			ccp->normalImpulse = newImpulseN;
-			ccp->tangentImpulse = newImpulseT;
-		}
-
-		b1->m_angularVelocity = w1;
-		b2->m_angularVelocity = w2;
-	}
-	return;
-#endif
 	for (int32 i = 0; i < m_constraintCount; ++i)
 	{
 		b2ContactConstraint* c = m_constraints + i;
@@ -648,11 +580,6 @@ bool b2ContactSolver::SolvePositionConstraints(float32 baumgarte)
 
 			// Compute normal impulse
 			float32 impulse = -ccp->equalizedMass * C;
-#if B2_FLASH_SOLVER
-			float32 oldImpulse = ccp->positionImpulse;
-			ccp->positionImpulse = b2Max(oldImpulse + impulse, 0.0f);
-			impulse = ccp->positionImpulse - oldImpulse;
-#endif
 
 			b2Vec2 P = impulse * normal;
 

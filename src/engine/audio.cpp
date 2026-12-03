@@ -6,13 +6,12 @@
 namespace audio {
 
 struct Sound { std::vector<short> pcm; int frames = 0; };
-struct Channel { int id = 0; int sound = 0; int pos = 0; int loops = 1; float vol = 1; bool active = false; int group = 0; };
+struct Channel { int id = 0; int sound = 0; int pos = 0; int loops = 1; float vol = 1; bool active = false; };
 
 static std::vector<Sound> sounds(1);
 static Channel channels[32];
 static int next_id = 1;
 static float master = 1;
-static float group_vol[audio::GROUP_COUNT] = {1, 1};
 
 static unsigned rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 static unsigned rd16(const uint8_t *p) { return p[0] | p[1] << 8; }
@@ -55,7 +54,7 @@ void unload_all() {
 	plat::audio_unlock();
 }
 
-int play(int sound, float volume, int loops, int start, Group group) {
+int play(int sound, float volume, int loops, int start) {
 	if (sound <= 0 || sound >= (int)sounds.size()) return 0;
 	plat::audio_lock();
 	Channel *slot = nullptr;
@@ -68,7 +67,6 @@ int play(int sound, float volume, int loops, int start, Group group) {
 		slot->pos = start;
 		slot->loops = loops;
 		slot->vol = volume;
-		slot->group = group;
 		slot->active = true;
 	}
 	plat::audio_unlock();
@@ -116,9 +114,6 @@ void stop_all() {
 }
 
 void set_master(float v) { master = v; }
-void set_group_volume(Group group, float v) {
-	if (group >= 0 && group < GROUP_COUNT) group_vol[group] = v;
-}
 
 void mix(float *out, int frames) {
 	memset(out, 0, sizeof(float) * 2 * frames);
@@ -126,7 +121,7 @@ void mix(float *out, int frames) {
 	for (auto &c : channels) {
 		if (!c.active) continue;
 		const Sound &s = sounds[c.sound];
-		float v = c.vol * master * group_vol[c.group] / 32768.0f;
+		float v = c.vol * master / 32768.0f;
 		for (int i = 0; i < frames; i++) {
 			if (c.pos >= s.frames) {
 				if (c.loops <= 0 || --c.loops > 0) c.pos = 0;

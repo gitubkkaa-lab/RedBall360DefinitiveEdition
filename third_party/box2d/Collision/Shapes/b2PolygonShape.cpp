@@ -140,8 +140,6 @@ b2PolygonShape::b2PolygonShape(const b2ShapeDef* def)
 {
 	b2Assert(def->type == e_polygonShape);
 	m_type = e_polygonShape;
-	m_internalEdges = 0;
-	m_smoothVertices = 0;
 	const b2PolygonDef* poly = (const b2PolygonDef*)def;
 
 	// Get the vertices transformed into the body frame.
@@ -229,19 +227,6 @@ b2PolygonShape::b2PolygonShape(const b2ShapeDef* def)
 		A.col1.x = n1.x; A.col2.x = n1.y;
 		A.col1.y = n2.x; A.col2.y = n2.y;
 		m_coreVertices[i] = A.Solve(d) + m_centroid;
-
-		// Red Ball 360: at a sharp corner (thin slivers in the levels' ground and the car's body) the two shifted
-		// edges meet far outside the polygon, or past the centroid (the asserts above, off in release builds). That
-		// core vertex then stopped bodies in mid-air through continuous collision, and snagged wheels on the
-		// ground. Such a corner's core vertex is pulled back to just inside the real one.
-		b2Vec2 toCentroid = m_centroid - m_vertices[i];
-		float32 reach = toCentroid.Length();
-		b2Vec2 shift = m_coreVertices[i] - m_vertices[i];
-		if (d.x < 0.0f || d.y < 0.0f || shift.Length() > 3.0f * b2_toiSlop || b2Dot(shift, toCentroid) < 0.0f)
-		{
-			float32 inset = b2Min(b2_toiSlop, 0.5f * reach);
-			m_coreVertices[i] = reach > B2_FLT_EPSILON ? m_vertices[i] + (inset / reach) * toCentroid : m_vertices[i];
-		}
 	}
 }
 
@@ -581,86 +566,4 @@ b2Vec2 b2PolygonShape::Support(const b2XForm& xf, const b2Vec2& d) const
 	}
 
 	return b2Mul(xf, m_coreVertices[bestIndex]);
-}
-
-#include "../../Dynamics/b2Body.h"
-
-void b2MarkInternalEdges(b2Body* body)
-{
-	const float32 tol = 0.002f; // 0.06 px at the games' 30 px per meter
-	for (b2Shape* sa = body->GetShapeList(); sa; sa = sa->GetNext())
-	{
-		if (sa->GetType() != e_polygonShape) continue;
-		b2PolygonShape* a = (b2PolygonShape*)sa;
-		for (int32 i = 0; i < a->m_vertexCount; ++i)
-		{
-			b2Vec2 a1 = a->m_vertices[i];
-			b2Vec2 a2 = a->m_vertices[i + 1 < a->m_vertexCount ? i + 1 : 0];
-			b2Vec2 n = a->m_normals[i];
-			b2Vec2 t = a2 - a1;
-			float32 len = t.Normalize();
-			for (b2Shape* sb = body->GetShapeList(); sb; sb = sb->GetNext())
-			{
-				if (sb == sa || sb->GetType() != e_polygonShape) continue;
-				b2PolygonShape* b = (b2PolygonShape*)sb;
-				for (int32 j = 0; j < b->m_vertexCount; ++j)
-				{
-					// an opposite edge on the same line that overlaps this one by more than the tolerance
-					if (b2Dot(b->m_normals[j], n) > -0.999f) continue;
-					b2Vec2 b1 = b->m_vertices[j];
-					b2Vec2 b2 = b->m_vertices[j + 1 < b->m_vertexCount ? j + 1 : 0];
-					if (b2Abs(b2Dot(b1 - a1, n)) > tol || b2Abs(b2Dot(b2 - a1, n)) > tol) continue;
-					float32 u1 = b2Dot(b1 - a1, t), u2 = b2Dot(b2 - a1, t);
-					float32 lo = b2Max(0.0f, b2Min(u1, u2)), hi = b2Min(len, b2Max(u1, u2));
-					if (hi - lo > tol) a->m_internalEdges |= 1u << i;
-				}
-			}
-		}
-	}
-
-	// Where an outer edge meets an internal one, find the outer edge of another polygon that carries the
-	// outline on from that vertex, and mark the vertex smooth when the outline turns outward by less
-	// than about 15 degrees there.
-	const float32 maxTurn = 0.26f; // sin(15 degrees)
-	for (b2Shape* sa = body->GetShapeList(); sa; sa = sa->GetNext())
-	{
-		if (sa->GetType() != e_polygonShape) continue;
-		b2PolygonShape* a = (b2PolygonShape*)sa;
-		int32 na = a->m_vertexCount;
-		for (int32 k = 0; k < na; ++k)
-		{
-			int32 prev = k > 0 ? k - 1 : na - 1;
-			bool prevInternal = (a->m_internalEdges & (1u << prev)) != 0;
-			bool nextInternal = (a->m_internalEdges & (1u << k)) != 0;
-			if (prevInternal == nextInternal) continue;
-			b2Vec2 v = a->m_vertices[k];
-			// the outer edge of this polygon at v, as a direction along the outline
-			b2Vec2 dirA = prevInternal ? a->m_vertices[k + 1 < na ? k + 1 : 0] - v : v - a->m_vertices[prev];
-			dirA.Normalize();
-			bool found = false, smooth = false;
-			for (b2Shape* sb = body->GetShapeList(); sb && !found; sb = sb->GetNext())
-			{
-				if (sb == sa || sb->GetType() != e_polygonShape) continue;
-				b2PolygonShape* b = (b2PolygonShape*)sb;
-				int32 nb = b->m_vertexCount;
-				for (int32 j = 0; j < nb && !found; ++j)
-				{
-					if (b->m_internalEdges & (1u << j)) continue;
-					b2Vec2 b1 = b->m_vertices[j];
-					b2Vec2 b2 = b->m_vertices[j + 1 < nb ? j + 1 : 0];
-					// the outline comes into v (when this polygon's outer edge leaves it) or leaves v
-					b2Vec2 at = prevInternal ? b2 : b1;
-					if ((at - v).LengthSquared() > tol * tol) continue;
-					b2Vec2 dirB = b2 - b1;
-					if (dirB.Normalize() < tol) continue;
-					found = true;
-					// turn from the incoming to the outgoing direction: positive bends outward (convex)
-					float32 turn = prevInternal ? b2Cross(dirB, dirA) : b2Cross(dirA, dirB);
-					float32 along = b2Dot(dirA, dirB);
-					smooth = turn < maxTurn && (along > 0.0f || turn < 0.0f);
-				}
-			}
-			if (smooth) a->m_smoothVertices |= 1u << k;
-		}
-	}
 }

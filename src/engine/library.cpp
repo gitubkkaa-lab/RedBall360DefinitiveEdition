@@ -88,7 +88,10 @@ bool Library::load(const std::string &dir) {
 			im->ox = (float)atof(f[8].c_str());
 			im->oy = (float)atof(f[9].c_str());
 			im->zoom = (float)atof(f[10].c_str());
-			// texture coordinates once the page's size is known (pages of big images have their own)
+			im->u0 = im->px / (float)page_size;
+			im->v0 = im->py / (float)page_size;
+			im->u1 = (im->px + im->pw) / (float)page_size;
+			im->v1 = (im->py + im->ph) / (float)page_size;
 			imgs.push_back({cid, frame, im.get()});
 			images_.push_back(std::move(im));
 		} else if (f[0] == "SYM") {
@@ -154,15 +157,10 @@ bool Library::load(const std::string &dir) {
 			textures_.push_back(0);
 			continue;
 		}
+		// alpha masks of small images, for hit tests against the shape
 		for (auto &k : imgs) {
 			Image *im = k.img;
-			if (im->page != p) continue;
-			im->u0 = im->px / (float)w;
-			im->v0 = im->py / (float)h;
-			im->u1 = (im->px + im->pw) / (float)w;
-			im->v1 = (im->py + im->ph) / (float)h;
-			// alpha masks of small images, for hit tests against the shape
-			if ((size_t)im->pw * im->ph > 300 * 300) continue;
+			if (im->page != p || (size_t)im->pw * im->ph > 300 * 300) continue;
 			im->mask.resize((size_t)im->pw * im->ph);
 			for (int y = 0; y < im->ph; y++)
 				for (int x = 0; x < im->pw; x++)
@@ -170,43 +168,8 @@ bool Library::load(const std::string &dir) {
 		}
 		textures_.push_back(gfx::create_texture(w, h, px.data()));
 	}
-	load_texts();
 	plat::log("library %s: %d symbols, %d images, %d pages", dir.c_str(), (int)symbols_.size(), (int)images_.size(), pages);
 	return true;
-}
-
-// TEXT id align size leading x0 y0 x1 y1 rrggbb wrap, then "pt ...", "en ...", "es ..." lines
-void Library::load_texts() {
-	std::vector<uint8_t> data;
-	if (!plat::read_file(dir_ + "/texts.txt", data)) return;
-	std::istringstream lines(std::string(data.begin(), data.end()));
-	std::string line;
-	TextField *cur = nullptr;
-	static const char *langs[3] = {"pt ", "en ", "es "};
-	while (std::getline(lines, line)) {
-		if (!line.empty() && line.back() == '\r') line.pop_back();
-		if (line.compare(0, 5, "TEXT ") == 0) {
-			TextField t;
-			int id, wrap;
-			unsigned rgb;
-			if (sscanf(line.c_str() + 5, "%d %d %f %f %f %f %f %f %x %d", &id, &t.align, &t.size, &t.leading, &t.box.x0,
-					&t.box.y0, &t.box.x1, &t.box.y1, &rgb, &wrap) != 10) {
-				cur = nullptr;
-				continue;
-			}
-			t.rgb = rgb;
-			t.wrap = wrap != 0;
-			cur = &(texts_[id] = t);
-			continue;
-		}
-		for (int l = 0; l < 3 && cur; l++) {
-			if (line.compare(0, 3, langs[l]) != 0) continue;
-			std::string s = line.substr(3);
-			for (size_t p; (p = s.find("\\n")) != std::string::npos;) s.replace(p, 2, "\n");
-			cur->has[l] = true;
-			cur->text[l] = s;
-		}
-	}
 }
 
 void Library::unload() {
@@ -216,7 +179,6 @@ void Library::unload() {
 	images_.clear();
 	symbols_.clear();
 	classes_.clear();
-	texts_.clear();
 }
 
 Symbol *Library::symbol(int id) {
