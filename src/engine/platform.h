@@ -19,8 +19,7 @@ struct Profile {
 };
 enum ProfileState { PROFILE_NONE, PROFILE_LOADING, PROFILE_READY, PROFILE_FAILED };
 std::vector<Profile> profiles();        // signed in now
-bool can_sign_in();                     // the system has a sign-in dialog
-void show_sign_in();                    // opens it (results show in profiles())
+bool show_sign_in();                    // opens the system's sign-in dialog; false: there's none (results show in profiles())
 void choose_profile(int slot);          // loads that profile's saves; watch profile_state()
 ProfileState profile_state();           // call once a frame: also moves loading along
 std::string profile_name();             // the chosen profile's, while ready

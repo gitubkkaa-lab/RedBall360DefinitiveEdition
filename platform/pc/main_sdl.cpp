@@ -61,8 +61,7 @@ static void init_profiles() {
 		if (!n.empty()) pc_profiles.push_back({(int)pc_profiles.size(), n});
 }
 std::vector<Profile> profiles() { return pc_profiles; }
-bool can_sign_in() { return false; }
-void show_sign_in() {}
+bool show_sign_in() { return false; }
 void choose_profile(int slot) {
 	pc_chosen = slot >= 0 && slot < (int)pc_profiles.size() ? slot : -1;
 	if (pc_chosen >= 0 && getenv("RB_PROFILES")) {

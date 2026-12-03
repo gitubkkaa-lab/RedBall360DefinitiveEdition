@@ -141,10 +141,11 @@ std::vector<Profile> profiles() {
 		if (signed_in_as(slot, name)) out.push_back({slot, name});
 	return out;
 }
-bool can_sign_in() { return true; }
-void show_sign_in() {
+bool show_sign_in() {
 	uint32_t r = XamShowSigninUI(1, 0);
-	if (r != ERROR_SUCCESS && r != ERROR_IO_PENDING) plat::log("profiles: XamShowSigninUI 0x%08X", (unsigned)r);
+	if (r == ERROR_SUCCESS || r == ERROR_IO_PENDING) return true;
+	plat::log("profiles: XamShowSigninUI 0x%08X", (unsigned)r);
+	return false;
 }
 void choose_profile(int slot) {
 	wanted_slot = slot;
