@@ -117,6 +117,15 @@ void b2CollidePolygonAndCircle(
 		return;
 	}
 
+	// Outside the polygon only through a seam (behind every outer edge's line, but past an internal
+	// one): the circle is over the neighbouring polygon, or beside a sharp point of the outline, and the
+	// neighbour gives the contact. Taking it as inside here would push the circle out along an outer
+	// edge's normal from far away, holding it up in the air beside the point.
+	if (separation < B2_FLT_EPSILON && separationAll > B2_FLT_EPSILON)
+	{
+		return;
+	}
+
 	// If the center is inside the polygon ...
 	if (separation < B2_FLT_EPSILON)
 	{
@@ -145,11 +154,17 @@ void b2CollidePolygonAndCircle(
 	float32 u = b2Dot(cLocal - vertices[vertIndex1], e);
 	b2Vec2 p;
 	int32 prevEdge = vertIndex1 > 0 ? vertIndex1 - 1 : vertexCount - 1;
-	if ((u <= 0.0f && (internal & (1u << prevEdge))) || (u >= length && (internal & (1u << vertIndex2))))
+	uint32 smooth = polygon->GetSmoothVertices();
+	if ((u <= 0.0f && (internal & (1u << prevEdge)) && (smooth & (1u << vertIndex1))) ||
+		(u >= length && (internal & (1u << vertIndex2)) && (smooth & (1u << vertIndex2))))
 	{
 		// past the end of the edge, toward a seam: the outline goes on in the neighbouring polygon, so
-		// keep this edge's normal rather than rounding the corner
-		if (separation > radius)
+		// keep this edge's normal rather than rounding the corner. Only where the outline goes on nearly
+		// straight, and only while the circle still touches that end vertex: further on, the neighbour gives
+		// the contact. At a sharp point (the crown stars of level 17) the corner is rounded as usual, since
+		// a face normal there holds the circle up in the air beside the point.
+		b2Vec2 endVertex = u <= 0.0f ? vertices[vertIndex1] : vertices[vertIndex2];
+		if (separation > radius || (cLocal - endVertex).LengthSquared() > radius * radius)
 		{
 			return;
 		}

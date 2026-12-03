@@ -136,9 +136,14 @@ private:
 	// body's outline. Circles ignore such edges (see b2CollidePolygonAndCircle), so wheels roll across the
 	// seams of a ground made of many triangles instead of catching on them. Set with b2MarkInternalEdges.
 	uint32 m_internalEdges;
+	// Bit i set: vertex i joins an outer edge to an internal one, and the outline goes on from it in
+	// another polygon of the body nearly straight (or bending inward). Only there may a circle past the
+	// end of the outer edge keep that edge's normal; at a sharp outer point it rounds the corner.
+	uint32 m_smoothVertices;
 
 public:
 	uint32 GetInternalEdges() const { return m_internalEdges; }
+	uint32 GetSmoothVertices() const { return m_smoothVertices; }
 };
 
 // Marks the edges the polygons of this body share with each other (see m_internalEdges).
