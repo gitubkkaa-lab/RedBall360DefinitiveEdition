@@ -340,15 +340,6 @@ b2Body *Level::CreateBody(const std::string &name, const char *type, float densi
 			pd.vertexCount = (int)poly.size() / 2;
 			if (pd.vertexCount > b2_maxPolygonVertices) pd.vertexCount = b2_maxPolygonVertices;
 			for (int i = 0; i < pd.vertexCount; i++) pd.vertices[i].Set(poly[2 * i] / m_physScale, poly[2 * i + 1] / m_physScale);
-			// A polygon of no area (level 11's carts have one, three points in a line) gives Box2D a centroid of 0/0,
-			// and the body's inertia turns NaN: the whole train vanished. Box2DFlash's doubles got a tiny area instead.
-			// Such a sliver has no mass and nothing to stand on, so it's left out.
-			float area = 0;
-			for (int i = 0; i < pd.vertexCount; i++) {
-				const b2Vec2 &a = pd.vertices[i], &b = pd.vertices[(i + 1) % pd.vertexCount];
-				area += a.x * b.y - b.x * a.y;
-			}
-			if (fabsf(area) < 1e-7f) continue;
 			pd.density = density;
 			pd.friction = friction;
 			pd.restitution = restitution;
@@ -372,10 +363,6 @@ void Level::Update() {
 	m_world->Step(m_timeStep, m_iterations, m_iterations);
 	for (b2Body *b = m_world->GetBodyList(); b; b = b->GetNext()) {
 		DisplayObject *o = (DisplayObject *)b->GetUserData();
-		if (o && !nan_logged_ && std::isnan(b->GetPosition().x)) {
-			plat::log("rb1: level %d: body %s left the simulation (NaN)", id, o->name.c_str());
-			nan_logged_ = true;
-		}
 		if (o && !b->IsStatic()) {
 			o->set_x(b->GetPosition().x * m_physScale);
 			o->set_y(b->GetPosition().y * m_physScale);
