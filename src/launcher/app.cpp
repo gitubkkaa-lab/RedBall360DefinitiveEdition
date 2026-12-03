@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace app {
 
@@ -32,7 +33,7 @@ static const GameEntry kGames[] = {
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
-enum State { LAUNCHER, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
+enum State { LAUNCHER, LOGIN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
 static State state = LAUNCHER;
 static int sel = 0;
@@ -46,6 +47,9 @@ static int t = 0;
 static int prompt_saved = 0, prompt_levels = 0, level_sel = 0;
 static bool prompt_select = false;
 static const int kLevelCols = 6;
+// the account menu: saves belong to the profile chosen there
+static int login_sel = 0;
+static int login_next = -1; // the game to go on to once the profile's saves are loaded; -1: back to the launcher
 static ui::Tex sky, card_rb1, card_locked;
 static const int kCountdown = 60 * 10; // ten seconds at 60 ticks/s
 
@@ -100,6 +104,22 @@ static void select(int i) {
 	launch(i, false);
 }
 
+static void open_login(int next) {
+	login_next = next;
+	login_sel = 0;
+	std::vector<plat::Profile> list = plat::profiles();
+	std::string cur = plat::profile_name();
+	for (size_t i = 0; i < list.size(); i++)
+		if (list[i].name == cur) login_sel = (int)i;
+	state = LOGIN;
+}
+
+// A on a game's card: its saves are the player's, so a profile comes first
+static void enter_game(int i) {
+	if (kGames[i].make && plat::profile_state() != plat::PROFILE_READY) open_login(i);
+	else select(i);
+}
+
 static void end_game() {
 	bool done = game->completed();
 	game->stop();
@@ -118,6 +138,8 @@ static void end_game() {
 void tick(const Input &in) {
 	t++;
 	if (message_ticks > 0) message_ticks--;
+	plat::ProfileState profile = plat::profile_state(); // also moves the saves' loading and writing along
+	if (plat::system_ui_open()) return;                // the Guide or the sign-in dialog has the controller
 	switch (state) {
 	case PLAYING:
 		game->tick(in);
@@ -131,9 +153,38 @@ void tick(const Input &in) {
 		if (in.hit(BTN_LB)) sel = (sel + kCount - 1) % kCount;
 		else if (in.hit(BTN_RB)) sel = (sel + 1) % kCount;
 		else sel = row * 3 + col;
-		if (in.hit(BTN_A) || in.hit(BTN_START)) select(sel);
+		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
+		else if (in.hit(BTN_Y)) open_login(-1);
 		break;
 	}
+	case LOGIN: {
+		std::vector<plat::Profile> list = plat::profiles();
+		int n = (int)list.size();
+		if (login_sel >= n) login_sel = n > 0 ? n - 1 : 0;
+		if (n > 0 && in.hit(BTN_UP)) login_sel = (login_sel + n - 1) % n;
+		if (n > 0 && in.hit(BTN_DOWN)) login_sel = (login_sel + 1) % n;
+		if (in.hit(BTN_A) && n > 0) {
+			plat::choose_profile(list[login_sel].slot);
+			state = LOGIN_LOADING;
+		} else if (in.hit(BTN_X) && plat::can_sign_in()) {
+			plat::show_sign_in();
+		} else if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
+			state = LAUNCHER;
+		}
+		break;
+	}
+	case LOGIN_LOADING:
+		if (profile == plat::PROFILE_READY) {
+			flash("Ol\xC3\xA1, " + plat::profile_name() + "!");
+			if (login_next >= 0) select(login_next);
+			else state = LAUNCHER;
+		} else if (profile == plat::PROFILE_FAILED) {
+			flash("N\xC3\xA3o foi poss\xC3\xADvel abrir o save dessa conta");
+			state = LOGIN;
+		} else if (profile == plat::PROFILE_NONE) {
+			state = LOGIN;
+		}
+		break;
 	case CONTINUE_PROMPT:
 		if (in.hit(BTN_A)) launch(sel, prompt_saved > 0);
 		else if (in.hit(BTN_X)) launch(sel, false);
@@ -200,6 +251,14 @@ static void launcher_screen() {
 	ui::draw_tex(sky, 0, 0, 1280, 720);
 	ui::font.draw("RED BALL", 640, 10, 72, 0xFFD00000, 1);
 	ui::font.draw("360 Definitive Edition", 640, 82, 32, 0xFF1A2A55, 1);
+	std::string who = plat::profile_name();
+	if (!who.empty()) {
+		ui::font.draw("Conta: " + who, 1250, 18, 30, 0xFF1A2A55, 2);
+		ui::font.draw("(Y) Trocar de conta", 1250, 54, 24, 0xFF333333, 2);
+	} else {
+		ui::font.draw("Nenhuma conta", 1250, 18, 30, 0xFF1A2A55, 2);
+		ui::font.draw("(Y) Escolher conta", 1250, 54, 24, 0xFF333333, 2);
+	}
 	const float w = 352, h = 220, gap = 42, x0 = (1280 - 3 * w - 2 * gap) / 2;
 	for (int i = 0; i < kCount; i++) {
 		float x = x0 + (i % 3) * (w + gap), y = 140 + (i / 3) * (h + 36);
@@ -216,6 +275,36 @@ void render() {
 	}
 	gfx::begin_frame(0x3C8CE6);
 	launcher_screen();
+	if (state == LOGIN || state == LOGIN_LOADING) {
+		draw_rect(0, 0, 1280, 720, 0x80000000);
+		std::vector<plat::Profile> list = plat::profiles();
+		int n = (int)list.size();
+		float h = 250 + (n > 0 ? n : 1) * 58;
+		float y0 = 360 - h / 2;
+		ui::panel(290, y0, 700, h);
+		ui::font.draw("Escolha a sua conta", 640, y0 + 20, 48, 0xFFD00000, 1);
+		ui::font.draw("O progresso fica salvo na conta escolhida", 640, y0 + 78, 26, 0xFF333333, 1);
+		if (state == LOGIN_LOADING) {
+			ui::font.draw("Carregando o save...", 640, y0 + 130, 38, 0xFF1A2A55, 1);
+		} else if (n == 0) {
+			ui::font.draw("Nenhuma conta conectada", 640, y0 + 130, 38, 0xFF1A2A55, 1);
+		}
+		for (int i = 0; i < n && state == LOGIN; i++) {
+			float y = y0 + 125 + i * 58;
+			bool f = i == login_sel;
+			if (f) draw_rect(360, y - 2, 560, 54, 0xFFD00000);
+			char slot[32];
+			snprintf(slot, sizeof slot, "Controle %d", list[i].slot + 1);
+			ui::font.draw(list[i].name, 390, y + 4, 40, f ? 0xFFFFFFFF : 0xFF1A2A55);
+			ui::font.draw(slot, 890, y + 12, 26, f ? 0xFFFFE0A0 : 0xFF555555, 2);
+		}
+		if (state == LOGIN) {
+			std::string keys = n > 0 ? "(A) Usar esta conta   " : "";
+			if (plat::can_sign_in()) keys += "(X) Entrar em outra   ";
+			keys += "(B) Voltar";
+			ui::font.draw(keys, 640, y0 + h - 56, 28, 0xFF333333, 1);
+		}
+	}
 	if (state == CONTINUE_PROMPT) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(290, 220, 700, 280);

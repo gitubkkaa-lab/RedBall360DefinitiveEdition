@@ -18,7 +18,7 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 ## Rodar no Xbox 360 (RGH/JTAG)
 
 Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o console (HDD ou USB) e abra
-`default.xex` pelo seu dashboard/explorador. O progresso fica em `saves/` ao lado do `.xex`.
+`default.xex` pelo seu dashboard/explorador. O progresso fica salvo por conta (gamertag): ao entrar num jogo, o launcher pede para escolher a conta, e o save fica no conteúdo dessa conta no HD (aparece em Armazenamento como "Red Ball 360 - progresso"). Um save antigo da pasta `saves/` é copiado para a primeira conta escolhida que ainda não tem save.
 
 | Controle | No launcher | No jogo |
 |---|---|---|

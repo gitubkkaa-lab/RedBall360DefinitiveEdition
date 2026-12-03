@@ -9,6 +9,7 @@
 #include "../../src/engine/platform.h"
 #include "../../src/launcher/app.h"
 #include <cstdarg>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -37,14 +38,52 @@ bool read_file(const std::string &path, std::vector<uint8_t> &out) {
 	out.assign(std::istreambuf_iterator<char>(f), {});
 	return true;
 }
+// Profiles: a PC has no accounts, so one, "Jogador", is chosen from the start and keeps its saves in the save
+// folder itself. RB_PROFILES="Ana,Beto" lists those instead, none chosen, each saving in perfis/<name>/ (to test
+// the launcher's profile menu).
+static std::vector<Profile> pc_profiles;
+static int pc_chosen = -1;
+static std::string profile_dir() {
+	if (pc_chosen < 0) return "";
+	if (!getenv("RB_PROFILES")) return save_dir;
+	return save_dir + "perfis/" + pc_profiles[pc_chosen].name + "/";
+}
+static void init_profiles() {
+	const char *env = getenv("RB_PROFILES");
+	if (!env) {
+		pc_profiles.push_back({0, "Jogador"});
+		pc_chosen = 0;
+		return;
+	}
+	std::stringstream ss(env);
+	std::string n;
+	while (std::getline(ss, n, ',') && pc_profiles.size() < 4)
+		if (!n.empty()) pc_profiles.push_back({(int)pc_profiles.size(), n});
+}
+std::vector<Profile> profiles() { return pc_profiles; }
+bool can_sign_in() { return false; }
+void show_sign_in() {}
+void choose_profile(int slot) {
+	pc_chosen = slot >= 0 && slot < (int)pc_profiles.size() ? slot : -1;
+	if (pc_chosen >= 0 && getenv("RB_PROFILES")) {
+		SDL_CreateDirectory((save_dir + "perfis").c_str());
+		SDL_CreateDirectory(profile_dir().c_str());
+	}
+}
+ProfileState profile_state() { return pc_chosen >= 0 ? PROFILE_READY : PROFILE_NONE; }
+std::string profile_name() { return pc_chosen >= 0 ? pc_profiles[pc_chosen].name : ""; }
+bool system_ui_open() { return false; }
+
 bool load_save(const std::string &name, std::string &out) {
-	std::ifstream f(save_dir + name + ".sav", std::ios::binary);
+	if (pc_chosen < 0) return false;
+	std::ifstream f(profile_dir() + name + ".sav", std::ios::binary);
 	if (!f) return false;
 	out.assign(std::istreambuf_iterator<char>(f), {});
 	return true;
 }
 void store_save(const std::string &name, const std::string &data) {
-	std::ofstream f(save_dir + name + ".sav", std::ios::binary);
+	if (pc_chosen < 0) return;
+	std::ofstream f(profile_dir() + name + ".sav", std::ios::binary);
 	f << data;
 }
 void log(const char *fmt, ...) {
@@ -219,6 +258,7 @@ int main(int argc, char **argv) {
 		save_dir = pref ? pref : "./";
 		SDL_free(pref);
 	}
+	plat::init_profiles();
 	SDL_Window *win = SDL_CreateWindow("Red Ball 360 Definitive Edition", 1280, 720, SDL_WINDOW_RESIZABLE);
 	renderer = SDL_CreateRenderer(win, headless ? "software" : nullptr);
 	if (!win || !renderer) {
