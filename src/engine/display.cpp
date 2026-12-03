@@ -332,7 +332,9 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 		draw_text_field(*tf, tf->text[settings().lang], mv, a, m3);
 	} else if (sym_ && !sym_->container) {
 		Image *im = nullptr;
-		if (sym_->ratio_images.size() > 1 || (ratio_ && sym_->ratio_images.count(ratio_))) {
+		// a morph shape placed at a ratio has an image per ratio; anything else, an image per frame (ratio_images
+		// holds those too, keyed by frame, so a clip at ratio 0 must not look there: it would show frame 1 forever)
+		if (ratio_ && sym_->ratio_images.count(ratio_)) {
 			auto it = sym_->ratio_images.find(ratio_);
 			if (it != sym_->ratio_images.end()) im = it->second;
 		}
