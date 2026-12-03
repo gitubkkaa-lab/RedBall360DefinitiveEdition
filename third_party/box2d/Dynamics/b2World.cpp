@@ -738,6 +738,7 @@ void b2World::SolveTOI(const b2TimeStep& step)
 				other->m_flags |= b2Body::e_islandFlag;
 			}
 			
+#if !B2_FLASH_SOLVER
 			for (b2JointEdge* jEdge = b->m_jointList; jEdge; jEdge = jEdge->next)
 			{
 				if (island.m_jointCount == island.m_jointCapacity)
@@ -772,6 +773,7 @@ void b2World::SolveTOI(const b2TimeStep& step)
 				++queueSize;
 				other->m_flags |= b2Body::e_islandFlag;
 			}
+#endif
 		}
 
 		b2TimeStep subStep;

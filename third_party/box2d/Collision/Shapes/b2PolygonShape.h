@@ -125,11 +125,29 @@ private:
 
 	b2OBB m_obb;
 
+	friend void b2MarkInternalEdges(class b2Body* body);
+
 	b2Vec2 m_vertices[b2_maxPolygonVertices];
 	b2Vec2 m_normals[b2_maxPolygonVertices];
 	b2Vec2 m_coreVertices[b2_maxPolygonVertices];
 	int32 m_vertexCount;
+
+	// Bit i set: edge i (vertex i to i+1) lies against another polygon of the same body, so it is inside the
+	// body's outline. Circles ignore such edges (see b2CollidePolygonAndCircle), so wheels roll across the
+	// seams of a ground made of many triangles instead of catching on them. Set with b2MarkInternalEdges.
+	uint32 m_internalEdges;
+	// Bit i set: vertex i joins an outer edge to an internal one, and the outline goes on from it in
+	// another polygon of the body nearly straight (or bending inward). Only there may a circle past the
+	// end of the outer edge keep that edge's normal; at a sharp outer point it rounds the corner.
+	uint32 m_smoothVertices;
+
+public:
+	uint32 GetInternalEdges() const { return m_internalEdges; }
+	uint32 GetSmoothVertices() const { return m_smoothVertices; }
 };
+
+// Marks the edges the polygons of this body share with each other (see m_internalEdges).
+void b2MarkInternalEdges(class b2Body* body);
 
 inline b2Vec2 b2PolygonShape::GetFirstVertex(const b2XForm& xf) const
 {
