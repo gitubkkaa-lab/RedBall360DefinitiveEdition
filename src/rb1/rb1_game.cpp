@@ -21,9 +21,23 @@ int Rb1Game::saved_level() const {
 	return level > 1 && level <= kLevels ? level : 0;
 }
 
+// "done=1" once the last level is won. A best time also means the whole game was won (saves from before
+// the flag existed).
+static bool save_says_finished(const std::string &s) {
+	const char *d = strstr(s.c_str(), "done=");
+	if (d && atoi(d + 5) > 0) return true;
+	const char *b = strstr(s.c_str(), "best=");
+	return b && atoi(b + 5) > 0;
+}
+
+bool Rb1Game::level_select_unlocked() const {
+	std::string s;
+	return plat::load_save("rb1", s) && save_says_finished(s);
+}
+
 void Rb1Game::save_progress(int level) {
-	char buf[64];
-	snprintf(buf, sizeof buf, "level=%d\nbest=%d\n", level, best_frames_);
+	char buf[80];
+	snprintf(buf, sizeof buf, "level=%d\nbest=%d\ndone=%d\n", level, best_frames_, finished_ ? 1 : 0);
 	plat::store_save("rb1", buf);
 }
 
@@ -49,6 +63,7 @@ bool Rb1Game::start(bool continue_progress) {
 	if (plat::load_save("rb1", s)) {
 		const char *b = strstr(s.c_str(), "best=");
 		if (b) best_frames_ = atoi(b + 5);
+		finished_ = save_says_finished(s);
 	}
 	completed_ = exit_ = pause_ = quit_ = false;
 	soundIs = true;
@@ -57,6 +72,8 @@ bool Rb1Game::start(bool continue_progress) {
 	Level::lastCheckNum = 0;
 	ResetLevelStatics();
 	m_currId = continue_progress && saved_level() ? saved_level() : 1;
+	if (!continue_progress && chosen_level_ >= 1 && chosen_level_ <= kLevels) m_currId = chosen_level_;
+	chosen_level_ = 0;
 	entered = m_currId;
 	// developer mode: start at a checkpoint (RB_CHECKPOINT=n), to test a level's later parts
 	if (plat::dev_mode && getenv("RB_CHECKPOINT")) Level::lastCheckNum = atoi(getenv("RB_CHECKPOINT"));
@@ -191,6 +208,7 @@ void Rb1Game::tick(const Input &in) {
 		} else {
 			// the whole game in one run: keep the best time
 			if (entered == 1 && (best_frames_ == 0 || clockDisp.frames < best_frames_)) best_frames_ = clockDisp.frames;
+			finished_ = true;
 			save_progress(1);
 			completed_ = true;
 			finish_frames_ = 0;
@@ -237,6 +255,7 @@ void Rb1Game::render() {
 		ui::font.draw("Red Ball conclu\xC3\xAD" "do!", 640, 230, 56, 0xFFD00000, 1);
 		ui::font.draw(clockDisp.text, 640, 330, 44, 0xFF000000, 1);
 		if (best_frames_) ui::font.draw("Melhor tempo: " + ClockDisp::cvt(best_frames_), 640, 400, 34, 0xFF333333, 1);
+		ui::font.draw("Agora voc\xC3\xAA pode escolher qualquer fase!", 640, 455, 30, 0xFF1A2A55, 1);
 	}
 	gfx::end_frame();
 }
