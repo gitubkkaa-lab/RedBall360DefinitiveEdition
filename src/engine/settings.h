@@ -10,11 +10,15 @@ struct Settings {
 	int lang = LANG_PT;
 	bool jump_up = true;           // the stick or d-pad up jumps too
 	Button jump_button = BTN_A;    // the button that jumps
+	int music_volume = 10;         // 0..10
+	int sfx_volume = 10;           // 0..10
 };
 
 Settings &settings();
 void load_settings();
 void save_settings();
+void apply_audio_settings(); // the volumes to the mixer
+const int kVolumeSteps = 10;
 
 // The text in the language chosen.
 inline const char *T(const char *pt, const char *en, const char *es) {

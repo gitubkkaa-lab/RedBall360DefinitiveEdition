@@ -5,6 +5,7 @@
 #include "../engine/module.h"
 #include "../engine/platform.h"
 #include "../engine/settings.h"
+#include "../engine/settings_menu.h"
 #include "../engine/ui.h"
 #include "../rb1/rb1_game.h"
 #include <algorithm>
@@ -49,9 +50,7 @@ static int t = 0;
 static int prompt_saved = 0, prompt_levels = 0, level_sel = 0;
 static bool prompt_select = false;
 static const int kLevelCols = 6;
-// the settings screen: language, jump with up, jump button, back
-static int settings_sel = 0;
-static const int kSettingsItems = 4;
+static SettingsMenu settings_menu;
 // Saves belong to a profile: the console's own sign-in dialog picks it, and the launcher waits for it to close.
 static int login_next = -1;      // the game to go on to once the profile's saves are loaded; -1: back to the launcher
 static int sign_in_ticks = 0;    // since the dialog was asked for
@@ -200,30 +199,14 @@ void tick(const Input &in) {
 		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
 		else if (in.hit(BTN_Y)) open_login(-1);
 		else if (in.hit(BTN_X)) {
-			settings_sel = 0;
+			settings_menu.open();
 			state = SETTINGS;
 		}
 		break;
 	}
-	case SETTINGS: {
-		Settings &st = settings();
-		if (in.hit(BTN_UP)) settings_sel = (settings_sel + kSettingsItems - 1) % kSettingsItems;
-		if (in.hit(BTN_DOWN)) settings_sel = (settings_sel + 1) % kSettingsItems;
-		int step = in.hit(BTN_RIGHT) || in.hit(BTN_A) ? 1 : in.hit(BTN_LEFT) ? -1 : 0;
-		if (settings_sel == 0 && step) st.lang = (st.lang + LANG_COUNT + step) % LANG_COUNT;
-		if (settings_sel == 1 && step) st.jump_up = !st.jump_up;
-		if (settings_sel == 2 && step) {
-			int k = 0;
-			for (int i = 0; i < kJumpButtonCount; i++)
-				if (kJumpButtons[i] == st.jump_button) k = i;
-			st.jump_button = kJumpButtons[(k + kJumpButtonCount + step) % kJumpButtonCount];
-		}
-		if ((settings_sel == 3 && in.hit(BTN_A)) || in.hit(BTN_B) || in.hit(BTN_BACK) || in.hit(BTN_START)) {
-			save_settings();
-			state = LAUNCHER;
-		}
+	case SETTINGS:
+		if (!settings_menu.tick(in)) state = LAUNCHER;
 		break;
-	}
 	case SIGN_IN:
 		// XAM says the dialog is up a few tenths of a second after it's asked for; one never seen open is taken
 		// as not shown after 2 s
@@ -339,35 +322,7 @@ void render() {
 	}
 	gfx::begin_frame(0x3C8CE6);
 	launcher_screen();
-	if (state == SETTINGS) {
-		const Settings &st = settings();
-		draw_rect(0, 0, 1280, 720, 0x80000000);
-		ui::panel(170, 110, 940, 500);
-		ui::font.draw(T("Configura\xC3\xA7\xC3\xB5" "es", "Settings", "Ajustes"), 640, 130, 52, 0xFFD00000, 1);
-		const char *labels[3] = {T("Idioma", "Language", "Idioma"),
-			T("Pular apontando para cima", "Jump by pointing up", "Saltar apuntando arriba"),
-			T("Bot\xC3\xA3o de pular", "Jump button", "Bot\xC3\xB3n de saltar")};
-		std::string values[3] = {lang_name(st.lang), st.jump_up ? T("Sim", "Yes", "S\xC3\xAD") : T("N\xC3\xA3o", "No", "No"),
-			button_name(st.jump_button)};
-		for (int i = 0; i < kSettingsItems; i++) {
-			float y = 215 + i * 72;
-			bool f = i == settings_sel;
-			if (f) draw_rect(210, y - 6, 860, 58, 0xFFD00000);
-			unsigned c = f ? 0xFFFFFFFF : 0xFF1A2A55;
-			if (i < 3) {
-				ui::font.draw(labels[i], 235, y, 36, c);
-				ui::font.draw(std::string("<  ") + values[i] + "  >", 1045, y, 36, f ? 0xFFFFE0A0 : 0xFFD00000, 2);
-			} else {
-				ui::font.draw(T("Voltar", "Back", "Volver"), 640, y, 36, c, 1);
-			}
-		}
-		// what the jump settings mean, in a sentence
-		std::string how = T("No jogo, pula com: ", "In the game, jump with: ", "En el juego, se salta con: ") + jump_keys();
-		if (st.jump_up) how += T(" (anal\xC3\xB3gico ou direcional)", " (stick or D-pad)", " (stick o cruceta)");
-		ui::font.draw(how, 640, 505, 28, 0xFF333333, 1);
-		ui::font.draw(T("Direcional: escolher e mudar     (B) Voltar", "D-pad: choose and change     (B) Back",
-						  "Cruceta: elegir y cambiar     (B) Volver"), 640, 552, 26, 0xFF555555, 1);
-	}
+	if (state == SETTINGS) settings_menu.render();
 	if (state == SIGN_IN || state == LOGIN_LOADING) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(340, 270, 600, 180);

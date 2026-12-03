@@ -12,6 +12,8 @@
 
 namespace rb1 {
 
+static const int kPauseItems = 5; // continue, restart, sound, settings, quit
+
 static int load_sound(const char *name) { return audio::load(std::string("rb1/sounds/") + name + ".wav"); }
 
 int Rb1Game::saved_level() const {
@@ -129,7 +131,7 @@ void Rb1Game::SetPause(bool p) {
 void Rb1Game::tick(const Input &in) {
 	if (!level_) return;
 	// background music follows the sound switch (Y, or the pause menu)
-	if (soundIs && !audio::playing(music_)) music_ = audio::play(snd.gameLoop, 0.45f, 0);
+	if (soundIs && !audio::playing(music_)) music_ = audio::play(snd.gameLoop, 0.45f, 0, 0, audio::GROUP_MUSIC);
 	if (!soundIs && audio::playing(music_)) audio::stop(music_);
 	if (completed_) {
 		if (++finish_frames_ > 31 * 4 || in.hit(BTN_A) || in.hit(BTN_START)) exit_ = true;
@@ -149,20 +151,28 @@ void Rb1Game::tick(const Input &in) {
 		return;
 	}
 	if (pause_) {
-		if (in.hit(BTN_UP)) menu_sel_ = (menu_sel_ + 3) % 4;
-		if (in.hit(BTN_DOWN)) menu_sel_ = (menu_sel_ + 1) % 4;
+		if (settings_menu_.is_open()) {
+			settings_menu_.tick(in);
+			return;
+		}
+		if (in.hit(BTN_UP)) menu_sel_ = (menu_sel_ + kPauseItems - 1) % kPauseItems;
+		if (in.hit(BTN_DOWN)) menu_sel_ = (menu_sel_ + 1) % kPauseItems;
 		int choose = in.hit(BTN_A) ? menu_sel_ : -1;
 		if (in.hit(BTN_START) || in.hit(BTN_B)) choose = 0;
 		if (in.hit(BTN_X)) choose = 1;
 		if (in.hit(BTN_Y)) choose = 2;
-		if (in.hit(BTN_BACK)) choose = 3;
+		if (in.hit(BTN_BACK)) choose = 4;
+		if (choose == 3) {
+			settings_menu_.preview_sound = snd.ballJump;
+			settings_menu_.open();
+		}
 		if (choose == 0) SetPause(false);
 		if (choose == 1) {
 			SetPause(false);
 			Restart();
 		}
 		if (choose == 2) soundIs = !soundIs;
-		if (choose == 3) {
+		if (choose == 4) {
 			pause_ = false;
 			quit_ = true;
 		}
@@ -243,18 +253,19 @@ void Rb1Game::render() {
 		T("    X: reiniciar    START: pausa    BACK: sair", "    X: restart    START: pause    BACK: quit",
 		  "    X: reiniciar    START: pausa    BACK: salir");
 	ui::font.draw(hint, 640, 690, 24, 0x99222222, 1);
-	if (pause_) {
-		ui::panel(390, 170, 500, 380);
-		ui::font.draw(T("PAUSA", "PAUSE", "PAUSA"), 640, 200, 52, 0xFF000000, 1);
-		const char *items[4] = {T("Continuar", "Continue", "Continuar"), T("Reiniciar fase  (X)", "Restart level  (X)", "Reiniciar nivel  (X)"),
+	if (pause_ && !settings_menu_.is_open()) {
+		ui::panel(370, 140, 540, 440);
+		ui::font.draw(T("PAUSA", "PAUSE", "PAUSA"), 640, 165, 52, 0xFF000000, 1);
+		const char *items[kPauseItems] = {T("Continuar", "Continue", "Continuar"), T("Reiniciar fase  (X)", "Restart level  (X)", "Reiniciar nivel  (X)"),
 			soundIs ? T("Som: ligado  (Y)", "Sound: on  (Y)", "Sonido: encendido  (Y)") : T("Som: desligado  (Y)", "Sound: off  (Y)", "Sonido: apagado  (Y)"),
-			T("Sair para o launcher", "Quit to the launcher", "Salir al launcher")};
-		for (int i = 0; i < 4; i++) {
+			T("Configura\xC3\xA7\xC3\xB5" "es", "Settings", "Ajustes"), T("Sair para o launcher", "Quit to the launcher", "Salir al launcher")};
+		for (int i = 0; i < kPauseItems; i++) {
 			unsigned c = i == menu_sel_ ? 0xFFD00000 : 0xFF1A2A55;
-			if (i == menu_sel_) ui::font.draw(">", 450, 290 + i * 60, 40, c);
-			ui::font.draw(items[i], 640, 290 + i * 60, 40, c, 1);
+			if (i == menu_sel_) ui::font.draw(">", 420, 250 + i * 60, 40, c);
+			ui::font.draw(items[i], 640, 250 + i * 60, 40, c, 1);
 		}
 	}
+	settings_menu_.render();
 	if (quit_) {
 		ui::panel(340, 260, 600, 200);
 		ui::font.draw(T("Quer mesmo sair?", "Do you really want to quit?", "\xC2\xBFSeguro que quieres salir?"), 640, 290, 46, 0xFF000000, 1);
