@@ -58,10 +58,13 @@ bool Rb1Game::start(bool continue_progress) {
 	ResetLevelStatics();
 	m_currId = continue_progress && saved_level() ? saved_level() : 1;
 	entered = m_currId;
+	// developer mode: start at a checkpoint (RB_CHECKPOINT=n), to test a level's later parts
+	if (plat::dev_mode && getenv("RB_CHECKPOINT")) Level::lastCheckNum = atoi(getenv("RB_CHECKPOINT"));
 	clockDisp.lastLevelCompleted = 0;
 	clockDisp.reset();
 	if (entered != 1) clockDisp.unpause();
 	SetLevel(m_currId);
+	jump_lock_ = true; // the A that confirmed "jogar/continuar" is still down
 	return true;
 }
 
@@ -101,6 +104,7 @@ void Rb1Game::SetPause(bool p) {
 		beforePauseSoundIs = soundIs;
 	} else {
 		level_->SetControl();
+		jump_lock_ = true; // the A that chose "continuar" must not make the ball jump
 	}
 }
 
@@ -122,6 +126,7 @@ void Rb1Game::tick(const Input &in) {
 		if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
 			quit_ = false;
 			level_->SetControl();
+			jump_lock_ = true;
 		}
 		return;
 	}
@@ -159,9 +164,11 @@ void Rb1Game::tick(const Input &in) {
 
 	// keyboard events, as the level listened for them
 	struct Map { Button b; int key; } map[] = {{BTN_LEFT, Level::KEY_LEFT}, {BTN_RIGHT, Level::KEY_RIGHT}, {BTN_UP, Level::KEY_UP}, {BTN_A, Level::KEY_UP}};
-	bool jump_now = in.held(BTN_UP) || in.held(BTN_A);
+	// a jump button still held from a menu confirm counts only once it is released and pressed again
+	if (jump_lock_ && !in.held(BTN_UP) && !in.held(BTN_A)) jump_lock_ = false;
+	bool jump_now = !jump_lock_ && (in.held(BTN_UP) || in.held(BTN_A));
 	for (auto &m : map) {
-		if (in.hit(m.b)) level_->KeyDown(m.key);
+		if (in.hit(m.b) && (m.key != Level::KEY_UP || jump_now)) level_->KeyDown(m.key);
 	}
 	if (!in.held(BTN_LEFT)) level_->KeyUp(Level::KEY_LEFT);
 	if (!in.held(BTN_RIGHT)) level_->KeyUp(Level::KEY_RIGHT);
