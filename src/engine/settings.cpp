@@ -8,8 +8,8 @@ static Settings g_settings;
 
 Settings &settings() { return g_settings; }
 
-// X restarts and Y switches the sound in the games, so neither may jump.
-const Button kJumpButtons[] = {BTN_A, BTN_B, BTN_LB, BTN_RB};
+// The buttons the games leave free: X restarts there.
+const Button kJumpButtons[] = {BTN_A, BTN_B, BTN_Y, BTN_LB, BTN_RB};
 const int kJumpButtonCount = sizeof kJumpButtons / sizeof kJumpButtons[0];
 
 const char *button_name(Button b) {

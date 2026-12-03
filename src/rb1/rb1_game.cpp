@@ -12,7 +12,8 @@
 
 namespace rb1 {
 
-static const int kPauseItems = 5; // continue, restart, sound, settings, quit
+// continue, restart, settings, quit. The sound has no switch of its own: the settings' volumes are it.
+static const int kPauseItems = 4;
 
 static int load_sound(const char *name) { return audio::load(std::string("rb1/sounds/") + name + ".wav"); }
 
@@ -130,9 +131,8 @@ void Rb1Game::SetPause(bool p) {
 
 void Rb1Game::tick(const Input &in) {
 	if (!level_) return;
-	// background music follows the sound switch (Y, or the pause menu)
-	if (soundIs && !audio::playing(music_)) music_ = audio::play(snd.gameLoop, 0.45f, 0, 0, audio::GROUP_MUSIC);
-	if (!soundIs && audio::playing(music_)) audio::stop(music_);
+	// background music, at the settings' music volume
+	if (!audio::playing(music_)) music_ = audio::play(snd.gameLoop, 0.45f, 0, 0, audio::GROUP_MUSIC);
 	if (completed_) {
 		if (++finish_frames_ > 31 * 4 || in.hit(BTN_A) || in.hit(BTN_START)) exit_ = true;
 		return;
@@ -160,9 +160,8 @@ void Rb1Game::tick(const Input &in) {
 		int choose = in.hit(BTN_A) ? menu_sel_ : -1;
 		if (in.hit(BTN_START) || in.hit(BTN_B)) choose = 0;
 		if (in.hit(BTN_X)) choose = 1;
-		if (in.hit(BTN_Y)) choose = 2;
-		if (in.hit(BTN_BACK)) choose = 4;
-		if (choose == 3) {
+		if (in.hit(BTN_BACK)) choose = 3;
+		if (choose == 2) {
 			settings_menu_.preview_sound = snd.ballJump;
 			settings_menu_.open();
 		}
@@ -171,8 +170,7 @@ void Rb1Game::tick(const Input &in) {
 			SetPause(false);
 			Restart();
 		}
-		if (choose == 2) soundIs = !soundIs;
-		if (choose == 4) {
+		if (choose == 3) {
 			pause_ = false;
 			quit_ = true;
 		}
@@ -188,7 +186,6 @@ void Rb1Game::tick(const Input &in) {
 		return;
 	}
 	if (in.hit(BTN_X)) Restart();
-	if (in.hit(BTN_Y)) soundIs = !soundIs;
 
 	// keyboard events, as the level listened for them. The jump: the button the settings chose, and up (stick or
 	// d-pad) if they say so.
@@ -248,21 +245,19 @@ void Rb1Game::render() {
 	char buf[64];
 	snprintf(buf, sizeof buf, "%s %d/%d", T("Fase", "Level", "Nivel"), m_currId > kLevels ? kLevels : m_currId, kLevels);
 	ui::font.draw(buf, 1280 - 40, 40, 34, 0xFF222222, 2);
-	if (!soundIs) ui::font.draw(T("Som desligado (Y)", "Sound off (Y)", "Sonido apagado (Y)"), 1280 - 40, 80, 24, 0xFF444444, 2);
 	std::string hint = T("Pular: ", "Jump: ", "Saltar: ") + jump_keys() +
 		T("    X: reiniciar    START: pausa    BACK: sair", "    X: restart    START: pause    BACK: quit",
 		  "    X: reiniciar    START: pausa    BACK: salir");
 	ui::font.draw(hint, 640, 690, 24, 0x99222222, 1);
 	if (pause_ && !settings_menu_.is_open()) {
-		ui::panel(370, 140, 540, 440);
-		ui::font.draw(T("PAUSA", "PAUSE", "PAUSA"), 640, 165, 52, 0xFF000000, 1);
+		ui::panel(370, 170, 540, 380);
+		ui::font.draw(T("PAUSA", "PAUSE", "PAUSA"), 640, 195, 52, 0xFF000000, 1);
 		const char *items[kPauseItems] = {T("Continuar", "Continue", "Continuar"), T("Reiniciar fase  (X)", "Restart level  (X)", "Reiniciar nivel  (X)"),
-			soundIs ? T("Som: ligado  (Y)", "Sound: on  (Y)", "Sonido: encendido  (Y)") : T("Som: desligado  (Y)", "Sound: off  (Y)", "Sonido: apagado  (Y)"),
 			T("Configura\xC3\xA7\xC3\xB5" "es", "Settings", "Ajustes"), T("Sair para o launcher", "Quit to the launcher", "Salir al launcher")};
 		for (int i = 0; i < kPauseItems; i++) {
 			unsigned c = i == menu_sel_ ? 0xFFD00000 : 0xFF1A2A55;
-			if (i == menu_sel_) ui::font.draw(">", 420, 250 + i * 60, 40, c);
-			ui::font.draw(items[i], 640, 250 + i * 60, 40, c, 1);
+			if (i == menu_sel_) ui::font.draw(">", 420, 280 + i * 60, 40, c);
+			ui::font.draw(items[i], 640, 280 + i * 60, 40, c, 1);
 		}
 	}
 	settings_menu_.render();
