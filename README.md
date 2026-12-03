@@ -15,6 +15,18 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 (A começa na hora, B volta ao launcher). Enquanto o próximo ainda estiver "em breve", a contagem termina com o aviso
 "chega em breve!" e o launcher volta com o card dele selecionado.
 
+## Novidades desta versão
+
+- **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
+  próprio Xbox 360 para escolher a conta.
+- **Escolher qualquer fase:** depois de zerar o Red Ball 1, o aviso de continuar ganha a opção (Y) escolher fase, com
+  as 17 fases liberadas.
+- **3 idiomas:** português (Brasil), inglês e espanhol, no launcher e no jogo (inclusive os textos dentro das fases).
+- **Menu de configurações** no launcher e na pausa do jogo: volume da música e dos efeitos sonoros separados, idioma,
+  pular apontando para cima e botão de pular.
+- O atalho (Y) que desligava o som saiu: o volume agora fica nas configurações.
+- **Fase 17:** a bola não fica mais "flutuando" nas quinas das estrelas da coroa.
+
 ## Rodar no Xbox 360 (RGH/JTAG)
 
 Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o console (HDD ou USB) e abra
@@ -22,12 +34,16 @@ Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o con
 
 | Controle | No launcher | No jogo |
 |---|---|---|
-| Direcional / analógico | escolher o jogo | mover a bola (cima também pula) |
-| A | jogar / continuar | pular |
-| X | novo jogo (no aviso de continuar) | reiniciar a fase (do último checkpoint) |
-| Y | – | som liga/desliga |
-| START | jogar | pausa (continuar, reiniciar, som, sair) |
+| Direcional / analógico | escolher o jogo | mover a bola (cima também pula, se ligado nas configurações) |
+| A | jogar / continuar | pular (o botão de pular pode ser trocado nas configurações) |
+| X | configurações (no aviso de continuar: novo jogo) | reiniciar a fase (do último checkpoint) |
+| Y | trocar de conta (no aviso de continuar: escolher fase, depois de zerar) | – |
+| START | jogar | pausa (continuar, reiniciar, configurações, sair) |
 | BACK / B | voltar | sair para o launcher (pede confirmação) |
+
+As **configurações** (X no launcher, ou Configurações na pausa do jogo) têm: idioma (português, inglês ou espanhol),
+volume da música, volume dos efeitos sonoros, pular apontando para cima (liga/desliga) e o botão de pular (A, B, Y, LB
+ou RB). Elas ficam salvas e valem para o launcher e para o jogo.
 
 O relógio de speedrun da Tournament Edition foi mantido; zerar as 17 fases numa só corrida guarda o melhor tempo.
 
@@ -41,7 +57,7 @@ cmake --build build/pc -j
 build/pc/redball360 --data data
 ```
 
-Teclado: setas/WASD movem, Espaço/Z pula, R reinicia, M som, Enter pausa, Esc sai, F11 tela cheia. Controles USB
+Teclado: setas/WASD movem, Espaço/Z pula, R reinicia, M = Y, Enter pausa, Esc sai, F11 tela cheia. Controles USB
 funcionam como no Xbox.
 
 Modo de teste sem janela, com roteiro de teclas e screenshots (usado no desenvolvimento):
