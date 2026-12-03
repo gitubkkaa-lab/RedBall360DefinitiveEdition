@@ -25,6 +25,8 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 - **Menu de configurações** no launcher e na pausa do jogo: volume da música e dos efeitos sonoros separados, idioma,
   pular apontando para cima e botão de pular.
 - O atalho (Y) que desligava o som saiu: o volume agora fica nas configurações.
+- **Sons no launcher:** música ambiente calma e efeitos no estilo do painel do Xbox 360 (mover, confirmar, voltar,
+  abrir menu, começar o jogo, contagem). Seguem os volumes de música e de efeitos das configurações.
 - **Fase 17:** a bola não fica mais "flutuando" nas quinas das estrelas da coroa.
 
 ## Rodar no Xbox 360 (RGH/JTAG)
@@ -108,6 +110,8 @@ python3 tools/assets/make_font.py DejaVuSansMono-Bold.ttf 34 data/common/mono
 # textos das fases em português, inglês e espanhol (usa o swf.xml que o build_assets.py deixa em data/rb1/_work)
 python3 tools/assets/level_texts.py data/rb1/_work/swf.xml data/rb1
 python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
+# música calma e efeitos sonoros do launcher (sintetizados, no estilo do painel do Xbox 360)
+python3 tools/launcher/make_launcher_sounds.py data/launcher/sounds
 ```
 
 `build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048

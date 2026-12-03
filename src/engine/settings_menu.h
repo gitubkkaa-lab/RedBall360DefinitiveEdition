@@ -11,6 +11,8 @@ public:
 	bool tick(const Input &in);
 	void render() const;
 	int preview_sound = 0; // played at the effects volume when that changes (0: none)
+	// menu sounds (0: none): moving between items, changing one, closing
+	int move_sound = 0, change_sound = 0, close_sound = 0;
 
 private:
 	bool open_ = false;
