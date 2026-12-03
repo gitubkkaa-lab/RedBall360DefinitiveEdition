@@ -140,6 +140,7 @@ b2PolygonShape::b2PolygonShape(const b2ShapeDef* def)
 {
 	b2Assert(def->type == e_polygonShape);
 	m_type = e_polygonShape;
+	m_internalEdges = 0;
 	const b2PolygonDef* poly = (const b2PolygonDef*)def;
 
 	// Get the vertices transformed into the body frame.
@@ -579,4 +580,40 @@ b2Vec2 b2PolygonShape::Support(const b2XForm& xf, const b2Vec2& d) const
 	}
 
 	return b2Mul(xf, m_coreVertices[bestIndex]);
+}
+
+#include "../../Dynamics/b2Body.h"
+
+void b2MarkInternalEdges(b2Body* body)
+{
+	const float32 tol = 0.002f; // 0.06 px at the games' 30 px per meter
+	for (b2Shape* sa = body->GetShapeList(); sa; sa = sa->GetNext())
+	{
+		if (sa->GetType() != e_polygonShape) continue;
+		b2PolygonShape* a = (b2PolygonShape*)sa;
+		for (int32 i = 0; i < a->m_vertexCount; ++i)
+		{
+			b2Vec2 a1 = a->m_vertices[i];
+			b2Vec2 a2 = a->m_vertices[i + 1 < a->m_vertexCount ? i + 1 : 0];
+			b2Vec2 n = a->m_normals[i];
+			b2Vec2 t = a2 - a1;
+			float32 len = t.Normalize();
+			for (b2Shape* sb = body->GetShapeList(); sb; sb = sb->GetNext())
+			{
+				if (sb == sa || sb->GetType() != e_polygonShape) continue;
+				b2PolygonShape* b = (b2PolygonShape*)sb;
+				for (int32 j = 0; j < b->m_vertexCount; ++j)
+				{
+					// an opposite edge on the same line that overlaps this one by more than the tolerance
+					if (b2Dot(b->m_normals[j], n) > -0.999f) continue;
+					b2Vec2 b1 = b->m_vertices[j];
+					b2Vec2 b2 = b->m_vertices[j + 1 < b->m_vertexCount ? j + 1 : 0];
+					if (b2Abs(b2Dot(b1 - a1, n)) > tol || b2Abs(b2Dot(b2 - a1, n)) > tol) continue;
+					float32 u1 = b2Dot(b1 - a1, t), u2 = b2Dot(b2 - a1, t);
+					float32 lo = b2Max(0.0f, b2Min(u1, u2)), hi = b2Min(len, b2Max(u1, u2));
+					if (hi - lo > tol) a->m_internalEdges |= 1u << i;
+				}
+			}
+		}
+	}
 }

@@ -1380,7 +1380,11 @@ public:
 		{
 			C("redCheck")->goto_and_stop(2);
 			m_world->DestroyBody(redGateBody);
-			redGateBody = CreateBody("redGate","Polygon",defaultDensity,defaultFriction,defaultRestitution,"[[[-4,-77.65],[4,-77.65],[4,5.35],[-4,5.35]]]");
+			// The open gate lies as a bridge over the shaft, its near end ~1 px above the end of the shop floor: a
+			// step the cart's 3 px wheels could not climb (the cart stopped and tipped over it). Its corner that
+			// meets the wheels is bevelled into a gentle ramp starting below the floor (physics only, the
+			// picture is unchanged). The hinge cannot move: the gate swings with 0.35 px to spare.
+			redGateBody = CreateBody("redGate","Polygon",defaultDensity,defaultFriction,defaultRestitution,"[[[-4,-77.65],[4,-77.65],[4,5.35],[-2.8,5.35],[-4,0.35]]]");
 			_loc2_ = b2RevoluteJointDef();
 			_loc2_.Initialize(shopLeftSideBody,redGateBody,redGateBody->GetPosition());
 			m_world->CreateJoint(&_loc2_);

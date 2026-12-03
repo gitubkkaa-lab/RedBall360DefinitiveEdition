@@ -365,6 +365,7 @@ b2Body *Level::CreateBody(const std::string &name, const char *type, float densi
 		body->CreateShape(&cd);
 	}
 	body->SetMassFromShapes();
+	if (body->IsStatic()) b2MarkInternalEdges(body); // wheels roll over the seams of the ground's polygons
 	return body;
 }
 

@@ -87,6 +87,11 @@ void b2CollidePolygonAndCircle(
 	const b2Vec2* vertices = polygon->GetVertices();
 	const b2Vec2* normals = polygon->GetNormals();
 
+	// Edges inside the body's outline (shared with another of its polygons) are not candidates: their
+	// normals point sideways into the neighbour and stop a rolling circle at the seam.
+	uint32 internal = polygon->GetInternalEdges();
+	if (internal == (1u << vertexCount) - 1) internal = 0;
+	float32 separationAll = -B2_FLT_MAX;
 	for (int32 i = 0; i < vertexCount; ++i)
 	{
 		float32 s = b2Dot(normals[i], cLocal - vertices[i]);
@@ -97,11 +102,19 @@ void b2CollidePolygonAndCircle(
 			return;
 		}
 
-		if (s > separation)
+		separationAll = b2Max(separationAll, s);
+		if (s > separation && !(internal & (1u << i)))
 		{
 			separation = s;
 			normalIndex = i;
 		}
+	}
+
+	// Nearest to a seam and far from every outer edge: the circle is in (or beyond) the seam, and the
+	// neighbouring polygon gives the contact.
+	if (separation < separationAll && separation < -radius)
+	{
+		return;
 	}
 
 	// If the center is inside the polygon ...
@@ -131,6 +144,27 @@ void b2CollidePolygonAndCircle(
 	// Project the center onto the edge.
 	float32 u = b2Dot(cLocal - vertices[vertIndex1], e);
 	b2Vec2 p;
+	int32 prevEdge = vertIndex1 > 0 ? vertIndex1 - 1 : vertexCount - 1;
+	if ((u <= 0.0f && (internal & (1u << prevEdge))) || (u >= length && (internal & (1u << vertIndex2))))
+	{
+		// past the end of the edge, toward a seam: the outline goes on in the neighbouring polygon, so
+		// keep this edge's normal rather than rounding the corner
+		if (separation > radius)
+		{
+			return;
+		}
+		manifold->pointCount = 1;
+		manifold->normal = b2Mul(xf1.R, normals[normalIndex]);
+		manifold->points[0].id.features.incidentEdge = (uint8)normalIndex;
+		manifold->points[0].id.features.incidentVertex = b2_nullFeature;
+		manifold->points[0].id.features.referenceEdge = 0;
+		manifold->points[0].id.features.flip = 0;
+		b2Vec2 position = c - radius * manifold->normal;
+		manifold->points[0].localPoint1 = b2MulT(xf1, position);
+		manifold->points[0].localPoint2 = b2MulT(xf2, position);
+		manifold->points[0].separation = separation - radius;
+		return;
+	}
 	if (u <= 0.0f)
 	{
 		p = vertices[vertIndex1];
