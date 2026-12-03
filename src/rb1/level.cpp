@@ -1,5 +1,6 @@
 // Port of Levels/Level.as, PlayerBox.as, MyContactListener.as and ClockDisp.as.
 #include "level.h"
+#include <vector>
 #include "../engine/audio.h"
 #include "../engine/platform.h"
 #include <algorithm>
@@ -370,7 +371,24 @@ b2Body *Level::CreateBody(const std::string &name, const char *type, float densi
 }
 
 void Level::Update() {
-	m_world->Step(m_timeStep, m_iterations, m_iterations);
+	if (m_substeps <= 1) {
+		m_world->Step(m_timeStep, m_iterations, m_iterations);
+	} else {
+		// Several smaller steps (see m_substeps). Box2D clears forces after a step, so the forces applied this
+		// frame (the jump) are applied again in every substep: the same push over the same frame.
+		int ns = m_substeps;
+		std::vector<std::pair<b2Body *, std::pair<b2Vec2, float32>>> forces;
+		for (b2Body *b = m_world->GetBodyList(); b; b = b->GetNext())
+			if (b->m_force.x != 0 || b->m_force.y != 0 || b->m_torque != 0) forces.push_back({b, {b->m_force, b->m_torque}});
+		for (int k = 0; k < ns; k++) {
+			if (k > 0)
+				for (auto &f : forces) {
+					f.first->m_force = f.second.first;
+					f.first->m_torque = f.second.second;
+				}
+			m_world->Step(m_timeStep / ns, m_iterations, m_iterations);
+		}
+	}
 	for (b2Body *b = m_world->GetBodyList(); b; b = b->GetNext()) {
 		DisplayObject *o = (DisplayObject *)b->GetUserData();
 		if (o && !nan_logged_ && std::isnan(b->GetPosition().x)) {

@@ -61,6 +61,10 @@ public:
 	static constexpr float m_physScale = 30;
 	static constexpr float defaultDensity = 1;
 	static constexpr int m_iterations = 10;
+	// Physics steps per frame. 1 everywhere, as in the original; level 15's shopping cart rides on 3 px wheels
+	// over a ramp made of many short segments, and at one 1/30 s step per frame the wheels bounce off each
+	// segment and the cart loses about a third of its speed, so it no longer launches off the end of the pit.
+	int m_substeps = 1;
 	static constexpr float defaultRestitution = 0.2f;
 	static constexpr float m_timeStep = 1.0f / 30;
 	static constexpr float defaultFriction = 1;
