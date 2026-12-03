@@ -55,6 +55,19 @@ struct Symbol {
 	std::vector<std::string> labels;
 };
 
+// A text field of the SWF, which the engine draws itself in the language chosen instead of the baked image
+// (dir/texts.txt, made by tools/assets/level_texts.py).
+struct TextField {
+	int align = 0;             // 0 left, 1 right, 2 center
+	float size = 12;           // font height, stage pixels
+	float leading = 2;
+	Rect box;                  // symbol space, the 2 px gutter included
+	unsigned rgb = 0x333333;
+	bool wrap = true;
+	bool has[3] = {};          // a text for the language (else the original image shows)
+	std::string text[3];       // "\n" breaks lines; "{jump}" is the jump buttons
+};
+
 class Library {
 public:
 	bool load(const std::string &dir); // "rb1": reads dir/scene.txt and dir/atlasN.png
@@ -63,6 +76,10 @@ public:
 	Symbol *by_class(const std::string &cls);
 	int page_texture(int page) const { return page < (int)textures_.size() ? textures_[page] : 0; }
 	const std::string &dir() const { return dir_; }
+	const TextField *text_field(int id) const {
+		auto it = texts_.find(id);
+		return it == texts_.end() ? nullptr : &it->second;
+	}
 
 private:
 	std::string dir_;
@@ -70,6 +87,8 @@ private:
 	std::map<std::string, int> classes_;
 	std::vector<std::unique_ptr<Image>> images_;
 	std::vector<int> textures_;
+	std::map<int, TextField> texts_;
+	void load_texts();
 };
 
 // Loads a PNG (premultiplying if asked) into RGBA8.

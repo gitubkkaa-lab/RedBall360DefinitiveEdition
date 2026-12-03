@@ -1,0 +1,61 @@
+#include "settings.h"
+#include "platform.h"
+#include <cstdio>
+#include <cstring>
+
+static Settings g_settings;
+
+Settings &settings() { return g_settings; }
+
+// X restarts and Y switches the sound in the games, so neither may jump.
+const Button kJumpButtons[] = {BTN_A, BTN_B, BTN_LB, BTN_RB};
+const int kJumpButtonCount = sizeof kJumpButtons / sizeof kJumpButtons[0];
+
+const char *button_name(Button b) {
+	switch (b) {
+	case BTN_A: return "A";
+	case BTN_B: return "B";
+	case BTN_X: return "X";
+	case BTN_Y: return "Y";
+	case BTN_LB: return "LB";
+	case BTN_RB: return "RB";
+	case BTN_START: return "START";
+	case BTN_BACK: return "BACK";
+	default: return "?";
+	}
+}
+
+std::string jump_keys() {
+	std::string s = button_name(settings().jump_button);
+	if (settings().jump_up) s += T(" ou para cima", " or Up", " o arriba");
+	return s;
+}
+
+const char *lang_name(int lang) {
+	switch (lang) {
+	case LANG_EN: return "English";
+	case LANG_ES: return "Espa\xC3\xB1ol";
+	default: return "Portugu\xC3\xAAs (Brasil)";
+	}
+}
+
+void load_settings() {
+	std::string s;
+	if (!plat::load_config(s)) return;
+	int lang = g_settings.lang, up = g_settings.jump_up, button = g_settings.jump_button;
+	const char *p;
+	if ((p = strstr(s.c_str(), "lang="))) sscanf(p, "lang=%d", &lang);
+	if ((p = strstr(s.c_str(), "jump_up="))) sscanf(p, "jump_up=%d", &up);
+	if ((p = strstr(s.c_str(), "jump_button="))) sscanf(p, "jump_button=%d", &button);
+	if (lang >= 0 && lang < LANG_COUNT) g_settings.lang = lang;
+	g_settings.jump_up = up != 0;
+	for (int i = 0; i < kJumpButtonCount; i++)
+		if (kJumpButtons[i] == button) g_settings.jump_button = kJumpButtons[i];
+}
+
+void save_settings() {
+	char buf[96];
+	snprintf(buf, sizeof buf, "lang=%d\njump_up=%d\njump_button=%d\n", g_settings.lang, g_settings.jump_up ? 1 : 0,
+		(int)g_settings.jump_button);
+	plat::store_config(buf);
+}

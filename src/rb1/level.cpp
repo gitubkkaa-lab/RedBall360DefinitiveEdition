@@ -1,5 +1,6 @@
 // Port of Levels/Level.as, PlayerBox.as, MyContactListener.as and ClockDisp.as.
 #include "level.h"
+#include "../engine/settings.h"
 #include <vector>
 #include "../engine/audio.h"
 #include "../engine/platform.h"
@@ -35,7 +36,7 @@ void Channel::stop() {
 
 void ClockDisp::Update() {
 	if (!m_pause) ++frames;
-	if (m_freeze == 0) text = "Time: " + cvt(frames);
+	if (m_freeze == 0) text = T("Tempo: ", "Time: ", "Tiempo: ") + cvt(frames);
 	else {
 		--m_freeze;
 		if (m_freeze == 0 && level) level->OnCounter();
@@ -51,7 +52,7 @@ void ClockDisp::reset() {
 	m_freeze = 0;
 	m_deathDelay = 0;
 	m_pause = true;
-	text = "Time: " + cvt(frames);
+	text = T("Tempo: ", "Time: ", "Tiempo: ") + cvt(frames);
 }
 
 std::string ClockDisp::cvt(int f) {

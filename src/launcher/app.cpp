@@ -4,8 +4,10 @@
 #include "../engine/gfx.h"
 #include "../engine/module.h"
 #include "../engine/platform.h"
+#include "../engine/settings.h"
 #include "../engine/ui.h"
 #include "../rb1/rb1_game.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -16,7 +18,7 @@ namespace app {
 
 struct GameEntry {
 	const char *title;
-	const char *subtitle;
+	int volume;            // Red Ball 4's volumes; 0: none
 	GameModule *(*make)(); // nullptr: not ported yet ("EM BREVE")
 };
 
@@ -24,16 +26,16 @@ static GameModule *make_rb1() { return new rb1::Rb1Game(); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
-	{"Red Ball", "17 fases", make_rb1},
-	{"Red Ball 2", "", nullptr},
-	{"Red Ball 3", "", nullptr},
-	{"Red Ball 4", "Volume 1", nullptr},
-	{"Red Ball 4", "Volume 2", nullptr},
-	{"Red Ball 4", "Volume 3", nullptr},
+	{"Red Ball", 0, make_rb1},
+	{"Red Ball 2", 0, nullptr},
+	{"Red Ball 3", 0, nullptr},
+	{"Red Ball 4", 1, nullptr},
+	{"Red Ball 4", 2, nullptr},
+	{"Red Ball 4", 3, nullptr},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
-enum State { LAUNCHER, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
+enum State { LAUNCHER, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
 static State state = LAUNCHER;
 static int sel = 0;
@@ -47,6 +49,9 @@ static int t = 0;
 static int prompt_saved = 0, prompt_levels = 0, level_sel = 0;
 static bool prompt_select = false;
 static const int kLevelCols = 6;
+// the settings screen: language, jump with up, jump button, back
+static int settings_sel = 0;
+static const int kSettingsItems = 4;
 // Saves belong to a profile: the console's own sign-in dialog picks it, and the launcher waits for it to close.
 static int login_next = -1;      // the game to go on to once the profile's saves are loaded; -1: back to the launcher
 static int sign_in_ticks = 0;    // since the dialog was asked for
@@ -56,6 +61,7 @@ static ui::Tex sky, card_rb1, card_locked;
 static const int kCountdown = 60 * 10; // ten seconds at 60 ticks/s
 
 bool init() {
+	load_settings();
 	bool ok = ui::font.load("common/ui") && ui::mono.load("common/mono");
 	ui::load_texture("launcher/sky.png", sky);
 	ui::load_texture("launcher/card_rb1.png", card_rb1);
@@ -68,9 +74,18 @@ static void flash(const std::string &m) {
 	message_ticks = 150;
 }
 
+// The card's second line: Red Ball 1's levels, a Red Ball 4 volume
+static std::string subtitle(int i) {
+	char buf[48];
+	if (kGames[i].volume) snprintf(buf, sizeof buf, "%s %d", T("Volume", "Volume", "Volumen"), kGames[i].volume);
+	else if (i == 0) snprintf(buf, sizeof buf, "17 %s", T("fases", "levels", "niveles"));
+	else buf[0] = 0;
+	return buf;
+}
+
 static std::string full_title(int i) {
 	std::string s = kGames[i].title;
-	if (kGames[i].subtitle[0] && kGames[i].make == nullptr) s += std::string(" - ") + kGames[i].subtitle;
+	if (kGames[i].volume) s += " - " + subtitle(i);
 	return s;
 }
 
@@ -80,7 +95,8 @@ static void launch(int i, bool continue_progress, int level = 0) {
 	if (!game->start(continue_progress)) {
 		game->stop();
 		game.reset();
-		flash("Arquivos de " + full_title(i) + " n\xC3\xA3o encontrados na pasta data");
+		flash(T("Arquivos de ", "Files of ", "No se encontraron los archivos de ") + full_title(i) +
+			T(" n\xC3\xA3o encontrados na pasta data", " not found in the data folder", " en la carpeta data"));
 		state = LAUNCHER;
 		return;
 	}
@@ -91,7 +107,7 @@ static void launch(int i, bool continue_progress, int level = 0) {
 
 static void select(int i) {
 	if (!kGames[i].make) {
-		flash(full_title(i) + " chega em breve!");
+		flash(full_title(i) + T(" chega em breve!", " is coming soon!", " llega pronto!"));
 		return;
 	}
 	std::unique_ptr<GameModule> probe(kGames[i].make());
@@ -122,7 +138,7 @@ static void open_login(int next) {
 static void after_sign_in() {
 	std::vector<plat::Profile> list = plat::profiles();
 	if (list.empty()) {
-		flash("Entre numa conta para jogar");
+		flash(T("Entre numa conta para jogar", "Sign in to a profile to play", "Inicia sesi\xC3\xB3n en un perfil para jugar"));
 		state = LAUNCHER;
 		return;
 	}
@@ -152,7 +168,7 @@ static void end_game() {
 		countdown_ticks = kCountdown;
 		state = COUNTDOWN;
 	} else {
-		if (done) flash("Voc\xC3\xAA terminou todos os jogos!");
+		if (done) flash(T("Voc\xC3\xAA terminou todos os jogos!", "You finished every game!", "\xC2\xA1Terminaste todos los juegos!"));
 		state = LAUNCHER;
 	}
 }
@@ -183,6 +199,29 @@ void tick(const Input &in) {
 		else sel = row * 3 + col;
 		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
 		else if (in.hit(BTN_Y)) open_login(-1);
+		else if (in.hit(BTN_X)) {
+			settings_sel = 0;
+			state = SETTINGS;
+		}
+		break;
+	}
+	case SETTINGS: {
+		Settings &st = settings();
+		if (in.hit(BTN_UP)) settings_sel = (settings_sel + kSettingsItems - 1) % kSettingsItems;
+		if (in.hit(BTN_DOWN)) settings_sel = (settings_sel + 1) % kSettingsItems;
+		int step = in.hit(BTN_RIGHT) || in.hit(BTN_A) ? 1 : in.hit(BTN_LEFT) ? -1 : 0;
+		if (settings_sel == 0 && step) st.lang = (st.lang + LANG_COUNT + step) % LANG_COUNT;
+		if (settings_sel == 1 && step) st.jump_up = !st.jump_up;
+		if (settings_sel == 2 && step) {
+			int k = 0;
+			for (int i = 0; i < kJumpButtonCount; i++)
+				if (kJumpButtons[i] == st.jump_button) k = i;
+			st.jump_button = kJumpButtons[(k + kJumpButtonCount + step) % kJumpButtonCount];
+		}
+		if ((settings_sel == 3 && in.hit(BTN_A)) || in.hit(BTN_B) || in.hit(BTN_BACK) || in.hit(BTN_START)) {
+			save_settings();
+			state = LAUNCHER;
+		}
 		break;
 	}
 	case SIGN_IN:
@@ -193,11 +232,12 @@ void tick(const Input &in) {
 		break;
 	case LOGIN_LOADING:
 		if (profile == plat::PROFILE_READY) {
-			flash("Ol\xC3\xA1, " + plat::profile_name() + "!");
+			flash(T("Ol\xC3\xA1, ", "Hi, ", "\xC2\xA1Hola, ") + plat::profile_name() + "!");
 			if (login_next >= 0) select(login_next);
 			else state = LAUNCHER;
 		} else if (profile == plat::PROFILE_FAILED) {
-			flash("N\xC3\xA3o foi poss\xC3\xADvel abrir o save dessa conta");
+			flash(T("N\xC3\xA3o foi poss\xC3\xADvel abrir o save dessa conta", "Couldn't open this profile's save",
+				"No se pudo abrir la partida de este perfil"));
 			state = LAUNCHER;
 		} else if (profile == plat::PROFILE_NONE) {
 			state = LAUNCHER;
@@ -233,7 +273,7 @@ void tick(const Input &in) {
 			if (kGames[next_game].make) {
 				launch(next_game, false);
 			} else {
-				flash(full_title(next_game) + " chega em breve! Fique ligado.");
+				flash(full_title(next_game) + T(" chega em breve! Fique ligado.", " is coming soon! Stay tuned.", " llega pronto. \xC2\xA1" "Atento!"));
 				state = LAUNCHER;
 			}
 		}
@@ -252,7 +292,8 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 	// title strip
 	draw_rect(x, y + h - 62, w, 62, 0xC0101830);
 	ui::font.draw(g.title, x + 16, y + h - 58, 34, 0xFFFFFFFF);
-	if (g.subtitle[0]) ui::font.draw(g.subtitle, x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
+	std::string sub = subtitle(i);
+	if (!sub.empty()) ui::font.draw(sub, x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
 	char n[16];
 	snprintf(n, sizeof n, "%d", i + 1);
 	draw_rect(x, y, 46, 46, 0xE0D00000);
@@ -261,7 +302,9 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 		draw_rect(x, y + h / 2 - 62, w, 64, 0xE0D00000);
 		draw_rect(x, y + h / 2 - 62, w, 3, 0xFFFFFFFF);
 		draw_rect(x, y + h / 2 - 1, w, 3, 0xFFFFFFFF);
-		ui::font.draw("EM BREVE", x + w / 2, y + h / 2 - 60, 48, 0xFFFFFFFF, 1);
+		const char *soon = T("EM BREVE", "COMING SOON", "PR\xC3\x93XIMAMENTE");
+		float size = std::min(48.0f, 48.0f * (w - 30) / ui::font.measure(soon, 48));
+		ui::font.draw(soon, x + w / 2, y + h / 2 - 60 + (48 - size) / 2, size, 0xFFFFFFFF, 1);
 	}
 }
 
@@ -271,19 +314,22 @@ static void launcher_screen() {
 	ui::font.draw("360 Definitive Edition", 640, 82, 32, 0xFF1A2A55, 1);
 	std::string who = plat::profile_name();
 	if (!who.empty()) {
-		ui::font.draw("Conta: " + who, 1250, 18, 30, 0xFF1A2A55, 2);
-		ui::font.draw("(Y) Trocar de conta", 1250, 54, 24, 0xFF333333, 2);
+		ui::font.draw(T("Conta: ", "Profile: ", "Perfil: ") + who, 1250, 18, 30, 0xFF1A2A55, 2);
+		ui::font.draw(T("(Y) Trocar de conta", "(Y) Switch profile", "(Y) Cambiar de perfil"), 1250, 54, 24, 0xFF333333, 2);
 	} else {
-		ui::font.draw("Nenhuma conta", 1250, 18, 30, 0xFF1A2A55, 2);
-		ui::font.draw("(Y) Escolher conta", 1250, 54, 24, 0xFF333333, 2);
+		ui::font.draw(T("Nenhuma conta", "No profile", "Ning\xC3\xBAn perfil"), 1250, 18, 30, 0xFF1A2A55, 2);
+		ui::font.draw(T("(Y) Escolher conta", "(Y) Choose profile", "(Y) Elegir perfil"), 1250, 54, 24, 0xFF333333, 2);
 	}
 	const float w = 352, h = 220, gap = 42, x0 = (1280 - 3 * w - 2 * gap) / 2;
 	for (int i = 0; i < kCount; i++) {
 		float x = x0 + (i % 3) * (w + gap), y = 140 + (i / 3) * (h + 36);
 		card(i, x, y, w, h, i == sel && state == LAUNCHER);
 	}
-	ui::font.draw("Os jogos seguem em ordem: ao terminar um, o pr\xC3\xB3ximo come\xC3\xA7" "a.", 640, 632, 26, 0xFF1A2A55, 1);
-	ui::font.draw("(A) Jogar     Direcional: escolher", 640, 666, 28, 0xFF000000, 1);
+	ui::font.draw(T("Os jogos seguem em ordem: ao terminar um, o pr\xC3\xB3ximo come\xC3\xA7" "a.",
+					  "The games go in order: when one ends, the next one starts.",
+					  "Los juegos van en orden: al terminar uno, empieza el siguiente."), 640, 632, 26, 0xFF1A2A55, 1);
+	ui::font.draw(T("(A) Jogar     (X) Configura\xC3\xA7\xC3\xB5" "es     Direcional: escolher", "(A) Play     (X) Settings     D-pad: choose",
+					  "(A) Jugar     (X) Ajustes     Cruceta: elegir"), 640, 666, 28, 0xFF000000, 1);
 }
 
 void render() {
@@ -293,27 +339,58 @@ void render() {
 	}
 	gfx::begin_frame(0x3C8CE6);
 	launcher_screen();
+	if (state == SETTINGS) {
+		const Settings &st = settings();
+		draw_rect(0, 0, 1280, 720, 0x80000000);
+		ui::panel(170, 110, 940, 500);
+		ui::font.draw(T("Configura\xC3\xA7\xC3\xB5" "es", "Settings", "Ajustes"), 640, 130, 52, 0xFFD00000, 1);
+		const char *labels[3] = {T("Idioma", "Language", "Idioma"),
+			T("Pular apontando para cima", "Jump by pointing up", "Saltar apuntando arriba"),
+			T("Bot\xC3\xA3o de pular", "Jump button", "Bot\xC3\xB3n de saltar")};
+		std::string values[3] = {lang_name(st.lang), st.jump_up ? T("Sim", "Yes", "S\xC3\xAD") : T("N\xC3\xA3o", "No", "No"),
+			button_name(st.jump_button)};
+		for (int i = 0; i < kSettingsItems; i++) {
+			float y = 215 + i * 72;
+			bool f = i == settings_sel;
+			if (f) draw_rect(210, y - 6, 860, 58, 0xFFD00000);
+			unsigned c = f ? 0xFFFFFFFF : 0xFF1A2A55;
+			if (i < 3) {
+				ui::font.draw(labels[i], 235, y, 36, c);
+				ui::font.draw(std::string("<  ") + values[i] + "  >", 1045, y, 36, f ? 0xFFFFE0A0 : 0xFFD00000, 2);
+			} else {
+				ui::font.draw(T("Voltar", "Back", "Volver"), 640, y, 36, c, 1);
+			}
+		}
+		// what the jump settings mean, in a sentence
+		std::string how = T("No jogo, pula com: ", "In the game, jump with: ", "En el juego, se salta con: ") + jump_keys();
+		if (st.jump_up) how += T(" (anal\xC3\xB3gico ou direcional)", " (stick or D-pad)", " (stick o cruceta)");
+		ui::font.draw(how, 640, 505, 28, 0xFF333333, 1);
+		ui::font.draw(T("Direcional: escolher e mudar     (B) Voltar", "D-pad: choose and change     (B) Back",
+						  "Cruceta: elegir y cambiar     (B) Volver"), 640, 552, 26, 0xFF555555, 1);
+	}
 	if (state == SIGN_IN || state == LOGIN_LOADING) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(340, 270, 600, 180);
-		ui::font.draw(state == SIGN_IN ? "Entre na sua conta" : "Carregando o save...", 640, 300, 46, 0xFFD00000, 1);
-		ui::font.draw("O progresso fica salvo na conta", 640, 370, 28, 0xFF333333, 1);
+		ui::font.draw(state == SIGN_IN ? T("Entre na sua conta", "Sign in to your profile", "Inicia sesi\xC3\xB3n en tu perfil")
+									   : T("Carregando o save...", "Loading the save...", "Cargando la partida..."), 640, 300, 46, 0xFFD00000, 1);
+		ui::font.draw(T("O progresso fica salvo na conta", "Progress is saved to the profile", "El progreso se guarda en el perfil"), 640, 370, 28, 0xFF333333, 1);
 	}
 	if (state == CONTINUE_PROMPT) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(290, 220, 700, 280);
 		ui::font.draw(full_title(sel), 640, 245, 52, 0xFFD00000, 1);
 		char buf[96];
-		if (prompt_saved > 0) snprintf(buf, sizeof buf, "(A) Continuar da fase %d", prompt_saved);
-		else snprintf(buf, sizeof buf, "(A) Novo jogo");
+		if (prompt_saved > 0) snprintf(buf, sizeof buf, "%s %d", T("(A) Continuar da fase", "(A) Continue from level", "(A) Continuar desde el nivel"), prompt_saved);
+		else snprintf(buf, sizeof buf, "%s", T("(A) Novo jogo", "(A) New game", "(A) Nueva partida"));
 		ui::font.draw(buf, 640, 318, 38, 0xFF1A2A55, 1);
-		if (prompt_select) ui::font.draw("(Y) Escolher fase", 640, 370, 38, 0xFF1A2A55, 1);
-		ui::font.draw(prompt_saved > 0 ? "(X) Novo jogo      (B) Voltar" : "(B) Voltar", 640, prompt_select ? 432 : 400, 34, 0xFF333333, 1);
+		if (prompt_select) ui::font.draw(T("(Y) Escolher fase", "(Y) Choose level", "(Y) Elegir nivel"), 640, 370, 38, 0xFF1A2A55, 1);
+		ui::font.draw(prompt_saved > 0 ? T("(X) Novo jogo      (B) Voltar", "(X) New game      (B) Back", "(X) Nueva partida      (B) Volver")
+									   : T("(B) Voltar", "(B) Back", "(B) Volver"), 640, prompt_select ? 432 : 400, 34, 0xFF333333, 1);
 	}
 	if (state == LEVEL_SELECT) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(190, 120, 900, 480);
-		ui::font.draw("Escolher fase", 640, 140, 52, 0xFFD00000, 1);
+		ui::font.draw(T("Escolher fase", "Choose level", "Elegir nivel"), 640, 140, 52, 0xFFD00000, 1);
 		const float cw = 110, ch = 84, gx = 20, gy = 22, x0 = 640 - (kLevelCols * cw + (kLevelCols - 1) * gx) / 2;
 		for (int i = 0; i < prompt_levels; i++) {
 			float x = x0 + (i % kLevelCols) * (cw + gx), y = 225 + (i / kLevelCols) * (ch + gy);
@@ -327,21 +404,22 @@ void render() {
 			snprintf(n, sizeof n, "%d", i + 1);
 			ui::font.draw(n, x + cw / 2, y + 12, 52, 0xFFFFFFFF, 1);
 		}
-		ui::font.draw("(A) Jogar      (B) Voltar      Direcional: escolher", 640, 548, 28, 0xFF333333, 1);
+		ui::font.draw(T("(A) Jogar      (B) Voltar      Direcional: escolher", "(A) Play      (B) Back      D-pad: choose",
+						  "(A) Jugar      (B) Volver      Cruceta: elegir"), 640, 548, 28, 0xFF333333, 1);
 	}
 	if (state == COUNTDOWN) {
 		draw_rect(0, 0, 1280, 720, 0xA0000000);
 		ui::panel(240, 170, 800, 380);
-		ui::font.draw(full_title(current) + " completo!", 640, 195, 50, 0xFFD00000, 1);
-		ui::font.draw("Pr\xC3\xB3ximo jogo:", 640, 275, 34, 0xFF333333, 1);
+		ui::font.draw(full_title(current) + T(" completo!", " complete!", " completado!"), 640, 195, 50, 0xFFD00000, 1);
+		ui::font.draw(T("Pr\xC3\xB3ximo jogo:", "Next game:", "Siguiente juego:"), 640, 275, 34, 0xFF333333, 1);
 		std::string next = full_title(next_game);
-		if (kGames[next_game].subtitle[0] && kGames[next_game].make) next += std::string(" - ") + kGames[next_game].subtitle;
 		ui::font.draw(next, 640, 318, 46, 0xFF1A2A55, 1);
 		char n[16];
 		snprintf(n, sizeof n, "%d", (countdown_ticks + 59) / 60);
 		float pop = 1 + 0.25f * ((countdown_ticks % 60) / 60.0f);
 		ui::font.draw(n, 640, 380 - 20 * (pop - 1), 90 * pop, 0xFFD00000, 1);
-		ui::font.draw("(A) Come\xC3\xA7" "ar agora     (B) Voltar ao launcher", 640, 495, 28, 0xFF333333, 1);
+		ui::font.draw(T("(A) Come\xC3\xA7" "ar agora     (B) Voltar ao launcher", "(A) Start now     (B) Back to the launcher",
+						  "(A) Empezar ya     (B) Volver al launcher"), 640, 495, 28, 0xFF333333, 1);
 	}
 	if (message_ticks > 0) {
 		float a = message_ticks > 20 ? 1 : message_ticks / 20.0f;

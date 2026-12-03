@@ -202,6 +202,10 @@ ProfileState profile_state() {
 std::string profile_name() { return save_state == SAVE_READY ? chosen_name : ""; }
 bool system_ui_open() { return xsdk_system_ui_open(); }
 
+// beside the .xex, as the saves were before profiles
+bool load_config(std::string &out) { return read_text("game:/config.txt", out); }
+void store_config(const std::string &data) { write_text("game:/config.txt", data); }
+
 bool load_save(const std::string &name, std::string &out) {
 	return save_state == SAVE_READY && read_text("save:/" + name + ".sav", out);
 }

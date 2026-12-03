@@ -89,6 +89,8 @@ python3 tools/assets/build_assets.py source/rb1/Red_Ball_-_Tournament_Edition.sw
     --extra 723,774,803,685,686,766,681 --zoom 2 --jpexs /caminho/do/jpexs/dist
 python3 tools/assets/make_font.py Kronika.ttf 44 data/common/ui DejaVuSans-Bold.ttf
 python3 tools/assets/make_font.py DejaVuSansMono-Bold.ttf 34 data/common/mono
+# textos das fases em português, inglês e espanhol (usa o swf.xml que o build_assets.py deixa em data/rb1/_work)
+python3 tools/assets/level_texts.py data/rb1/_work/swf.xml data/rb1
 python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
 ```
 

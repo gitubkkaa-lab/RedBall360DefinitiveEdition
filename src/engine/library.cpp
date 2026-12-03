@@ -170,8 +170,43 @@ bool Library::load(const std::string &dir) {
 		}
 		textures_.push_back(gfx::create_texture(w, h, px.data()));
 	}
+	load_texts();
 	plat::log("library %s: %d symbols, %d images, %d pages", dir.c_str(), (int)symbols_.size(), (int)images_.size(), pages);
 	return true;
+}
+
+// TEXT id align size leading x0 y0 x1 y1 rrggbb wrap, then "pt ...", "en ...", "es ..." lines
+void Library::load_texts() {
+	std::vector<uint8_t> data;
+	if (!plat::read_file(dir_ + "/texts.txt", data)) return;
+	std::istringstream lines(std::string(data.begin(), data.end()));
+	std::string line;
+	TextField *cur = nullptr;
+	static const char *langs[3] = {"pt ", "en ", "es "};
+	while (std::getline(lines, line)) {
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		if (line.compare(0, 5, "TEXT ") == 0) {
+			TextField t;
+			int id, wrap;
+			unsigned rgb;
+			if (sscanf(line.c_str() + 5, "%d %d %f %f %f %f %f %f %x %d", &id, &t.align, &t.size, &t.leading, &t.box.x0,
+					&t.box.y0, &t.box.x1, &t.box.y1, &rgb, &wrap) != 10) {
+				cur = nullptr;
+				continue;
+			}
+			t.rgb = rgb;
+			t.wrap = wrap != 0;
+			cur = &(texts_[id] = t);
+			continue;
+		}
+		for (int l = 0; l < 3 && cur; l++) {
+			if (line.compare(0, 3, langs[l]) != 0) continue;
+			std::string s = line.substr(3);
+			for (size_t p; (p = s.find("\\n")) != std::string::npos;) s.replace(p, 2, "\n");
+			cur->has[l] = true;
+			cur->text[l] = s;
+		}
+	}
 }
 
 void Library::unload() {
@@ -181,6 +216,7 @@ void Library::unload() {
 	images_.clear();
 	symbols_.clear();
 	classes_.clear();
+	texts_.clear();
 }
 
 Symbol *Library::symbol(int id) {

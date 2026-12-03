@@ -73,6 +73,17 @@ ProfileState profile_state() { return pc_chosen >= 0 ? PROFILE_READY : PROFILE_N
 std::string profile_name() { return pc_chosen >= 0 ? pc_profiles[pc_chosen].name : ""; }
 bool system_ui_open() { return false; }
 
+bool load_config(std::string &out) {
+	std::ifstream f(save_dir + "config.txt", std::ios::binary);
+	if (!f) return false;
+	out.assign(std::istreambuf_iterator<char>(f), {});
+	return true;
+}
+void store_config(const std::string &data) {
+	std::ofstream f(save_dir + "config.txt", std::ios::binary);
+	f << data;
+}
+
 bool load_save(const std::string &name, std::string &out) {
 	if (pc_chosen < 0) return false;
 	std::ifstream f(profile_dir() + name + ".sav", std::ios::binary);

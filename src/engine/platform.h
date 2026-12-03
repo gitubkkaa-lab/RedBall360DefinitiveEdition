@@ -12,6 +12,10 @@ bool read_file(const std::string &path, std::vector<uint8_t> &out);
 bool load_save(const std::string &name, std::string &out);
 void store_save(const std::string &name, const std::string &data);
 
+// The console's settings (language, controls): one small file for everyone, readable before any sign-in.
+bool load_config(std::string &out);
+void store_config(const std::string &data);
+
 // Player profiles (the Xbox's signed-in users), each with saves of its own.
 struct Profile {
 	int slot;          // the controller slot the profile is signed in on (0..3)
