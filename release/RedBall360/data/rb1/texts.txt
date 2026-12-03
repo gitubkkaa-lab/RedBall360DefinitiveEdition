@@ -1,0 +1,103 @@
+TEXT 80 0 16 2 -2 -2 258.95 32 333333 0
+pt Fase 11: Trem
+es Nivel 11: Tren
+TEXT 86 0 12 2 -2 -2 257 23 333333 0
+pt Chegue ao primeiro vagão!
+es ¡Llega al primer vagón!
+TEXT 97 0 16 2 -2 -2 136 24.2 333333 0
+pt Fase 5: Pule!
+es Nivel 5: ¡Salta!
+TEXT 123 0 12 2 -2 -2 99.95 44 333333 1
+pt Aperte o botão para destruir a parede
+es Pulsa el botón para destruir la pared
+TEXT 124 0 12 2 -2 -2 117.7 22.2 333333 1
+pt Aperte X para reiniciar
+en Press X to restart
+es Pulsa X para reiniciar
+TEXT 160 0 16 2 -2 -2 176.45 25.55 333333 0
+pt Fase 12: Ladeira escorregadia
+es Nivel 12: Pendiente resbaladiza
+TEXT 204 0 16 2 -2 -2 258.95 32 333333 0
+pt Fase 10: Red Ball na bola
+es Nivel 10: Red Ball sobre la pelota
+TEXT 247 0 16 2 -2 -2 258.95 32 333333 0
+pt Fase 9: Ninja na ponte
+es Nivel 9: Ninja en el puente
+TEXT 286 0 16 2 -2 -2 186.95 29.1 333333 0
+pt Fase 7: Ponte de caixas
+es Nivel 7: Puente de cajas
+TEXT 288 0 16 2 -2 -2 222 26.95 333333 0
+pt Fase 16: Atalho
+es Nivel 16: Atajo
+TEXT 323 2 10 2 -2 -2 43.75 31.8 ffffff 1
+pt Caminho errado!
+es ¡Camino equivocado!
+TEXT 351 0 16 2 -2 -2 173 26 333333 0
+pt Fase 2: Bola divertida
+es Nivel 2: Pelota divertida
+TEXT 352 2 12 2 -2 -2 105.9 37.3 333333 1
+pt Espere a plataforma\nmóvel
+es Espera la plataforma\nmóvil
+TEXT 353 0 12 2 -2 -2 141.45 56.25 333333 1
+pt X: reiniciar\nSTART: pausar\nBACK: sair
+en X: restart\nSTART: pause\nBACK: quit
+es X: reiniciar\nSTART: pausa\nBACK: salir
+TEXT 354 0 12 2 -2 -2 77 18.65 333333 1
+pt Ponto de controle
+es Punto de control
+TEXT 388 0 16 2 -2 -2 177.95 32 333333 0
+pt Fase 8: Carro
+es Nivel 8: Coche
+TEXT 390 0 12 2 -2 -2 160 37.3 333333 1
+pt Use o analógico ou o direcional para mover
+en Use the stick or the D-pad to move
+es Usa el stick o la cruceta para moverte
+TEXT 391 2 12 2 -2 -2 122.6 37.3 333333 1
+pt Aperte {jump} para pular
+en Press {jump} to jump
+es Pulsa {jump} para saltar
+TEXT 392 0 12 2 -2 -2 158.25 37.3 333333 1
+pt Este é o objetivo da fase
+es Este es el objetivo del nivel
+TEXT 398 0 16 2 -2 -2 222 26.95 333333 0
+pt Fase 1: Mover e pular
+es Nivel 1: Moverse y saltar
+TEXT 432 0 16 2 -2 -2 179 27 332513 0
+pt Fase 6: Trampolins
+es Nivel 6: Trampolines
+TEXT 435 0 16 2 -2 -2 222 26.95 333333 0
+pt Fase 15: Assalto à loja
+es Nivel 15: Robo en la tienda
+TEXT 475 0 16 2 -2 -2 222 26.95 333333 0
+pt Fase 17: O Rei
+es Nivel 17: El Rey
+TEXT 491 2 14 2 -2 -2 332 47.3 000000 1
+pt 
+en 
+es 
+TEXT 492 0 12 2 -2 -2 117.7 22.2 333333 1
+pt Aperte X para reiniciar
+en Press X to restart
+es Pulsa X para reiniciar
+TEXT 494 0 16 2 -2 -2 222 26.95 333333 0
+pt Fase 14: Catapulta
+es Nivel 14: Catapulta
+TEXT 535 0 12 2 -2 -2 117.7 22.2 333333 1
+pt Aperte X para reiniciar
+en Press X to restart
+es Pulsa X para reiniciar
+TEXT 558 0 16 2 -2 -2 135 35.35 333333 0
+pt Fase 4: Machados
+es Nivel 4: Hachas
+TEXT 560 0 12 2 -2 -2 80.5 21.4 333333 0
+pt Machados! =)
+es ¡Hachas! =)
+TEXT 573 0 14 2 -2 -2 184 23.25 333333 0
+pt Fase 3: Elevadores e espinhos
+es Nivel 3: Ascensores y espinas
+TEXT 574 0 12 2 -2 -2 80 21.4 333333 1
+pt Perigo!
+es ¡Peligro!
+TEXT 576 0 16 2 -2 -2 222 26.95 333333 0
+pt Fase 13: Pakman
+es Nivel 13: Pakman

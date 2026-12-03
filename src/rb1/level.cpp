@@ -1,5 +1,7 @@
 // Port of Levels/Level.as, PlayerBox.as, MyContactListener.as and ClockDisp.as.
 #include "level.h"
+#include "../engine/settings.h"
+#include <vector>
 #include "../engine/audio.h"
 #include "../engine/platform.h"
 #include <algorithm>
@@ -34,7 +36,7 @@ void Channel::stop() {
 
 void ClockDisp::Update() {
 	if (!m_pause) ++frames;
-	if (m_freeze == 0) text = "Time: " + cvt(frames);
+	if (m_freeze == 0) text = T("Tempo: ", "Time: ", "Tiempo: ") + cvt(frames);
 	else {
 		--m_freeze;
 		if (m_freeze == 0 && level) level->OnCounter();
@@ -50,7 +52,7 @@ void ClockDisp::reset() {
 	m_freeze = 0;
 	m_deathDelay = 0;
 	m_pause = true;
-	text = "Time: " + cvt(frames);
+	text = T("Tempo: ", "Time: ", "Tiempo: ") + cvt(frames);
 }
 
 std::string ClockDisp::cvt(int f) {
@@ -340,6 +342,15 @@ b2Body *Level::CreateBody(const std::string &name, const char *type, float densi
 			pd.vertexCount = (int)poly.size() / 2;
 			if (pd.vertexCount > b2_maxPolygonVertices) pd.vertexCount = b2_maxPolygonVertices;
 			for (int i = 0; i < pd.vertexCount; i++) pd.vertices[i].Set(poly[2 * i] / m_physScale, poly[2 * i + 1] / m_physScale);
+			// A polygon of no area (level 11's carts have one, three points in a line) gives Box2D a centroid of 0/0,
+			// and the body's inertia turns NaN: the whole train vanished. Box2DFlash's doubles got a tiny area instead.
+			// Such a sliver has no mass and nothing to stand on, so it's left out.
+			float area = 0;
+			for (int i = 0; i < pd.vertexCount; i++) {
+				const b2Vec2 &a = pd.vertices[i], &b = pd.vertices[(i + 1) % pd.vertexCount];
+				area += a.x * b.y - b.x * a.y;
+			}
+			if (fabsf(area) < 1e-7f) continue;
 			pd.density = density;
 			pd.friction = friction;
 			pd.restitution = restitution;
@@ -356,13 +367,35 @@ b2Body *Level::CreateBody(const std::string &name, const char *type, float densi
 		body->CreateShape(&cd);
 	}
 	body->SetMassFromShapes();
+	if (body->IsStatic()) b2MarkInternalEdges(body); // wheels roll over the seams of the ground's polygons
 	return body;
 }
 
 void Level::Update() {
-	m_world->Step(m_timeStep, m_iterations, m_iterations);
+	if (m_substeps <= 1) {
+		m_world->Step(m_timeStep, m_iterations, m_iterations);
+	} else {
+		// Several smaller steps (see m_substeps). Box2D clears forces after a step, so the forces applied this
+		// frame (the jump) are applied again in every substep: the same push over the same frame.
+		int ns = m_substeps;
+		std::vector<std::pair<b2Body *, std::pair<b2Vec2, float32>>> forces;
+		for (b2Body *b = m_world->GetBodyList(); b; b = b->GetNext())
+			if (b->m_force.x != 0 || b->m_force.y != 0 || b->m_torque != 0) forces.push_back({b, {b->m_force, b->m_torque}});
+		for (int k = 0; k < ns; k++) {
+			if (k > 0)
+				for (auto &f : forces) {
+					f.first->m_force = f.second.first;
+					f.first->m_torque = f.second.second;
+				}
+			m_world->Step(m_timeStep / ns, m_iterations, m_iterations);
+		}
+	}
 	for (b2Body *b = m_world->GetBodyList(); b; b = b->GetNext()) {
 		DisplayObject *o = (DisplayObject *)b->GetUserData();
+		if (o && !nan_logged_ && std::isnan(b->GetPosition().x)) {
+			plat::log("rb1: level %d: body %s left the simulation (NaN)", id, o->name.c_str());
+			nan_logged_ = true;
+		}
 		if (o && !b->IsStatic()) {
 			o->set_x(b->GetPosition().x * m_physScale);
 			o->set_y(b->GetPosition().y * m_physScale);

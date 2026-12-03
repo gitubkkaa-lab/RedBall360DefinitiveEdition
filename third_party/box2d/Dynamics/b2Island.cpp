@@ -252,12 +252,21 @@ void b2Island::Solve(const b2TimeStep& step, const b2Vec2& gravity, bool allowSl
 	// Solve velocity constraints.
 	for (int32 i = 0; i < step.velocityIterations; ++i)
 	{
+#if B2_FLASH_SOLVER
+		// Box2DFlash 2.0.1 (the version the games shipped with): contacts first, then joints
+		contactSolver.SolveVelocityConstraints();
+		for (int32 j = 0; j < m_jointCount; ++j)
+		{
+			m_joints[j]->SolveVelocityConstraints(step);
+		}
+#else
 		for (int32 j = 0; j < m_jointCount; ++j)
 		{
 			m_joints[j]->SolveVelocityConstraints(step);
 		}
 
 		contactSolver.SolveVelocityConstraints();
+#endif
 	}
 
 	// Post-solve (store impulses for warm starting).
