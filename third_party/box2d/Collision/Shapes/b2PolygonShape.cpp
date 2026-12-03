@@ -227,6 +227,19 @@ b2PolygonShape::b2PolygonShape(const b2ShapeDef* def)
 		A.col1.x = n1.x; A.col2.x = n1.y;
 		A.col1.y = n2.x; A.col2.y = n2.y;
 		m_coreVertices[i] = A.Solve(d) + m_centroid;
+
+		// Red Ball 360: at a sharp corner (thin slivers in the levels' ground and the car's body) the two shifted
+		// edges meet far outside the polygon, or past the centroid (the asserts above, off in release builds). That
+		// core vertex then stopped bodies in mid-air through continuous collision, and snagged wheels on the
+		// ground. Such a corner's core vertex is pulled back to just inside the real one.
+		b2Vec2 toCentroid = m_centroid - m_vertices[i];
+		float32 reach = toCentroid.Length();
+		b2Vec2 shift = m_coreVertices[i] - m_vertices[i];
+		if (d.x < 0.0f || d.y < 0.0f || shift.Length() > 3.0f * b2_toiSlop || b2Dot(shift, toCentroid) < 0.0f)
+		{
+			float32 inset = b2Min(b2_toiSlop, 0.5f * reach);
+			m_coreVertices[i] = reach > B2_FLT_EPSILON ? m_vertices[i] + (inset / reach) * toCentroid : m_vertices[i];
+		}
 	}
 }
 

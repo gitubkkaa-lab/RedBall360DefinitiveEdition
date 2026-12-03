@@ -94,7 +94,7 @@ void begin_frame(uint32_t rgb) {
 	SDL_RenderClear(renderer);
 	SDL_SetRenderDrawBlendMode(renderer, straight_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_BLEND_PREMULTIPLIED);
 }
-void draw_quad(int texture, const Vertex q[4]) {
+static void draw_one(SDL_Texture *t, const Vertex q[4]) {
 	SDL_Vertex v[4];
 	for (int i = 0; i < 4; i++) {
 		v[i].position = {q[i].x, q[i].y};
@@ -103,8 +103,40 @@ void draw_quad(int texture, const Vertex q[4]) {
 		v[i].tex_coord = {q[i].u, q[i].v};
 	}
 	static const int idx[6] = {0, 1, 2, 0, 2, 3};
+	if (!SDL_RenderGeometry(renderer, t, v, 4, idx, 6)) {
+		static int errors = 0;
+		if (errors++ < 5) plat::log("gfx: SDL_RenderGeometry: %s", SDL_GetError());
+	}
+}
+void draw_quad(int texture, const Vertex q[4]) {
 	SDL_Texture *t = texture > 0 && texture < (int)textures.size() ? textures[texture] : nullptr;
-	SDL_RenderGeometry(renderer, t, v, 4, idx, 6);
+	// SDL's software renderer (the headless tests) overflows an int on big textured triangles and silently drops
+	// them: a big quad goes in pieces there
+	float span = 0;
+	for (int i = 0; i < 4; i++) span = SDL_max(span, SDL_max(SDL_fabsf(q[i].x - q[(i + 1) % 4].x), SDL_fabsf(q[i].y - q[(i + 1) % 4].y)));
+	int n = straight_alpha && t ? (int)SDL_ceilf(span / 256) : 1;
+	if (n <= 1) {
+		draw_one(t, q);
+		return;
+	}
+	auto at = [&](float s, float r) {
+		// bilinear across the quad: s along 0->1, r along 0->3
+		Vertex top, bottom, out;
+		const float *a = &q[0].x, *b = &q[1].x, *c = &q[3].x, *d = &q[2].x;
+		float *pt = &top.x, *pb = &bottom.x, *po = &out.x;
+		for (int k = 0; k < 8; k++) {
+			pt[k] = a[k] + (b[k] - a[k]) * s;
+			pb[k] = c[k] + (d[k] - c[k]) * s;
+			po[k] = pt[k] + (pb[k] - pt[k]) * r;
+		}
+		return out;
+	};
+	for (int j = 0; j < n; j++)
+		for (int i = 0; i < n; i++) {
+			float s0 = i / (float)n, s1 = (i + 1) / (float)n, r0 = j / (float)n, r1 = (j + 1) / (float)n;
+			Vertex p[4] = {at(s0, r0), at(s1, r0), at(s1, r1), at(s0, r1)};
+			draw_one(t, p);
+		}
 }
 void end_frame() {}
 } // namespace gfx
@@ -150,6 +182,9 @@ static void save_shot(const std::string &path) {
 	SDL_DestroySurface(s);
 }
 
+// headless: the mixer's output, 48 kHz stereo float, written as the ticks run
+static FILE *audio_out;
+
 struct ScriptLine {
 	long tick;
 	std::string cmd, arg;
@@ -161,10 +196,12 @@ int main(int argc, char **argv) {
 		if (!strcmp(argv[i], "--data") && i + 1 < argc) data_dir = argv[++i];
 		else if (!strcmp(argv[i], "--script") && i + 1 < argc) script_path = argv[++i];
 		else if (!strcmp(argv[i], "--dev")) plat::dev_mode = true;
+		else if (!strcmp(argv[i], "--audio-out") && i + 1 < argc) audio_out = fopen(argv[++i], "wb");
 	}
 	bool headless = !script_path.empty();
 	if (headless) {
 		straight_alpha = true;
+		// the test drives the mixer itself (--audio-out); the device stays silent
 		SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
 		SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
 	} else if (data_dir == "data") {
@@ -193,7 +230,7 @@ int main(int argc, char **argv) {
 	SDL_SetTextureScaleMode(target, SDL_SCALEMODE_LINEAR);
 
 	SDL_AudioSpec spec = {SDL_AUDIO_F32, 2, 48000};
-	audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio_callback, nullptr);
+	if (!headless) audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio_callback, nullptr);
 	if (audio_stream) SDL_ResumeAudioStreamDevice(audio_stream);
 
 	if (!app::init()) {
@@ -297,6 +334,13 @@ int main(int argc, char **argv) {
 			}
 			app::tick(in);
 			tick_no++;
+			if (audio_out) {
+				static std::vector<float> buf;
+				int frames = (int)(48000 / app::frame_rate());
+				buf.resize(frames * 2);
+				audio::mix(buf.data(), frames);
+				fwrite(buf.data(), sizeof(float), buf.size(), audio_out);
+			}
 		}
 		if (headless) continue;
 		app::render();

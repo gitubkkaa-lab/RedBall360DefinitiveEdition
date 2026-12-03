@@ -72,6 +72,13 @@ const float32 b2_pi = 3.14159265359f;
 ///
 
 // Collision
+// Solve like Box2DFlash 2.0.1, the build the Flash games used: sequential contact impulses, contacts before
+// joints, accumulated position impulses, and continuous collision (TOI) islands without joints. The 2.0.2
+// solver this source came from makes vehicles snag on the ground where the original drives over.
+#ifndef B2_FLASH_SOLVER
+#define B2_FLASH_SOLVER 1
+#endif
+
 const int32 b2_maxManifoldPoints = 2;
 const int32 b2_maxPolygonVertices = 20;	// 20 as in the Flash port the games were made with
 const int32 b2_maxProxies = 512;				// this must be a power of two
