@@ -18,10 +18,12 @@ bool SettingsMenu::tick(const Input &in) {
 	Settings &st = settings();
 	if (in.hit(BTN_UP)) sel_ = (sel_ + ITEM_COUNT - 1) % ITEM_COUNT;
 	if (in.hit(BTN_DOWN)) sel_ = (sel_ + 1) % ITEM_COUNT;
+	if ((in.hit(BTN_UP) || in.hit(BTN_DOWN)) && move_sound) audio::play(move_sound);
 	int step = in.hit(BTN_RIGHT) ? 1 : in.hit(BTN_LEFT) ? -1 : 0;
 	// A changes the switches too (and goes round the volumes)
 	if (in.hit(BTN_A) && sel_ != ITEM_BACK) step = 1;
 	if (step) {
+		if (change_sound && sel_ != ITEM_SFX) audio::play(change_sound);
 		switch (sel_) {
 		case ITEM_LANG: st.lang = (st.lang + LANG_COUNT + step) % LANG_COUNT; break;
 		case ITEM_MUSIC:
@@ -48,6 +50,7 @@ bool SettingsMenu::tick(const Input &in) {
 	if ((sel_ == ITEM_BACK && in.hit(BTN_A)) || in.hit(BTN_B) || in.hit(BTN_BACK) || in.hit(BTN_START)) {
 		save_settings();
 		open_ = false;
+		if (close_sound) audio::play(close_sound);
 	}
 	return open_;
 }

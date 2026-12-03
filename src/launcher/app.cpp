@@ -59,12 +59,44 @@ static std::string signed_before[4]; // who was signed in on each slot before it
 static ui::Tex sky, card_rb1, card_locked;
 static const int kCountdown = 60 * 10; // ten seconds at 60 ticks/s
 
+// Sounds (tools/launcher/make_launcher_sounds.py): a calm music loop while the launcher is up, and menu effects.
+// A game's stop() unloads every sound, so they are loaded again after each game.
+static struct {
+	int move, select, back, open, launch, denied, tick, music;
+} snd;
+static int music_ch = 0;
+
+static void load_sounds() {
+	auto ld = [](const char *n) { return audio::load(std::string("launcher/sounds/") + n + ".wav"); };
+	snd.move = ld("move");
+	snd.select = ld("select");
+	snd.back = ld("back");
+	snd.open = ld("open");
+	snd.launch = ld("launch");
+	snd.denied = ld("denied");
+	snd.tick = ld("tick");
+	snd.music = ld("music");
+	music_ch = 0;
+	settings_menu.preview_sound = snd.select;
+	settings_menu.move_sound = snd.move;
+	settings_menu.change_sound = snd.move;
+	settings_menu.close_sound = snd.back;
+}
+
+static void sfx(int sound, float volume = 0.8f) { audio::play(sound, volume); }
+
+static void stop_music() {
+	audio::stop(music_ch);
+	music_ch = 0;
+}
+
 bool init() {
 	load_settings();
 	bool ok = ui::font.load("common/ui") && ui::mono.load("common/mono");
 	ui::load_texture("launcher/sky.png", sky);
 	ui::load_texture("launcher/card_rb1.png", card_rb1);
 	ui::load_texture("launcher/card_locked.png", card_locked);
+	load_sounds();
 	return ok;
 }
 
@@ -89,11 +121,14 @@ static std::string full_title(int i) {
 }
 
 static void launch(int i, bool continue_progress, int level = 0) {
+	stop_music();
 	game.reset(kGames[i].make());
 	if (level > 0) game->choose_level(level);
 	if (!game->start(continue_progress)) {
 		game->stop();
 		game.reset();
+		load_sounds();
+		sfx(snd.denied);
 		flash(T("Arquivos de ", "Files of ", "No se encontraron los archivos de ") + full_title(i) +
 			T(" n\xC3\xA3o encontrados na pasta data", " not found in the data folder", " en la carpeta data"));
 		state = LAUNCHER;
@@ -102,10 +137,12 @@ static void launch(int i, bool continue_progress, int level = 0) {
 	current = i;
 	sel = i;
 	state = PLAYING;
+	sfx(snd.launch, 0.7f);
 }
 
 static void select(int i) {
 	if (!kGames[i].make) {
+		sfx(snd.denied);
 		flash(full_title(i) + T(" chega em breve!", " is coming soon!", " llega pronto!"));
 		return;
 	}
@@ -116,6 +153,7 @@ static void select(int i) {
 	if (prompt_saved > 0 || prompt_select) {
 		level_sel = prompt_saved > 0 ? prompt_saved - 1 : 0;
 		state = CONTINUE_PROMPT;
+		sfx(snd.select);
 		return;
 	}
 	launch(i, false);
@@ -129,6 +167,7 @@ static void open_login(int next) {
 	sign_in_ticks = 0;
 	sign_in_seen = false;
 	state = SIGN_IN;
+	sfx(snd.open);
 	if (!plat::show_sign_in()) sign_in_ticks = 1000; // no dialog: take who is signed in
 }
 
@@ -137,6 +176,7 @@ static void open_login(int next) {
 static void after_sign_in() {
 	std::vector<plat::Profile> list = plat::profiles();
 	if (list.empty()) {
+		sfx(snd.denied);
 		flash(T("Entre numa conta para jogar", "Sign in to a profile to play", "Inicia sesi\xC3\xB3n en un perfil para jugar"));
 		state = LAUNCHER;
 		return;
@@ -162,6 +202,7 @@ static void end_game() {
 	game->stop();
 	game.reset();
 	audio::stop_all();
+	load_sounds();
 	if (done && current + 1 < kCount) {
 		next_game = current + 1;
 		countdown_ticks = kCountdown;
@@ -175,6 +216,7 @@ static void end_game() {
 void tick(const Input &in) {
 	t++;
 	if (message_ticks > 0) message_ticks--;
+	if (state != PLAYING && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
 	plat::ProfileState profile = plat::profile_state(); // also moves the saves' loading and writing along
 	if (plat::system_ui_open()) {                      // the Guide or the sign-in dialog has the controller
 		if (state == SIGN_IN) {
@@ -189,16 +231,18 @@ void tick(const Input &in) {
 		if (game->wants_exit()) end_game();
 		break;
 	case LAUNCHER: {
-		int col = sel % 3, row = sel / 3;
+		int col = sel % 3, row = sel / 3, before = sel;
 		if (in.hit(BTN_LEFT)) col = (col + 2) % 3;
 		if (in.hit(BTN_RIGHT)) col = (col + 1) % 3;
 		if (in.hit(BTN_UP) || in.hit(BTN_DOWN)) row = 1 - row;
 		if (in.hit(BTN_LB)) sel = (sel + kCount - 1) % kCount;
 		else if (in.hit(BTN_RB)) sel = (sel + 1) % kCount;
 		else sel = row * 3 + col;
+		if (sel != before) sfx(snd.move);
 		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
 		else if (in.hit(BTN_Y)) open_login(-1);
 		else if (in.hit(BTN_X)) {
+			sfx(snd.open);
 			settings_menu.open();
 			state = SETTINGS;
 		}
@@ -219,6 +263,7 @@ void tick(const Input &in) {
 			if (login_next >= 0) select(login_next);
 			else state = LAUNCHER;
 		} else if (profile == plat::PROFILE_FAILED) {
+			sfx(snd.denied);
 			flash(T("N\xC3\xA3o foi poss\xC3\xADvel abrir o save dessa conta", "Couldn't open this profile's save",
 				"No se pudo abrir la partida de este perfil"));
 			state = LAUNCHER;
@@ -229,28 +274,39 @@ void tick(const Input &in) {
 	case CONTINUE_PROMPT:
 		if (in.hit(BTN_A)) launch(sel, prompt_saved > 0);
 		else if (in.hit(BTN_X)) launch(sel, false);
-		else if (in.hit(BTN_Y) && prompt_select) state = LEVEL_SELECT;
-		else if (in.hit(BTN_B) || in.hit(BTN_BACK)) state = LAUNCHER;
+		else if (in.hit(BTN_Y) && prompt_select) {
+			sfx(snd.open);
+			state = LEVEL_SELECT;
+		} else if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
+			sfx(snd.back);
+			state = LAUNCHER;
+		}
 		break;
 	case LEVEL_SELECT: {
-		int n = prompt_levels;
+		int n = prompt_levels, before = level_sel;
 		if (in.hit(BTN_LEFT)) level_sel = (level_sel + n - 1) % n;
 		if (in.hit(BTN_RIGHT)) level_sel = (level_sel + 1) % n;
 		if (in.hit(BTN_UP) && level_sel - kLevelCols >= 0) level_sel -= kLevelCols;
 		if (in.hit(BTN_DOWN)) level_sel = level_sel + kLevelCols < n ? level_sel + kLevelCols : n - 1;
 		if (in.hit(BTN_LB)) level_sel = 0;
 		if (in.hit(BTN_RB)) level_sel = n - 1;
+		if (level_sel != before) sfx(snd.move);
 		if (in.hit(BTN_A) || in.hit(BTN_START)) launch(sel, false, level_sel + 1);
-		else if (in.hit(BTN_B) || in.hit(BTN_BACK)) state = CONTINUE_PROMPT;
+		else if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
+			sfx(snd.back);
+			state = CONTINUE_PROMPT;
+		}
 		break;
 	}
 	case COUNTDOWN:
 		if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
+			sfx(snd.back);
 			sel = next_game;
 			state = LAUNCHER;
 			break;
 		}
 		if (in.hit(BTN_A) || in.hit(BTN_START)) countdown_ticks = 0;
+		if (countdown_ticks > 1 && countdown_ticks % 60 == 0) sfx(snd.tick, 0.6f);
 		if (--countdown_ticks <= 0) {
 			sel = next_game;
 			if (kGames[next_game].make) {
