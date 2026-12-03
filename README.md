@@ -18,7 +18,7 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 ## Rodar no Xbox 360 (RGH/JTAG)
 
 Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o console (HDD ou USB) e abra
-`default.xex` pelo seu dashboard/explorador. O progresso fica em `saves/` ao lado do `.xex`.
+`default.xex` pelo seu dashboard/explorador. O progresso fica salvo por conta (gamertag): ao entrar num jogo, o launcher abre a tela de login do próprio Xbox, e o save fica no conteúdo dessa conta no HD (aparece em Armazenamento como "Red Ball 360 - progresso"). Um save antigo da pasta `saves/` é copiado para a primeira conta escolhida que ainda não tem save.
 
 | Controle | No launcher | No jogo |
 |---|---|---|
@@ -69,8 +69,8 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
 - `src/engine/` – motor portátil em C++: uma árvore de display que imita a do Flash (MovieClips, matrizes, quadros,
   `hitTestObject`/`hitTestPoint`), mixer de áudio, fontes bitmap, e uma interface de renderização de quads com alfa
   pré-multiplicado.
-- `third_party/box2d/` – Box2D 2.0 em C++, a mesma versão do Box2DFlash que o jogo usa, então a física se comporta
-  igual.
+- `third_party/box2d/` – Box2D 2.0 em C++, com o solver ajustado para o do Box2DFlash 2.0.1 que o jogo usa
+  (`B2_FLASH_SOLVER` em `b2Settings.h`), então carros, trens e plataformas se comportam igual ao original.
 - `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
   ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
   checkpoints, pausa, relógio).
@@ -89,6 +89,8 @@ python3 tools/assets/build_assets.py source/rb1/Red_Ball_-_Tournament_Edition.sw
     --extra 723,774,803,685,686,766,681 --zoom 2 --jpexs /caminho/do/jpexs/dist
 python3 tools/assets/make_font.py Kronika.ttf 44 data/common/ui DejaVuSans-Bold.ttf
 python3 tools/assets/make_font.py DejaVuSansMono-Bold.ttf 34 data/common/mono
+# textos das fases em português, inglês e espanhol (usa o swf.xml que o build_assets.py deixa em data/rb1/_work)
+python3 tools/assets/level_texts.py data/rb1/_work/swf.xml data/rb1
 python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
 ```
 
