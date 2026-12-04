@@ -274,8 +274,11 @@ void Level::PlayerDie() {
 
 void Level::PlayerWin() {
 	clockDisp.lastLevelCompleted = id;
-	if (id == 12 || id == 17) clockDisp.Freeze(311);
-	else clockDisp.Freeze(88);
+	// The Tournament Edition held levels 12 and 17 for 10 s (311 frames) while the sponsor's site took the score;
+	// with no site here that was just a freeze, so every level waits the usual 88 frames. The clock kept running
+	// through those 10 s, so the frames not waited are added: times stay the same as the original's.
+	if ((id == 12 || id == 17) && !clockDisp.m_pause) clockDisp.frames += 311 - 88;
+	clockDisp.Freeze(88);
 	isEnd = true;
 	winListening = true;
 	if (levelAim) levelAim->play();

@@ -214,6 +214,8 @@ void store_save(const std::string &name, const std::string &data) {
 	if (write_text("save:/" + name + ".sav", data)) flush_save();
 	else plat::log("profiles: writing %s.sav failed", name.c_str());
 }
+// hardware threads 2 and 4: the second and third cores (the game and the audio feeder are on the first)
+void use_core(int k) { xsdk_thread_move((uint32_t)(k * 2) % XSDK_HARDWARE_THREADS); }
 void log(const char *fmt, ...) {
 	char buf[512];
 	va_list ap;

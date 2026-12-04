@@ -24,11 +24,14 @@ public:
 
 private:
 	void SetLevel(int id);
+	bool load_assets();
 	void Restart();
 	void SetPause(bool p);
 	void save_progress(int level);
 
-	Library lib_;
+	// The graphics and sounds stay loaded once the game has been played: entering it again is immediate.
+	static Library &shared_library();
+	Library &lib_ = shared_library();
 	Level *level_ = nullptr;
 	DisplayObject *sky_ = nullptr;
 	int m_currId = 1, entered = 1;
