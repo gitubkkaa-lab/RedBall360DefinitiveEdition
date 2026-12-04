@@ -39,7 +39,7 @@ Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o con
 | Direcional / analógico | escolher o jogo | mover a bola (cima também pula, se ligado nas configurações) |
 | A | jogar / continuar | pular (o botão de pular pode ser trocado nas configurações) |
 | X | configurações (no aviso de continuar: novo jogo) | reiniciar a fase (do último checkpoint) |
-| Y | trocar de conta (no aviso de continuar: escolher fase, depois de zerar) | – |
+| Y | no aviso de continuar: escolher fase (depois de zerar) | – |
 | START | jogar | pausa (continuar, reiniciar, configurações, sair) |
 | BACK / B | voltar | sair para o launcher (pede confirmação) |
 

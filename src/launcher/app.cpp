@@ -259,7 +259,6 @@ void tick(const Input &in) {
 		else sel = row * 3 + col;
 		if (sel != before) sfx(snd.move);
 		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
-		else if (in.hit(BTN_Y)) open_login(-1);
 		else if (in.hit(BTN_X)) {
 			sfx(snd.open);
 			settings_menu.open();
@@ -377,10 +376,8 @@ static void launcher_screen() {
 	std::string who = plat::profile_name();
 	if (!who.empty()) {
 		ui::font.draw(T("Conta: ", "Profile: ", "Perfil: ") + who, 1250, 18, 30, 0xFF1A2A55, 2);
-		ui::font.draw(T("(Y) Trocar de conta", "(Y) Switch profile", "(Y) Cambiar de perfil"), 1250, 54, 24, 0xFF333333, 2);
 	} else {
 		ui::font.draw(T("Nenhuma conta", "No profile", "Ning\xC3\xBAn perfil"), 1250, 18, 30, 0xFF1A2A55, 2);
-		ui::font.draw(T("(Y) Escolher conta", "(Y) Choose profile", "(Y) Elegir perfil"), 1250, 54, 24, 0xFF333333, 2);
 	}
 	const float w = 352, h = 220, gap = 42, x0 = (1280 - 3 * w - 2 * gap) / 2;
 	for (int i = 0; i < kCount; i++) {
@@ -408,13 +405,8 @@ void render() {
 		ui::font.draw(T("Carregando...", "Loading...", "Cargando..."), 640, 315, 52, 0xFFD00000, 1);
 		ui::font.draw(full_title(sel), 640, 375, 28, 0xFF333333, 1);
 	}
-	if (state == SIGN_IN || state == LOGIN_LOADING) {
-		draw_rect(0, 0, 1280, 720, 0x80000000);
-		ui::panel(340, 270, 600, 180);
-		ui::font.draw(state == SIGN_IN ? T("Entre na sua conta", "Sign in to your profile", "Inicia sesi\xC3\xB3n en tu perfil")
-									   : T("Carregando o save...", "Loading the save...", "Cargando la partida..."), 640, 300, 46, 0xFFD00000, 1);
-		ui::font.draw(T("O progresso fica salvo na conta", "Progress is saved to the profile", "El progreso se guarda en el perfil"), 640, 370, 28, 0xFF333333, 1);
-	}
+	// while the console's own sign-in dialog is up, and while the profile's save opens, the launcher just stays as
+	// it is: no window of its own
 	if (state == CONTINUE_PROMPT) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(290, 220, 700, 280);
