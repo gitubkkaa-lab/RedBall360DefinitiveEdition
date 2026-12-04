@@ -96,6 +96,7 @@ void store_save(const std::string &name, const std::string &data) {
 	std::ofstream f(profile_dir() + name + ".sav", std::ios::binary);
 	f << data;
 }
+void use_core(int) {}
 void log(const char *fmt, ...) {
 	va_list ap;
 	va_start(ap, fmt);

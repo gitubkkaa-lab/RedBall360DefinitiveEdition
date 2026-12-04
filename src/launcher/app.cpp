@@ -36,7 +36,7 @@ static const GameEntry kGames[] = {
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
-enum State { LAUNCHER, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
+enum State { LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
 static State state = LAUNCHER;
 static int sel = 0;
@@ -67,6 +67,7 @@ static struct {
 static int music_ch = 0;
 
 static void load_sounds() {
+	if (snd.music) return; // loaded once: nothing unloads them
 	auto ld = [](const char *n) { return audio::load(std::string("launcher/sounds/") + n + ".wav"); };
 	snd.move = ld("move");
 	snd.select = ld("select");
@@ -120,8 +121,27 @@ static std::string full_title(int i) {
 	return s;
 }
 
+// Starting a game: the first time it loads its graphics and sounds, which takes a while, so a "Carregando..."
+// screen is drawn first and the game starts on the tick after it (start_pending).
+static int pending_game = -1, pending_level = 0;
+static bool pending_continue = false;
+static int loading_ticks = 0;
+
 static void launch(int i, bool continue_progress, int level = 0) {
 	stop_music();
+	sfx(snd.launch, 0.7f); // plays on while the game loads (the mixer has a thread of its own)
+	pending_game = i;
+	pending_continue = continue_progress;
+	pending_level = level;
+	loading_ticks = 0;
+	sel = i;
+	state = LOADING;
+}
+
+static void start_pending() {
+	int i = pending_game, level = pending_level;
+	bool continue_progress = pending_continue;
+	pending_game = -1;
 	game.reset(kGames[i].make());
 	if (level > 0) game->choose_level(level);
 	if (!game->start(continue_progress)) {
@@ -137,7 +157,6 @@ static void launch(int i, bool continue_progress, int level = 0) {
 	current = i;
 	sel = i;
 	state = PLAYING;
-	sfx(snd.launch, 0.7f);
 }
 
 static void select(int i) {
@@ -216,7 +235,7 @@ static void end_game() {
 void tick(const Input &in) {
 	t++;
 	if (message_ticks > 0) message_ticks--;
-	if (state != PLAYING && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
+	if (state != PLAYING && state != LOADING && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
 	plat::ProfileState profile = plat::profile_state(); // also moves the saves' loading and writing along
 	if (plat::system_ui_open()) {                      // the Guide or the sign-in dialog has the controller
 		if (state == SIGN_IN) {
@@ -248,6 +267,10 @@ void tick(const Input &in) {
 		}
 		break;
 	}
+	case LOADING:
+		// one frame of the loading screen is on the TV before the load holds everything up
+		if (++loading_ticks >= 2 && pending_game >= 0) start_pending();
+		break;
 	case SETTINGS:
 		if (!settings_menu.tick(in)) state = LAUNCHER;
 		break;
@@ -379,6 +402,12 @@ void render() {
 	gfx::begin_frame(0x3C8CE6);
 	launcher_screen();
 	if (state == SETTINGS) settings_menu.render();
+	if (state == LOADING) {
+		draw_rect(0, 0, 1280, 720, 0x80000000);
+		ui::panel(390, 290, 500, 140);
+		ui::font.draw(T("Carregando...", "Loading...", "Cargando..."), 640, 315, 52, 0xFFD00000, 1);
+		ui::font.draw(full_title(sel), 640, 375, 28, 0xFF333333, 1);
+	}
 	if (state == SIGN_IN || state == LOGIN_LOADING) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(340, 270, 600, 180);

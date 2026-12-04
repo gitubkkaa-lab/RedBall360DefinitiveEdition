@@ -45,7 +45,7 @@ void Rb1Game::save_progress(int level) {
 	plat::store_save("rb1", buf);
 }
 
-bool Rb1Game::start(bool continue_progress) {
+bool Rb1Game::load_assets() {
 	if (!lib_.load("rb1")) return false;
 	snd.ballDie = load_sound("BallDieSound");
 	snd.ballJump = load_sound("BallJumpSound");
@@ -57,6 +57,19 @@ bool Rb1Game::start(bool continue_progress) {
 	snd.train = load_sound("TrainSound");
 	snd.bell = load_sound("sfxBell");
 	snd.gameLoop = load_sound("GameLoop1");
+	return true;
+}
+
+Library &Rb1Game::shared_library() {
+	static Library lib;
+	return lib;
+}
+
+static bool loaded = false; // the library and the sounds, kept between plays
+
+bool Rb1Game::start(bool continue_progress) {
+	if (!loaded && !load_assets()) return false;
+	loaded = true;
 	music_ = 0;
 	sky_ = DisplayObject::create(&lib_, 723);
 	if (sky_) {
@@ -96,8 +109,7 @@ void Rb1Game::stop() {
 	level_ = nullptr;
 	delete sky_;
 	sky_ = nullptr;
-	audio::unload_all();
-	lib_.unload();
+	audio::stop_all(); // the sounds and the library stay loaded for the next time
 }
 
 void Rb1Game::SetLevel(int id) {

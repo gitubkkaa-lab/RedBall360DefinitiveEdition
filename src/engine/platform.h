@@ -29,6 +29,9 @@ ProfileState profile_state();           // call once a frame: also moves loading
 std::string profile_name();             // the chosen profile's, while ready
 bool system_ui_open();                  // a system dialog (Guide, sign-in) is over the title: ignore input
 void log(const char *fmt, ...);
+// Called first thing on a worker thread (k = 1, 2): on the Xbox it moves the thread to a core of its own, so the
+// work really runs in parallel (a new thread starts on its creator's hardware thread). Elsewhere it does nothing.
+void use_core(int k);
 // Developer mode (PC --dev): RB skips the current level, for testing the game flow.
 extern bool dev_mode;
 // The audio callback runs on another thread; the engine guards its mixer with these.

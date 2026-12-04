@@ -1,10 +1,12 @@
 #include "library.h"
 #include "gfx.h"
 #include "platform.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <sstream>
+#include <thread>
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
@@ -36,15 +38,18 @@ Matrix Matrix::inverse() const {
 	return r;
 }
 
-bool load_png(const std::string &path, int &w, int &h, std::vector<uint8_t> &rgba) {
-	std::vector<uint8_t> file;
-	if (!plat::read_file(path, file)) return false;
+bool decode_png(const std::vector<uint8_t> &file, int &w, int &h, std::vector<uint8_t> &rgba) {
 	int n = 0;
 	unsigned char *px = stbi_load_from_memory(file.data(), (int)file.size(), &w, &h, &n, 4);
 	if (!px) return false;
 	rgba.assign(px, px + (size_t)w * h * 4);
 	stbi_image_free(px);
 	return true;
+}
+
+bool load_png(const std::string &path, int &w, int &h, std::vector<uint8_t> &rgba) {
+	std::vector<uint8_t> file;
+	return plat::read_file(path, file) && decode_png(file, w, h, rgba);
 }
 
 static std::vector<std::string> split(const std::string &s) {
@@ -143,32 +148,63 @@ bool Library::load(const std::string &dir) {
 		if (k.frame < (int)s.images.size()) s.images[k.frame] = k.img;
 		s.ratio_images[k.frame] = k.img;
 	}
-	// pages
-	for (int p = 0; p < pages; p++) {
+	// pages: decoding the PNGs is most of the time a game takes to start, so they're decoded a few at a time on
+	// as many threads (on the Xbox each on a core of its own), and turned into textures here as each batch is done.
+	// A batch at a time keeps the decoded pages in memory to a few.
+	struct Decoded {
 		int w = 0, h = 0;
 		std::vector<uint8_t> px;
-		char name[64];
-		snprintf(name, sizeof name, "/atlas%d.png", p);
-		if (!load_png(dir + name, w, h, px)) {
-			plat::log("library: can't read %s%s", dir.c_str(), name);
-			textures_.push_back(0);
-			continue;
+		bool ok = false;
+	};
+	const int kWorkers = 3;
+	for (int first = 0; first < pages; first += kWorkers) {
+		int n = std::min(kWorkers, pages - first);
+		std::vector<Decoded> batch(n);
+		// the files are read here, one after another (the disk is no faster in parallel); only the decoding is
+		// spread
+		std::vector<std::vector<uint8_t>> files(n);
+		for (int k = 0; k < n; k++) {
+			char name[64];
+			snprintf(name, sizeof name, "/atlas%d.png", first + k);
+			plat::read_file(dir + name, files[k]);
 		}
-		for (auto &k : imgs) {
-			Image *im = k.img;
-			if (im->page != p) continue;
-			im->u0 = im->px / (float)w;
-			im->v0 = im->py / (float)h;
-			im->u1 = (im->px + im->pw) / (float)w;
-			im->v1 = (im->py + im->ph) / (float)h;
-			// alpha masks of small images, for hit tests against the shape
-			if ((size_t)im->pw * im->ph > 300 * 300) continue;
-			im->mask.resize((size_t)im->pw * im->ph);
-			for (int y = 0; y < im->ph; y++)
-				for (int x = 0; x < im->pw; x++)
-					im->mask[(size_t)y * im->pw + x] = px[((size_t)(im->py + y) * w + im->px + x) * 4 + 3];
+		auto decode = [&](int k) {
+			batch[k].ok = !files[k].empty() && decode_png(files[k], batch[k].w, batch[k].h, batch[k].px);
+			files[k] = std::vector<uint8_t>();
+		};
+		std::vector<std::thread> threads;
+		for (int k = 1; k < n; k++)
+			threads.emplace_back([&, k] {
+				plat::use_core(k);
+				decode(k);
+			});
+		decode(0);
+		for (auto &t : threads) t.join();
+		for (int k = 0; k < n; k++) {
+			int p = first + k, w = batch[k].w, h = batch[k].h;
+			const std::vector<uint8_t> &px = batch[k].px;
+			if (!batch[k].ok) {
+				plat::log("library: can't read %s/atlas%d.png", dir.c_str(), p);
+				textures_.push_back(0);
+				continue;
+			}
+			for (auto &ik : imgs) {
+				Image *im = ik.img;
+				if (im->page != p) continue;
+				im->u0 = im->px / (float)w;
+				im->v0 = im->py / (float)h;
+				im->u1 = (im->px + im->pw) / (float)w;
+				im->v1 = (im->py + im->ph) / (float)h;
+				// alpha masks of small images, for hit tests against the shape
+				if ((size_t)im->pw * im->ph > 300 * 300) continue;
+				im->mask.resize((size_t)im->pw * im->ph);
+				for (int y = 0; y < im->ph; y++)
+					for (int x = 0; x < im->pw; x++)
+						im->mask[(size_t)y * im->pw + x] = px[((size_t)(im->py + y) * w + im->px + x) * 4 + 3];
+			}
+			textures_.push_back(gfx::create_texture(w, h, px.data()));
+			batch[k].px = std::vector<uint8_t>(); // free it before the next batch
 		}
-		textures_.push_back(gfx::create_texture(w, h, px.data()));
 	}
 	load_texts();
 	plat::log("library %s: %d symbols, %d images, %d pages", dir.c_str(), (int)symbols_.size(), (int)images_.size(), pages);

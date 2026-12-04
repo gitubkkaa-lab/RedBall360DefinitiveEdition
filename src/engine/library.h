@@ -93,3 +93,4 @@ private:
 
 // Loads a PNG (premultiplying if asked) into RGBA8.
 bool load_png(const std::string &path, int &w, int &h, std::vector<uint8_t> &rgba);
+bool decode_png(const std::vector<uint8_t> &file, int &w, int &h, std::vector<uint8_t> &rgba); // thread-safe
