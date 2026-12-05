@@ -1052,7 +1052,9 @@ Level::~Level() {
 }
 
 DisplayObject *Level::C(const std::string &name) {
-	if (DisplayObject *c = m_sprite->child(name)) return c;
+	// two instances by one name (level 6's stoper2): the property the timeline sets is the last one placed, as in Flash
+	for (int i = m_sprite->num_children() - 1; i >= 0; i--)
+		if (m_sprite->child_at(i)->name == name) return m_sprite->child_at(i);
 	for (DisplayObject *o : removed_)
 		if (o->name == name) return o;
 	return nullptr;
