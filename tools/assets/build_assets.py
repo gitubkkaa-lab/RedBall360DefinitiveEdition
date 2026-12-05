@@ -19,10 +19,17 @@ ap = argparse.ArgumentParser()
 ap.add_argument('swf'); ap.add_argument('out')
 ap.add_argument('--roots', default='')
 ap.add_argument('--extra', default='', help='more character ids to include')
+ap.add_argument('--classes', default='PlayerBox,PlayerDiePart,Shipik,Ships10,BackGround',
+                help='classes the game creates at run time (included as their size and animation decide)')
 ap.add_argument('--zoom', type=float, default=2.0)
 ap.add_argument('--jpexs', default=os.environ.get('JPEXS_DIR', '/tmp/claude-0/jpexs/dist'))
 ap.add_argument('--maxbake', type=float, default=1000.0, help='max size in stage px of a baked symbol')
 ap.add_argument('--page', type=int, default=2048)
+ap.add_argument('--containers', default='', help='character ids to keep as containers (their children are named in code)')
+ap.add_argument('--stream', default='', help='sounds to keep mono at their own rate, for streaming (music)')
+ap.add_argument('--zoom-of', default='', help='cid=zoom,...: a lower zoom for symbols seldom seen (comic pages)')
+ap.add_argument('--placed-scale', action='store_true',
+                help='bake each symbol at the largest scale it is placed at (a symbol drawn small is stored small)')
 args = ap.parse_args()
 
 out = os.path.abspath(args.out); os.makedirs(out, exist_ok=True)
@@ -92,7 +99,7 @@ def size(cid):
 roots = set()
 for name, cid in symbols.items():
     if name.startswith('Levels.') or name in args.roots.split(','): roots.add(cid)
-FORCE_CONTAINER = set(roots)
+FORCE_CONTAINER = set(roots) | {int(c) for c in args.containers.split(',') if c}
 
 baked = {}      # cid -> [ (frame, ratio) ]
 containers = set()
@@ -126,19 +133,40 @@ def visit(cid, depth=0):
 for r in sorted(roots): visit(r)
 for e in args.extra.split(','):
     if e: visit(int(e))
-for name in ('PlayerBox', 'PlayerDiePart', 'Shipik', 'Ships10', 'BackGround'):
+for name in args.classes.split(','):
     if name in symbols: visit(symbols[name])
+    elif name: print('warning: no class %s' % name)
 for cid in sorted(containers):
     if any('clip' in e for f in chars[cid]['frames'] for e in f['dl'].values()):
         print('warning: masked container %d (size %.0f): its mask is not drawn' % (cid, size(cid)))
 print('containers', len(containers), 'baked', len(baked), 'images', sum(len(v) for v in baked.values()))
 
+# the largest scale each symbol is drawn at: roots and run-time classes at 1, children by their placements
+eff = {}
+if args.placed_scale:
+    def mscale(m):
+        if not m: return 1.0
+        return max((m[0] ** 2 + m[1] ** 2) ** 0.5, (m[2] ** 2 + m[3] ** 2) ** 0.5)
+    stack = [(c, 1.0) for c in roots] + [(symbols[n], 1.0) for n in args.classes.split(',') if n in symbols]
+    stack += [(int(e), 1.0) for e in args.extra.split(',') if e]
+    while stack:
+        cid, sc = stack.pop()
+        if eff.get(cid, 0) >= sc - 1e-6: continue
+        eff[cid] = sc
+        if cid in containers:
+            for f in chars[cid]['frames']:
+                for e in f['dl'].values():
+                    if 'char' in e: stack.append((e['char'], sc * mscale(e.get('m'))))
+
 # --- 4. render baked images
 imgdir = os.path.join(work, 'img'); os.makedirs(imgdir, exist_ok=True)
+zoom_of = {int(k): float(v) for k, v in (e.split('=') for e in args.zoom_of.split(',') if e)}
 jobs = []; keys = []
 for cid in sorted(baked):
     s = size(cid) or 1
     z = min(args.zoom, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
+    if cid in eff: z = min(z, args.zoom * max(min(eff[cid], 1.0), 0.05))
+    if cid in zoom_of: z = min(z, zoom_of[cid])
     for f in sorted(baked[cid]):
         fn = os.path.join(imgdir, '%d_%d.png' % (cid, f))
         jobs.append('%d %d %s %g' % (cid, f, fn, z)); keys.append((cid, f, z))
@@ -243,6 +271,9 @@ for cid in sorted(set(list(containers) + list(baked))):
     nf = len(ch['frames']) if ch['kind'] == 'sprite' else 1
     kind = 'C' if cid in containers else 'B'
     L.append('SYM %d %s %d %.2f %.2f %.2f %.2f %s' % (cid, kind, nf, b[0], b[1], b[2], b[3], classes.get(cid, '-')))
+    if cid not in containers and ch['kind'] == 'sprite' and any(fr['label'] for fr in ch['frames']):
+        for fi, fr in enumerate(ch['frames']):
+            if fr['label']: L.append('FRAME %d %s' % (fi, fr['label']))
     if cid in containers:
         for fi, fr in enumerate(ch['frames']):
             L.append('FRAME %d %s' % (fi, fr['label'] or '-'))
@@ -272,5 +303,8 @@ for f in found:
     base = os.path.splitext(os.path.basename(f))[0]
     if '_' not in base: continue
     name = base.split('_', 1)[1]
+    if name in args.stream.split(','):
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f, '-ac', '1', '-sample_fmt', 's16', os.path.join(sdir, name + '.wav')])
+        continue
     run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f, '-ac', '2', '-ar', '48000', '-sample_fmt', 's16', os.path.join(sdir, name + '.wav')])
 print('done')

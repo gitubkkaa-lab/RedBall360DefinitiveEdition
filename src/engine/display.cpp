@@ -4,12 +4,14 @@
 #include "ui.h"
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 static const float kRadToDeg = 57.29577951308232f;
 
 DisplayObject::DisplayObject(Library *lib, Symbol *sym, int ratio) : lib_(lib), sym_(sym), ratio_(ratio) {
 	if (sym_ && sym_->container) build_frame(0, true);
 	if (sym_ && sym_->frames <= 1) playing_ = false;
+	enter_frame(); // frame 1's script, as Flash runs it on construction
 }
 
 DisplayObject::~DisplayObject() {
@@ -95,26 +97,81 @@ void DisplayObject::build_frame(int frame, bool initial) {
 	for (auto *c : added_at_runtime) children_.push_back(c);
 }
 
+static std::map<const Symbol *, DisplayObject::FrameScript> &frame_scripts() {
+	static std::map<const Symbol *, DisplayObject::FrameScript> m;
+	return m;
+}
+void DisplayObject::set_frame_script(Symbol *sym, FrameScript fn) {
+	if (sym) frame_scripts()[sym] = fn;
+}
+void DisplayObject::clear_frame_scripts() { frame_scripts().clear(); }
+
+void DisplayObject::enter_frame() {
+	static int depth = 0;
+	if (!sym_ || depth > 8) return;
+	auto &m = frame_scripts();
+	if (m.empty()) return;
+	auto it = m.find(sym_);
+	if (it == m.end()) return;
+	depth++;
+	FrameScript fn = it->second;
+	fn(this, frame_ + 1);
+	depth--;
+}
+
+int DisplayObject::label_frame(const std::string &label) const {
+	if (!sym_) return 0;
+	for (size_t i = 0; i < sym_->labels.size(); i++)
+		if (sym_->labels[i] == label) return (int)i + 1;
+	return 0;
+}
+
+std::string DisplayObject::current_label() const {
+	if (!sym_) return "";
+	for (int i = std::min(frame_, (int)sym_->labels.size() - 1); i >= 0; i--)
+		if (!sym_->labels[i].empty()) return sym_->labels[i];
+	return "";
+}
+
 void DisplayObject::goto_and_stop(int frame) {
 	int f = std::max(0, std::min(total_frames() - 1, frame - 1));
+	playing_ = false;
 	if (f != frame_) {
 		frame_ = f;
 		build_frame(frame_, false);
+		enter_frame();
 	}
-	playing_ = false;
 }
 
 void DisplayObject::goto_and_play(int frame) {
-	goto_and_stop(frame);
+	int f = std::max(0, std::min(total_frames() - 1, frame - 1));
 	playing_ = total_frames() > 1;
+	if (f != frame_) {
+		frame_ = f;
+		build_frame(frame_, false);
+		enter_frame();
+	}
 }
 
 void DisplayObject::advance() {
 	if (playing_ && total_frames() > 1) {
 		frame_ = (frame_ + 1) % total_frames();
 		build_frame(frame_, false);
+		enter_frame();
 	}
-	for (size_t i = 0; i < children_.size(); i++) children_[i]->advance();
+	bool any_dead = false;
+	for (size_t i = 0; i < children_.size(); i++) {
+		children_[i]->advance();
+		any_dead |= children_[i]->dead_;
+	}
+	if (any_dead) {
+		for (size_t i = 0; i < children_.size();) {
+			if (children_[i]->dead_) {
+				delete children_[i];
+				children_.erase(children_.begin() + i);
+			} else i++;
+		}
+	}
 }
 
 DisplayObject *DisplayObject::child(const std::string &n) const {

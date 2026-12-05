@@ -7,7 +7,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 file(GLOB BOX2D_SOURCES third_party/box2d/*/*.cpp third_party/box2d/*/*/*.cpp)
-file(GLOB GAME_SOURCES src/engine/*.cpp src/rb1/*.cpp src/launcher/*.cpp)
+file(GLOB GAME_SOURCES src/engine/*.cpp src/rb1/*.cpp src/rb2/*.cpp src/launcher/*.cpp)
 
 add_library(box2d STATIC ${BOX2D_SOURCES})
 target_include_directories(box2d PUBLIC third_party/box2d)

@@ -7,6 +7,8 @@
 namespace plat {
 // Reads a file from the data folder ("rb1/scene.txt" and so on).
 bool read_file(const std::string &path, std::vector<uint8_t> &out);
+// The full path of a file of the data folder, for reading it in parts (music streams).
+std::string data_path(const std::string &path);
 // Persistent small saves (progress), keyed by name, in the chosen player profile's storage (on the Xbox, a save
 // package in that profile's content). With no profile ready, nothing loads and nothing is stored.
 bool load_save(const std::string &name, std::string &out);

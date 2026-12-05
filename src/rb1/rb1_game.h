@@ -18,7 +18,9 @@ public:
 	bool wants_exit() const override { return exit_; }
 	int saved_level() const override;
 	int level_count() const override { return kLevels; }
-	bool level_select_unlocked() const override;
+	int bonus_count() const override { return 5; } // levels 13-17: the original's second row of its level menu
+	int levels_unlocked() const override;
+	static void release_assets(); // frees the graphics and sounds (another game is starting)
 	void choose_level(int level) override { chosen_level_ = level; }
 	static constexpr int kLevels = 17;
 
@@ -41,6 +43,7 @@ private:
 	int finish_frames_ = 0;
 	int menu_sel_ = 0;
 	int best_frames_ = 0;
+	int max_ = 1;           // the furthest level reached: the level select opens up to it
 	bool finished_ = false;  // the last level was won once: level select unlocked
 	int chosen_level_ = 0;   // from the launcher's level select; 0: none
 	int music_ = 0; // GameLoop1: in the SWF but never played by this edition; here as background music

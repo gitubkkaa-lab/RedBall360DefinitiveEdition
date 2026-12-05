@@ -42,7 +42,20 @@ public:
 	void goto_and_stop(int frame);
 	void goto_and_play(int frame);
 	bool is_playing() const { return playing_; }
+	// frame labels: the frame a label names (1-based, 0 if none), and Flash's currentLabel (the label of this frame
+	// or of the last labelled frame before it)
+	int label_frame(const std::string &label) const;
+	std::string current_label() const;
+	void goto_and_stop(const std::string &label) { if (int f = label_frame(label)) goto_and_stop(f); }
+	void goto_and_play(const std::string &label) { if (int f = label_frame(label)) goto_and_play(f); }
 	virtual void advance(); // one frame of every timeline below it (called at 31 fps)
+	// Frame scripts (addFrameScript): run when an instance of the symbol enters the frame (1-based), by its
+	// timeline or by a goto. A script may remove its object with remove_later().
+	using FrameScript = std::function<void(DisplayObject *, int frame)>;
+	static void set_frame_script(Symbol *sym, FrameScript fn);
+	static void clear_frame_scripts();
+	void remove_later() { dead_ = true; }
+	bool dead() const { return dead_; }
 
 	// --- children
 	DisplayObject *child(const std::string &name) const;
@@ -82,6 +95,8 @@ protected:
 	Matrix m_;
 	int frame_ = 0;
 	bool playing_ = true;
+	bool dead_ = false;
+	void enter_frame();
 	std::vector<DisplayObject *> children_;
 };
 
