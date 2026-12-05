@@ -56,6 +56,8 @@ private:
 	Comic comic_ = NONE;
 	DisplayObject *comic_clip_ = nullptr;
 	int comic_t_ = 0;
+	int title_t_ = 0, leave_t_ = 0, fade_in_ = 0; // the intro's title: its time shown, the fade out, the fade into the game
+	static const int kFade = 15;                  // half a second
 };
 
 } // namespace rb3

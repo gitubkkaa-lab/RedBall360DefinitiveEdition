@@ -22,3 +22,4 @@ python3 tools/assets/build_assets.py $SWF data/rb3_end --zoom 1.25 --upscale 6 -
 	--zoom-of 2107=0.35,2111=0.35,2112=0.35,2114=0.35,2115=0.35,2116=0.35,2142=0.35 &
 wait
 python3 tools/launcher/make_rb3_select.py $SWF data/rb3/_work data/launcher
+python3 tools/launcher/make_rb3_card.py $SWF data/rb3/_work data/launcher

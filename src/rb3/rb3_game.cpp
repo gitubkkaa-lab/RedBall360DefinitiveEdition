@@ -99,6 +99,7 @@ void Rb3Game::OpenComic(Comic c) {
 	front_ = nullptr;
 	comic_ = c;
 	comic_t_ = 0;
+	title_t_ = leave_t_ = 0;
 	SOUND.StopAll();
 	if (!use_library(c == INTRO ? "rb3_intro" : "rb3_end")) {
 		EndComic();
@@ -112,6 +113,12 @@ void Rb3Game::OpenComic(Comic c) {
 				if (f == 1075) o->stop();
 				if (f == 1077) SOUND.Play("LoopIntro");
 				if (f == 1219) o->goto_and_play(3);
+			});
+		// the title at the story's end (Main_384) is only its picture: the title, the scenery and the two balls, as
+		// at its last frame (where the game sent it when the story wasn't to be shown), without its buttons
+		if (Symbol *s = library().by_class("redball3_fla.Main_384"))
+			DisplayObject::set_frame_script(s, [](DisplayObject *o, int f) {
+				if (f < 52) o->goto_and_stop(52);
 			});
 		comic_clip_ = DisplayObject::create_class(&library(), "redball3_fla.animationstart_343");
 		if (comic_clip_) comic_clip_->goto_and_play(1077);
@@ -158,9 +165,13 @@ static void hide_buttons(DisplayObject *o) {
 		DisplayObject *c = o->child_at(i);
 		static const char *kHide[] = {"skipButton", "skip", "infoButton", "info", "upload", "uploadButton", "videoButton", "video",
 			"more", "moreButton", "studio", "studioButton", "soundButton"};
+		// and the title's own (Main_384): start, info, sound, upload, video, the links, "more games" and its text
+		static const int kHideIds[] = {165, 1812, 1818, 1825, 1829, 1834, 1842, 1876, 1879, 1883, 1884};
 		bool hide = false;
 		for (const char *h : kHide)
 			if (c->name == h) hide = true;
+		for (int id : kHideIds)
+			if (c->symbol() && c->symbol()->id == id) hide = true;
 		if (hide) c->visible = false;
 		else hide_buttons(c);
 	}
@@ -172,8 +183,23 @@ void Rb3Game::TickComic(const Input &in) {
 		comic_clip_->advance();
 		hide_buttons(comic_clip_);
 	}
-	bool skip = comic_t_ > 10 && (in.hit(BTN_B) || in.hit(BTN_START) || in.hit(BTN_BACK));
 	bool done = !comic_clip_ || (!comic_clip_->is_playing() && (comic_ == INTRO ? comic_clip_->current_frame() == 1075 : comic_clip_->current_frame() == 511));
+	if (comic_ == INTRO) {
+		// the story skipped or over: the title, two seconds, then a fade to black and from it into the first level
+		if (leave_t_ > 0) {
+			if (++leave_t_ > kFade) {
+				EndComic();
+				fade_in_ = kFade;
+			}
+			return;
+		}
+		bool skip = comic_t_ > 10 && (in.hit(BTN_B) || in.hit(BTN_START) || in.hit(BTN_BACK) || in.hit(BTN_A));
+		if (done) title_t_++;
+		if (title_t_ >= 60 || (skip && done)) leave_t_ = 1;
+		else if (skip && comic_clip_) comic_clip_->goto_and_stop(1075); // to the title
+		return;
+	}
+	bool skip = comic_t_ > 10 && (in.hit(BTN_B) || in.hit(BTN_START) || in.hit(BTN_BACK));
 	if (skip || (done && in.hit(BTN_A))) {
 		SOUND.Play("FxClick");
 		EndComic();
@@ -185,6 +211,7 @@ bool Rb3Game::start(bool continue_progress) {
 	if (!use_library("rb3")) return false;
 	load_save();
 	completed_ = exit_ = pause_ = quit_ = false;
+	fade_in_ = 0;
 	clock_ = freeze_ = 0;
 	clock_stopped_ = false;
 	ResetLevelInfo();
@@ -296,6 +323,7 @@ void Rb3Game::tick(const Input &in) {
 		TickComic(in);
 		return;
 	}
+	if (fade_in_ > 0) fade_in_--;
 	if (!level_) return;
 	if (quit_) {
 		if (in.hit(BTN_A)) {
@@ -404,9 +432,11 @@ void Rb3Game::render() {
 		draw_rect(0, 0, kX, 720, 0xFF000000);
 		draw_rect(1280 - kX, 0, kX, 720, 0xFF000000);
 		bool done = comic_clip_ && !comic_clip_->is_playing();
-		const char *hint = done ? (comic_ == INTRO ? T("(A) Jogar", "(A) Play", "(A) Jugar") : T("(A) Voltar ao launcher", "(A) Back to the launcher", "(A) Volver al launcher"))
-								: T("(B) Pular", "(B) Skip", "(B) Saltar");
-		ui::font.draw(hint, 640, 684, 24, 0xFFFFFFFF, 1);
+		if (comic_ == END || !done) {
+			const char *hint = done ? T("(A) Voltar ao launcher", "(A) Back to the launcher", "(A) Volver al launcher") : T("(B) Pular", "(B) Skip", "(B) Saltar");
+			ui::font.draw(hint, 640, 684, 24, 0xFFFFFFFF, 1);
+		}
+		if (leave_t_ > 0) draw_rect(0, 0, 1280, 720, (unsigned)(255 * std::min(1.0f, leave_t_ / (float)kFade)) << 24);
 		gfx::end_frame();
 		return;
 	}
@@ -448,6 +478,7 @@ void Rb3Game::render() {
 		ui::font.draw(T("Quer mesmo sair?", "Do you really want to quit?", "\xC2\xBFSeguro que quieres salir?"), 640, 290, 46, 0xFF000000, 1);
 		ui::font.draw(T("(A) Sim     (B) N\xC3\xA3o", "(A) Yes     (B) No", "(A) S\xC3\xAD     (B) No"), 640, 380, 40, 0xFF1A2A55, 1);
 	}
+	if (fade_in_ > 0) draw_rect(0, 0, 1280, 720, (unsigned)(255 * fade_in_ / (float)kFade) << 24); // from the title
 	gfx::end_frame();
 }
 
