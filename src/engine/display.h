@@ -30,6 +30,9 @@ public:
 	float alpha = 1;
 	bool visible = true;
 	float mul[4] = {1, 1, 1, 1};
+	// a mask Flash drew as a rectangle from this object's top down: only local y < clip_bottom is drawn (<0: no clip).
+	// Kept simple: the object and its children must not be turned (Red Ball 2's rising water, levels 8 and 14)
+	float clip_bottom = -1;
 	std::string name;
 	int depth = 0;
 	DisplayObject *parent = nullptr;

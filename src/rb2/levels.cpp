@@ -23,9 +23,14 @@ void ToJointLayer(Level *L, DisplayObject *c) {
 
 std::string N(const char *name, int i) { return name + std::to_string(i); }
 
-// a water clip's level moved by dy (its mask grows the other way: not drawn, see the note in WaterLevel)
+// The rising water of levels 8 and 14: a tall clip showing only its top through a mask (its child "mask", 63 px
+// tall at first) that grows down as the water goes up, so the water's bottom stays where it is.
+const float kWaterMask = 170 * 0.37057495f;
+void WaterMask(DisplayObject *water) { water->clip_bottom = kWaterMask; }
+// a water clip's level moved by dy; its mask by -dy (water.mask.height -= dy)
 void MoveWater(Level *L, DisplayObject *water, float dy) {
 	water->set_y(water->y() + dy);
+	if (water->clip_bottom >= 0) water->clip_bottom = std::max(0.0f, water->clip_bottom - dy);
 	if (Controller *c = L->GetControllerByClip(water)) c->offset = -water->y() / Level::m_physScale;
 }
 
@@ -108,6 +113,7 @@ public:
 	Level8(Library *l) : Level(l, 8) {
 		CreateLevel8(this);
 		ToJointLayer(this, C("stoneBlock"));
+		WaterMask(C("water"));
 	}
 	bool Update() override {
 		if (!Level::Update()) return false;
@@ -293,7 +299,11 @@ public:
 
 class Level14 : public Level {
 public:
-	Level14(Library *l) : Level(l, 14) { CreateLevel14(this); }
+	Level14(Library *l) : Level(l, 14) {
+		CreateLevel14(this);
+		WaterMask(C("water1"));
+		WaterMask(C("water2"));
+	}
 	bool Update() override {
 		if (!Level::Update()) return false;
 		DisplayObject *water1 = C("water1"), *water2 = C("water2");

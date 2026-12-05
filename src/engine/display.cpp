@@ -305,8 +305,36 @@ bool DisplayObject::hit_test_point(float gx, float gy, bool shape) const {
 	return hit_local(lx, ly, true);
 }
 
+// the screen y below which nothing is drawn (DisplayObject::clip_bottom), while one is being drawn
+static float g_clip_y = 1e30f;
+
 void draw_image(Library *lib, const Image *im, const Matrix &m, float alpha, const float *mul) {
 	if (!im || alpha <= 0.002f) return;
+	if (g_clip_y < 1e29f && m.b == 0 && m.c == 0 && m.d > 0) {
+		float h = im->ph / im->zoom, top = m.ty + m.d * im->oy, bottom = top + m.d * h;
+		if (top >= g_clip_y) return;
+		if (bottom > g_clip_y) {
+			// the image cut at the line: fewer of its rows, drawn over less height
+			float k = (g_clip_y - top) / (bottom - top);
+			float w = im->pw / im->zoom;
+			float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
+			gfx::Vertex v[4];
+			m.apply(im->ox, im->oy, v[0].x, v[0].y);
+			m.apply(im->ox + w, im->oy, v[1].x, v[1].y);
+			m.apply(im->ox + w, im->oy + h * k, v[2].x, v[2].y);
+			m.apply(im->ox, im->oy + h * k, v[3].x, v[3].y);
+			float v1 = im->v0 + (im->v1 - im->v0) * k;
+			v[0].u = im->u0; v[0].v = im->v0;
+			v[1].u = im->u1; v[1].v = im->v0;
+			v[2].u = im->u1; v[2].v = v1;
+			v[3].u = im->u0; v[3].v = v1;
+			for (auto &vx : v) {
+				vx.r = r * alpha; vx.g = g * alpha; vx.b = b * alpha; vx.a = alpha;
+			}
+			gfx::draw_quad(lib->page_texture(im->page), v);
+			return;
+		}
+	}
 	float w = im->pw / im->zoom, h = im->ph / im->zoom;
 	float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
 	gfx::Vertex v[4];
@@ -384,6 +412,12 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 	float m3[3];
 	for (int i = 0; i < 3; i++) m3[i] = (mul_in ? mul_in[i] : 1) * mul[i];
 	Matrix mv = view * m_;
+	float clip_before = g_clip_y;
+	if (clip_bottom >= 0) {
+		float cx, cy;
+		mv.apply(0, clip_bottom, cx, cy);
+		g_clip_y = std::min(g_clip_y, cy);
+	}
 	const TextField *tf = sym_ && lib_ ? lib_->text_field(sym_->id) : nullptr;
 	if (tf && tf->has[settings().lang]) {
 		draw_text_field(*tf, tf->text[settings().lang], mv, a, m3);
@@ -399,6 +433,7 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 		draw_image(lib_, im, mv, a, m3);
 	}
 	for (auto *c : children_) c->render(mv, a, m3);
+	g_clip_y = clip_before;
 }
 
 void LineLayer::render(const Matrix &view, float alpha_in, const float *) const {
