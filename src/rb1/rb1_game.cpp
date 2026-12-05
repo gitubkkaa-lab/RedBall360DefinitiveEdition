@@ -7,6 +7,7 @@
 #include "../engine/ui.h"
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <cstring>
 #include <string>
 
@@ -34,14 +35,23 @@ static bool save_says_finished(const std::string &s) {
 	return b && atoi(b + 5) > 0;
 }
 
-bool Rb1Game::level_select_unlocked() const {
+// the level select: every level once the game was won, else up to the furthest reached ("max=", or the saved level
+// in saves from before it)
+int Rb1Game::levels_unlocked() const {
 	std::string s;
-	return plat::load_save("rb1", s) && save_says_finished(s);
+	if (!plat::load_save("rb1", s)) return 1;
+	if (save_says_finished(s)) return kLevels;
+	int level = 0, max = 0;
+	const char *p;
+	if ((p = strstr(s.c_str(), "level="))) level = atoi(p + 6);
+	if ((p = strstr(s.c_str(), "max="))) max = atoi(p + 4);
+	return std::max(1, std::min(kLevels, std::max(level, max)));
 }
 
 void Rb1Game::save_progress(int level) {
-	char buf[80];
-	snprintf(buf, sizeof buf, "level=%d\nbest=%d\ndone=%d\n", level, best_frames_, finished_ ? 1 : 0);
+	if (level > max_) max_ = level;
+	char buf[96];
+	snprintf(buf, sizeof buf, "level=%d\nbest=%d\ndone=%d\nmax=%d\n", level, best_frames_, finished_ ? 1 : 0, max_);
 	plat::store_save("rb1", buf);
 }
 
@@ -67,6 +77,17 @@ Library &Rb1Game::shared_library() {
 
 static bool loaded = false; // the library and the sounds, kept between plays
 
+void Rb1Game::release_assets() {
+	if (!loaded) return;
+	for (int *id : {&snd.ballDie, &snd.ballJump, &snd.ballDown, &snd.level, &snd.checkBox, &snd.jumpPlatform, &snd.car, &snd.train,
+			 &snd.bell, &snd.gameLoop}) {
+		if (*id) audio::unload(*id);
+		*id = 0;
+	}
+	shared_library().unload();
+	loaded = false;
+}
+
 bool Rb1Game::start(bool continue_progress) {
 	if (!loaded && !load_assets()) return false;
 	loaded = true;
@@ -82,6 +103,7 @@ bool Rb1Game::start(bool continue_progress) {
 		if (b) best_frames_ = atoi(b + 5);
 		finished_ = save_says_finished(s);
 	}
+	max_ = levels_unlocked();
 	completed_ = exit_ = pause_ = quit_ = false;
 	soundIs = true;
 	// Game(): the clock runs from the level entered; level 1 starts it on the first key

@@ -13,6 +13,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 cp "$BUILD/redball360.xex" "$OUT/default.xex"
 cp -r "$ROOT/data" "$OUT/data"
+rm -rf "$OUT"/data/*/_work # the asset builder's scratch files
 # the zip handed out: RedBallDefinitive360.zip
 ZIP=$ROOT/release/RedBallDefinitive360.zip
 rm -f "$ZIP"

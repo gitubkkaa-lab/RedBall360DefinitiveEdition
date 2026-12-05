@@ -38,6 +38,7 @@ bool read_file(const std::string &path, std::vector<uint8_t> &out) {
 	out.assign(std::istreambuf_iterator<char>(f), {});
 	return true;
 }
+std::string data_path(const std::string &path) { return data_dir + "/" + path; }
 // Profiles: a PC has no accounts, so one, "Jogador", is chosen from the start and keeps its saves in the save
 // folder itself. RB_PROFILES="Ana,Beto" lists those instead, none chosen, each saving in perfis/<name>/ (to test
 // the launcher's profile menu).

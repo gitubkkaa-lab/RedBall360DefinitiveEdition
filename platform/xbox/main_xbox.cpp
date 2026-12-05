@@ -35,6 +35,7 @@ static const char *kOldSaves = "game:/saves/";
 static std::mutex audio_mutex;
 namespace plat {
 bool dev_mode = false;
+std::string data_path(const std::string &path) { return kData + path; }
 bool read_file(const std::string &path, std::vector<uint8_t> &out) {
 	FILE *f = fopen((kData + path).c_str(), "rb");
 	if (!f) return false;

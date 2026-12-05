@@ -21,7 +21,8 @@
 
 #include "b2Joint.h"
 
-const float32 b2_minPulleyLength = 2.0f;
+// Red Ball 2 (the only game with pulleys) was built with 1, as in Box2DFlash
+const float32 b2_minPulleyLength = 1.0f;
 
 /// Pulley joint definition. This requires two ground anchors,
 /// two dynamic body anchor points, max lengths for each side,

@@ -14,6 +14,6 @@ public:
 	virtual bool wants_exit() const = 0;            // the player quit to the launcher
 	virtual int saved_level() const { return 0; }   // progress to offer "continue" with
 	virtual int level_count() const { return 0; }
-	virtual bool level_select_unlocked() const { return false; } // the game was finished: any level may be chosen
+	virtual int levels_unlocked() const { return 1; }            // the level select's open levels: 1..n (the rest locked)
 	virtual void choose_level(int level) { (void)level; }       // the level the next start(false) begins at
 };

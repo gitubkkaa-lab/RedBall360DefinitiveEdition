@@ -8,6 +8,7 @@
 #include "../engine/settings_menu.h"
 #include "../engine/ui.h"
 #include "../rb1/rb1_game.h"
+#include "../rb2/rb2_game.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -21,18 +22,20 @@ struct GameEntry {
 	const char *title;
 	int volume;            // Red Ball 4's volumes; 0: none
 	GameModule *(*make)(); // nullptr: not ported yet ("EM BREVE")
+	void (*release)();     // frees its graphics and sounds: one game's are in memory at a time
 };
 
 static GameModule *make_rb1() { return new rb1::Rb1Game(); }
+static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
-	{"Red Ball", 0, make_rb1},
-	{"Red Ball 2", 0, nullptr},
-	{"Red Ball 3", 0, nullptr},
-	{"Red Ball 4", 1, nullptr},
-	{"Red Ball 4", 2, nullptr},
-	{"Red Ball 4", 3, nullptr},
+	{"Red Ball", 0, make_rb1, rb1::Rb1Game::release_assets},
+	{"Red Ball 2", 0, make_rb2, rb2::Rb2Game::release_assets},
+	{"Red Ball 3", 0, nullptr, nullptr},
+	{"Red Ball 4", 1, nullptr, nullptr},
+	{"Red Ball 4", 2, nullptr, nullptr},
+	{"Red Ball 4", 3, nullptr, nullptr},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
@@ -47,16 +50,16 @@ static int message_ticks = 0;
 static std::string message;
 static int t = 0;
 // the prompt shown before a game with progress: what it offers
-static int prompt_saved = 0, prompt_levels = 0, level_sel = 0;
+static int prompt_saved = 0, prompt_levels = 0, prompt_unlocked = 1, level_sel = 0;
 static bool prompt_select = false;
-static const int kLevelCols = 6;
+static int level_cols() { return prompt_levels > 18 ? 9 : 6; }
 static SettingsMenu settings_menu;
 // Saves belong to a profile: the console's own sign-in dialog picks it, and the launcher waits for it to close.
 static int login_next = -1;      // the game to go on to once the profile's saves are loaded; -1: back to the launcher
 static int sign_in_ticks = 0;    // since the dialog was asked for
 static bool sign_in_seen = false; // the dialog was seen open
 static std::string signed_before[4]; // who was signed in on each slot before it
-static ui::Tex sky, card_rb1, card_locked;
+static ui::Tex sky, card_rb1, card_rb2, card_locked;
 static const int kCountdown = 60 * 10; // ten seconds at 60 ticks/s
 
 // Sounds (tools/launcher/make_launcher_sounds.py): a calm music loop while the launcher is up, and menu effects.
@@ -96,6 +99,7 @@ bool init() {
 	bool ok = ui::font.load("common/ui") && ui::mono.load("common/mono");
 	ui::load_texture("launcher/sky.png", sky);
 	ui::load_texture("launcher/card_rb1.png", card_rb1);
+	ui::load_texture("launcher/card_rb2.png", card_rb2);
 	ui::load_texture("launcher/card_locked.png", card_locked);
 	load_sounds();
 	return ok;
@@ -111,6 +115,7 @@ static std::string subtitle(int i) {
 	char buf[48];
 	if (kGames[i].volume) snprintf(buf, sizeof buf, "%s %d", T("Volume", "Volume", "Volumen"), kGames[i].volume);
 	else if (i == 0) snprintf(buf, sizeof buf, "17 %s", T("fases", "levels", "niveles"));
+	else if (i == 1) snprintf(buf, sizeof buf, "25 %s", T("fases", "levels", "niveles"));
 	else buf[0] = 0;
 	return buf;
 }
@@ -142,6 +147,8 @@ static void start_pending() {
 	int i = pending_game, level = pending_level;
 	bool continue_progress = pending_continue;
 	pending_game = -1;
+	for (int k = 0; k < kCount; k++)
+		if (k != i && kGames[k].release) kGames[k].release();
 	game.reset(kGames[i].make());
 	if (level > 0) game->choose_level(level);
 	if (!game->start(continue_progress)) {
@@ -167,8 +174,9 @@ static void select(int i) {
 	}
 	std::unique_ptr<GameModule> probe(kGames[i].make());
 	prompt_saved = probe->saved_level();
-	prompt_select = probe->level_select_unlocked() && probe->level_count() > 1;
 	prompt_levels = probe->level_count();
+	prompt_select = prompt_levels > 1; // always offered: the levels not reached yet are locked
+	prompt_unlocked = std::max(1, std::min(prompt_levels, probe->levels_unlocked()));
 	if (prompt_saved > 0 || prompt_select) {
 		level_sel = prompt_saved > 0 ? prompt_saved - 1 : 0;
 		state = CONTINUE_PROMPT;
@@ -308,12 +316,17 @@ void tick(const Input &in) {
 		int n = prompt_levels, before = level_sel;
 		if (in.hit(BTN_LEFT)) level_sel = (level_sel + n - 1) % n;
 		if (in.hit(BTN_RIGHT)) level_sel = (level_sel + 1) % n;
-		if (in.hit(BTN_UP) && level_sel - kLevelCols >= 0) level_sel -= kLevelCols;
-		if (in.hit(BTN_DOWN)) level_sel = level_sel + kLevelCols < n ? level_sel + kLevelCols : n - 1;
+		int cols = level_cols();
+		if (in.hit(BTN_UP) && level_sel - cols >= 0) level_sel -= cols;
+		if (in.hit(BTN_DOWN)) level_sel = level_sel + cols < n ? level_sel + cols : n - 1;
 		if (in.hit(BTN_LB)) level_sel = 0;
 		if (in.hit(BTN_RB)) level_sel = n - 1;
 		if (level_sel != before) sfx(snd.move);
-		if (in.hit(BTN_A) || in.hit(BTN_START)) launch(sel, false, level_sel + 1);
+		if ((in.hit(BTN_A) || in.hit(BTN_START)) && level_sel >= prompt_unlocked) {
+			sfx(snd.denied);
+			flash(T("Fase bloqueada: passe as fases anteriores primeiro", "Locked: beat the levels before it first",
+				"Nivel bloqueado: supera antes los anteriores"));
+		} else if (in.hit(BTN_A) || in.hit(BTN_START)) launch(sel, false, level_sel + 1);
 		else if (in.hit(BTN_B) || in.hit(BTN_BACK)) {
 			sfx(snd.back);
 			state = CONTINUE_PROMPT;
@@ -342,6 +355,19 @@ void tick(const Input &in) {
 	}
 }
 
+// a padlock, centred at (cx, cy)
+static void padlock(float cx, float cy) {
+	const unsigned body = 0xFFF2C230, dark = 0xFF6B4E10;
+	// the shackle: an arch of three bars
+	draw_rect(cx - 13, cy - 26, 5, 16, 0xFFD8D8D8);
+	draw_rect(cx + 8, cy - 26, 5, 16, 0xFFD8D8D8);
+	draw_rect(cx - 13, cy - 30, 26, 5, 0xFFD8D8D8);
+	draw_rect(cx - 19, cy - 11, 38, 30, body);
+	draw_rect(cx - 19, cy - 11, 38, 3, 0xFFFFE07A);
+	draw_rect(cx - 3, cy - 2, 6, 6, dark);
+	draw_rect(cx - 1.5f, cy + 3, 3, 9, dark);
+}
+
 static void card(int i, float x, float y, float w, float h, bool focused) {
 	const GameEntry &g = kGames[i];
 	if (focused) {
@@ -349,7 +375,7 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 		draw_rect(x - 8, y - 8, w + 16, h + 16, 0xFFFFD000 | (unsigned)(155 + 100 * pulse) << 24);
 	}
 	draw_rect(x + 6, y + 8, w, h, 0x60000000);
-	ui::draw_tex(g.make ? card_rb1 : card_locked, x, y, w, h);
+	ui::draw_tex(!g.make ? card_locked : i == 1 ? card_rb2 : card_rb1, x, y, w, h);
 	// title strip
 	draw_rect(x, y + h - 62, w, 62, 0xC0101830);
 	ui::font.draw(g.title, x + 16, y + h - 58, 34, 0xFFFFFFFF);
@@ -423,21 +449,31 @@ void render() {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(190, 120, 900, 480);
 		ui::font.draw(T("Escolher fase", "Choose level", "Elegir nivel"), 640, 140, 52, 0xFFD00000, 1);
-		const float cw = 110, ch = 84, gx = 20, gy = 22, x0 = 640 - (kLevelCols * cw + (kLevelCols - 1) * gx) / 2;
+		const int cols = level_cols();
+		const float cw = cols > 6 ? 82 : 110, ch = 84, gx = cols > 6 ? 12 : 20, gy = 22, x0 = 640 - (cols * cw + (cols - 1) * gx) / 2;
 		for (int i = 0; i < prompt_levels; i++) {
-			float x = x0 + (i % kLevelCols) * (cw + gx), y = 225 + (i / kLevelCols) * (ch + gy);
+			float x = x0 + (i % cols) * (cw + gx), y = 225 + (i / cols) * (ch + gy);
+			bool locked = i >= prompt_unlocked;
 			bool f = i == level_sel;
 			if (f) {
 				float pulse = 0.5f + 0.5f * sinf(t * 0.12f);
 				draw_rect(x - 6, y - 6, cw + 12, ch + 12, 0xFFFFD000 | (unsigned)(155 + 100 * pulse) << 24);
 			}
-			draw_rect(x, y, cw, ch, f ? 0xFFD00000 : 0xFF1A2A55);
+			draw_rect(x, y, cw, ch, locked ? (f ? 0xFF8A5050 : 0xFF6A6F7A) : f ? 0xFFD00000 : 0xFF1A2A55);
 			char n[16];
 			snprintf(n, sizeof n, "%d", i + 1);
-			ui::font.draw(n, x + cw / 2, y + 12, 52, 0xFFFFFFFF, 1);
+			if (locked) {
+				ui::font.draw(n, x + 8, y + 2, 26, 0xC0FFFFFF);
+				padlock(x + cw / 2 + 8, y + ch / 2 + 12);
+			} else {
+				ui::font.draw(n, x + cw / 2, y + 12, 52, 0xFFFFFFFF, 1);
+			}
 		}
+		if (level_sel >= prompt_unlocked)
+			ui::font.draw(T("Bloqueada: passe as fases anteriores", "Locked: beat the levels before it", "Bloqueado: supera los niveles anteriores"),
+				640, 526, 26, 0xFF8A2020, 1);
 		ui::font.draw(T("(A) Jogar      (B) Voltar      Direcional: escolher", "(A) Play      (B) Back      D-pad: choose",
-						  "(A) Jugar      (B) Volver      Cruceta: elegir"), 640, 548, 28, 0xFF333333, 1);
+						  "(A) Jugar      (B) Volver      Cruceta: elegir"), 640, 560, 28, 0xFF333333, 1);
 	}
 	if (state == COUNTDOWN) {
 		draw_rect(0, 0, 1280, 720, 0xA0000000);
