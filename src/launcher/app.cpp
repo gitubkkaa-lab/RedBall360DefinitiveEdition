@@ -21,6 +21,7 @@ namespace app {
 struct GameEntry {
 	const char *title;
 	int volume;            // Red Ball 4's volumes; 0: none
+	int levels, bonus;     // shown on its card; 0: not known yet
 	GameModule *(*make)(); // nullptr: not ported yet ("EM BREVE")
 	void (*release)();     // frees its graphics and sounds: one game's are in memory at a time
 };
@@ -30,12 +31,12 @@ static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
-	{"Red Ball", 0, make_rb1, rb1::Rb1Game::release_assets},
-	{"Red Ball 2", 0, make_rb2, rb2::Rb2Game::release_assets},
-	{"Red Ball 3", 0, nullptr, nullptr},
-	{"Red Ball 4", 1, nullptr, nullptr},
-	{"Red Ball 4", 2, nullptr, nullptr},
-	{"Red Ball 4", 3, nullptr, nullptr},
+	{"Red Ball", 0, 17, 0, make_rb1, rb1::Rb1Game::release_assets},
+	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
+	{"Red Ball 3", 0, 0, 0, nullptr, nullptr},
+	{"Red Ball 4", 1, 0, 0, nullptr, nullptr},
+	{"Red Ball 4", 2, 0, 0, nullptr, nullptr},
+	{"Red Ball 4", 3, 0, 0, nullptr, nullptr},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
@@ -50,9 +51,48 @@ static int message_ticks = 0;
 static std::string message;
 static int t = 0;
 // the prompt shown before a game with progress: what it offers
-static int prompt_saved = 0, prompt_levels = 0, prompt_unlocked = 1, level_sel = 0;
+static int prompt_saved = 0, prompt_levels = 0, prompt_bonus = 0, prompt_unlocked = 1, level_sel = 0;
 static bool prompt_select = false;
-static int level_cols() { return prompt_levels > 18 ? 9 : 6; }
+
+// The level select's grid: the levels in rows, then the bonus levels in a row of their own under a "Bonus" label.
+static const float kCellH = 84, kCellGapY = 22, kGridY = 215;
+static int main_levels() { return prompt_levels - prompt_bonus; }
+static int level_cols() { return main_levels() > 12 ? 10 : 6; }
+static float cell_w() { return level_cols() > 6 ? 80 : 110; }
+static float cell_gap() { return level_cols() > 6 ? 10 : 20; }
+static int main_rows() { return (main_levels() + level_cols() - 1) / level_cols(); }
+static float bonus_label_y() { return kGridY + main_rows() * (kCellH + kCellGapY) + 2; }
+static int cell_row(int i) { return i < main_levels() ? i / level_cols() : main_rows(); }
+static void cell_pos(int i, float &x, float &y) {
+	int cols = level_cols();
+	float cw = cell_w(), gx = cell_gap();
+	if (i < main_levels()) {
+		x = 640 - (cols * cw + (cols - 1) * gx) / 2 + (i % cols) * (cw + gx);
+		y = kGridY + (i / cols) * (kCellH + kCellGapY);
+	} else {
+		int k = i - main_levels();
+		x = 640 - (prompt_bonus * cw + (prompt_bonus - 1) * gx) / 2 + k * (cw + gx);
+		y = bonus_label_y() + 40;
+	}
+}
+static float grid_bottom() {
+	float x, y;
+	cell_pos(prompt_levels - 1, x, y);
+	return y + kCellH;
+}
+// up or down a row: the cell there nearest across
+static int cell_in_row(int row, float cx) {
+	int best = -1;
+	float bd = 1e9f;
+	for (int i = 0; i < prompt_levels; i++) {
+		if (cell_row(i) != row) continue;
+		float x, y;
+		cell_pos(i, x, y);
+		float d = fabsf(x - cx);
+		if (d < bd) bd = d, best = i;
+	}
+	return best;
+}
 static SettingsMenu settings_menu;
 // Saves belong to a profile: the console's own sign-in dialog picks it, and the launcher waits for it to close.
 static int login_next = -1;      // the game to go on to once the profile's saves are loaded; -1: back to the launcher
@@ -113,10 +153,17 @@ static void flash(const std::string &m) {
 // The card's second line: Red Ball 1's levels, a Red Ball 4 volume
 static std::string subtitle(int i) {
 	char buf[48];
+	buf[0] = 0;
 	if (kGames[i].volume) snprintf(buf, sizeof buf, "%s %d", T("Volume", "Volume", "Volumen"), kGames[i].volume);
-	else if (i == 0) snprintf(buf, sizeof buf, "17 %s", T("fases", "levels", "niveles"));
-	else if (i == 1) snprintf(buf, sizeof buf, "25 %s", T("fases", "levels", "niveles"));
-	else buf[0] = 0;
+	return buf;
+}
+
+// "20 fases + 5 bonus"
+static std::string levels_text(int i) {
+	char buf[64];
+	const GameEntry &g = kGames[i];
+	if (g.bonus) snprintf(buf, sizeof buf, "%d %s + %d %s", g.levels, T("fases", "levels", "niveles"), g.bonus, T("b\xC3\xB4nus", "bonus", "extra"));
+	else snprintf(buf, sizeof buf, "%d %s", g.levels, T("fases", "levels", "niveles"));
 	return buf;
 }
 
@@ -175,6 +222,7 @@ static void select(int i) {
 	std::unique_ptr<GameModule> probe(kGames[i].make());
 	prompt_saved = probe->saved_level();
 	prompt_levels = probe->level_count();
+	prompt_bonus = std::max(0, std::min(prompt_levels - 1, probe->bonus_count()));
 	prompt_select = prompt_levels > 1; // always offered: the levels not reached yet are locked
 	prompt_unlocked = std::max(1, std::min(prompt_levels, probe->levels_unlocked()));
 	if (prompt_saved > 0 || prompt_select) {
@@ -316,9 +364,11 @@ void tick(const Input &in) {
 		int n = prompt_levels, before = level_sel;
 		if (in.hit(BTN_LEFT)) level_sel = (level_sel + n - 1) % n;
 		if (in.hit(BTN_RIGHT)) level_sel = (level_sel + 1) % n;
-		int cols = level_cols();
-		if (in.hit(BTN_UP) && level_sel - cols >= 0) level_sel -= cols;
-		if (in.hit(BTN_DOWN)) level_sel = level_sel + cols < n ? level_sel + cols : n - 1;
+		float cx, cy;
+		cell_pos(level_sel, cx, cy);
+		int row = cell_row(level_sel), last_row = cell_row(n - 1);
+		if (in.hit(BTN_UP) && row > 0) level_sel = cell_in_row(row - 1, cx);
+		if (in.hit(BTN_DOWN) && row < last_row) level_sel = cell_in_row(row + 1, cx);
 		if (in.hit(BTN_LB)) level_sel = 0;
 		if (in.hit(BTN_RB)) level_sel = n - 1;
 		if (level_sel != before) sfx(snd.move);
@@ -376,11 +426,16 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 	}
 	draw_rect(x + 6, y + 8, w, h, 0x60000000);
 	ui::draw_tex(!g.make ? card_locked : i == 1 ? card_rb2 : card_rb1, x, y, w, h);
-	// title strip
+	// title strip; the volume at its right, the levels in a badge at the top right
 	draw_rect(x, y + h - 62, w, 62, 0xC0101830);
 	ui::font.draw(g.title, x + 16, y + h - 58, 34, 0xFFFFFFFF);
-	std::string sub = subtitle(i);
-	if (!sub.empty()) ui::font.draw(sub, x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
+	if (g.volume) ui::font.draw(subtitle(i), x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
+	if (g.levels) {
+		std::string lv = levels_text(i);
+		float bw = ui::font.measure(lv, 24) + 20;
+		draw_rect(x + w - bw, y, bw, 36, 0xE0101830);
+		ui::font.draw(lv, x + w - 10, y + 4, 24, 0xFFFFD27A, 2);
+	}
 	char n[16];
 	snprintf(n, sizeof n, "%d", i + 1);
 	draw_rect(x, y, 46, 46, 0xE0D00000);
@@ -447,33 +502,39 @@ void render() {
 	}
 	if (state == LEVEL_SELECT) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
-		ui::panel(190, 120, 900, 480);
-		ui::font.draw(T("Escolher fase", "Choose level", "Elegir nivel"), 640, 140, 52, 0xFFD00000, 1);
-		const int cols = level_cols();
-		const float cw = cols > 6 ? 82 : 110, ch = 84, gx = cols > 6 ? 12 : 20, gy = 22, x0 = 640 - (cols * cw + (cols - 1) * gx) / 2;
+		const float bottom = grid_bottom();
+		ui::panel(160, 100, 960, bottom + 96 - 100);
+		ui::font.draw(full_title(sel) + T(": escolher fase", ": choose level", ": elegir nivel"), 640, 112, 48, 0xFFD00000, 1);
+		ui::font.draw(levels_text(sel), 640, 166, 28, 0xFF1A2A55, 1);
+		if (prompt_bonus > 0)
+			ui::font.draw(T("Fases b\xC3\xB4nus", "Bonus levels", "Niveles extra"), 640, bonus_label_y(), 32, 0xFFB07800, 1);
+		const float cw = cell_w(), ch = kCellH;
 		for (int i = 0; i < prompt_levels; i++) {
-			float x = x0 + (i % cols) * (cw + gx), y = 225 + (i / cols) * (ch + gy);
+			float x, y;
+			cell_pos(i, x, y);
 			bool locked = i >= prompt_unlocked;
+			bool bonus = i >= main_levels();
 			bool f = i == level_sel;
 			if (f) {
 				float pulse = 0.5f + 0.5f * sinf(t * 0.12f);
 				draw_rect(x - 6, y - 6, cw + 12, ch + 12, 0xFFFFD000 | (unsigned)(155 + 100 * pulse) << 24);
 			}
-			draw_rect(x, y, cw, ch, locked ? (f ? 0xFF8A5050 : 0xFF6A6F7A) : f ? 0xFFD00000 : 0xFF1A2A55);
+			draw_rect(x, y, cw, ch, locked ? (f ? 0xFF8A5050 : 0xFF6A6F7A) : f ? 0xFFD00000 : bonus ? 0xFFB07800 : 0xFF1A2A55);
 			char n[16];
-			snprintf(n, sizeof n, "%d", i + 1);
+			if (bonus) snprintf(n, sizeof n, "B%d", i - main_levels() + 1);
+			else snprintf(n, sizeof n, "%d", i + 1);
 			if (locked) {
 				ui::font.draw(n, x + 8, y + 2, 26, 0xC0FFFFFF);
 				padlock(x + cw / 2 + 8, y + ch / 2 + 12);
 			} else {
-				ui::font.draw(n, x + cw / 2, y + 12, 52, 0xFFFFFFFF, 1);
+				ui::font.draw(n, x + cw / 2, y + (bonus ? 18 : 12), bonus ? 42 : 52, 0xFFFFFFFF, 1);
 			}
 		}
 		if (level_sel >= prompt_unlocked)
 			ui::font.draw(T("Bloqueada: passe as fases anteriores", "Locked: beat the levels before it", "Bloqueado: supera los niveles anteriores"),
-				640, 526, 26, 0xFF8A2020, 1);
+				640, bottom + 12, 26, 0xFF8A2020, 1);
 		ui::font.draw(T("(A) Jogar      (B) Voltar      Direcional: escolher", "(A) Play      (B) Back      D-pad: choose",
-						  "(A) Jugar      (B) Volver      Cruceta: elegir"), 640, 560, 28, 0xFF333333, 1);
+						  "(A) Jugar      (B) Volver      Cruceta: elegir"), 640, bottom + 46, 28, 0xFF333333, 1);
 	}
 	if (state == COUNTDOWN) {
 		draw_rect(0, 0, 1280, 720, 0xA0000000);

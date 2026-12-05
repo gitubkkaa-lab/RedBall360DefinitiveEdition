@@ -18,6 +18,7 @@ public:
 	bool wants_exit() const override { return exit_; }
 	int saved_level() const override;
 	int level_count() const override { return kLevels + kBonus; }
+	int bonus_count() const override { return kBonus; }
 	int levels_unlocked() const override;
 	void choose_level(int level) override { chosen_level_ = level; }
 	static void release_assets(); // frees the graphics and sounds (another game is starting)
