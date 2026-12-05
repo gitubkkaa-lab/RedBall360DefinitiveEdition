@@ -153,6 +153,7 @@ public:
 private:
 	Level *levelIn;
 	V objParams;
+	bool shipFlag = false, reached = false; // the boats' flag (levels 10, 20): kept with its cloth up
 };
 
 class Level {
