@@ -169,7 +169,11 @@ void b2Contact::Update(b2ContactListener* listener)
 	}
 	else
 	{
-		Evaluate(&m_manifold, xfA, xfB);
+		// (as Box2DFlash 2.1a: no manifold while the fixtures' boxes are apart)
+		if (b2TestOverlap(m_fixtureA->m_aabb, m_fixtureB->m_aabb))
+			Evaluate(&m_manifold, xfA, xfB);
+		else
+			m_manifold.pointCount = 0;
 		touching = m_manifold.pointCount > 0;
 
 		// Match old contact ids to new contact ids and copy the
@@ -220,7 +224,9 @@ void b2Contact::Update(b2ContactListener* listener)
 		listener->EndContact(this);
 	}
 
-	if (sensor == false && touching && listener)
+	// (as Box2DFlash 2.1a: PreSolve runs for every non-sensor contact, touching or not, so a one-way
+	// platform's contact is already disabled when a fast body reaches it, and the time of impact skips it)
+	if (sensor == false && listener)
 	{
 		listener->PreSolve(this, &oldManifold);
 	}
