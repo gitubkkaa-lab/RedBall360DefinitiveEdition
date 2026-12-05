@@ -26,6 +26,11 @@ bool Font::load(const std::string &base) {
 	return true;
 }
 
+void Font::unload() {
+	if (tex_) gfx::destroy_texture(tex_);
+	tex_ = 0;
+}
+
 static int next_char(const std::string &s, size_t &i) {
 	unsigned char c = s[i++];
 	if (c < 0x80) return c;

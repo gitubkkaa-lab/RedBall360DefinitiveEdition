@@ -73,26 +73,6 @@ void Rb2Game::save_progress() {
 }
 
 // ------------------------------------------------------------------------------------------------ comics
-// The comics' texts are drawn in their pages (in English): shown translated under the page.
-static const char *const kComicText[3][6][3] = {
-	{
-		{"Um dia a Red Ball, Rei da Monarquia das Bolas, passeava pelo seu pa\xC3\xADs com a sua coroa.", "", "Un d\xC3\xAD" "a la Red Ball, Rey de la Monarqu\xC3\xAD" "a de las Bolas, paseaba por su pa\xC3\xADs con su corona."},
-		{"Era um dia muito quente e a Red Ball estava muito feliz.  - Ei! Que dia incr\xC3\xADvel!", "", "Era un d\xC3\xAD" "a muy caluroso y la Red Ball estaba muy feliz.  - \xC2\xA1" "Eh! \xC2\xA1Qu\xC3\xA9 d\xC3\xAD" "a tan genial!"},
-		{"De repente, um vento forte veio do nada e pegou a Red Ball de surpresa...", "", "De repente, un fuerte viento sali\xC3\xB3 de la nada y sorprendi\xC3\xB3 a la Red Ball..."},
-		{"A Red Ball ficou muito preocupada.  - Cad\xC3\xAA a minha coroa? Como v\xC3\xA3o me tratar sem a minha coroa?", "", "La Red Ball se preocup\xC3\xB3 mucho.  - \xC2\xBF" "D\xC3\xB3nde est\xC3\xA1 mi corona? \xC2\xBF" "C\xC3\xB3mo me tratar\xC3\xA1n sin mi corona?"},
-		{"Ela come\xC3\xA7ou a procurar, mas sem sucesso.  - Coroa? Algu\xC3\xA9m viu a minha coroa???", "", "Empez\xC3\xB3 a buscar, pero sin \xC3\xA9xito.  - \xC2\xBF" "Corona? \xC2\xBF" "Alguien ha visto mi corona???"},
-		{"Claramente ela precisa da sua ajuda... que comece a aventura!  - EU PRECISO ACHAR A MINHA COROA!", "", "Est\xC3\xA1 claro que necesita tu ayuda... \xC2\xA1que empiece la aventura!  - \xC2\xA1TENGO QUE ENCONTRAR MI CORONA!"},
-	},
-	{
-		{"A Red Ball est\xC3\xA1 muito feliz por achar a sua coroa.  - Ei! Obrigado pela ajuda!", "", "La Red Ball est\xC3\xA1 muy feliz de encontrar su corona.  - \xC2\xA1" "Eh! \xC2\xA1Gracias por tu ayuda!"},
-		{"Mas ela est\xC3\xA1 triste por se despedir de voc\xC3\xAA, e vai sentir falta da sua companhia.  - Vou ficar entediada sem voc\xC3\xAA!", "", "Pero est\xC3\xA1 triste por despedirse de ti, y echar\xC3\xA1 de menos tu compa\xC3\xB1\xC3\xAD" "a.  - \xC2\xA1Me aburrir\xC3\xA9 sin ti!"},
-		{"Mas... not\xC3\xAD" "cias de mais aventuras a animaram!  - Quer jogar 5 fases b\xC3\xB4nus?", "", "Pero... \xC2\xA1noticias de m\xC3\xA1s aventuras la animaron!  - \xC2\xBFQuieres jugar 5 niveles extra?"},
-	},
-	{
-		{"Obrigado por jogar! Isto n\xC3\xA3o \xC3\xA9 o fim...  - Red & Blue Balls em breve!", "", "\xC2\xA1Gracias por jugar! Esto no es el final...  - \xC2\xA1Red & Blue Balls muy pronto!"},
-	},
-};
-
 void Rb2Game::OpenComic(Comic c) {
 	CloseComic();
 	comic_ = c;
@@ -438,28 +418,7 @@ void Rb2Game::render() {
 		if (comic_clip_) comic_clip_->render(view, 1, nullptr);
 		draw_rect(0, 0, ui::kStageX, 720, 0xFF000000);
 		draw_rect(1280 - ui::kStageX, 0, ui::kStageX, 720, 0xFF000000);
-		int lang = settings().lang;
-		int ci = comic_ == PRE_GAME ? 0 : comic_ == AFTER_GAME ? 1 : 2;
-		int page = std::min(page_no_, pages_) - 1;
-		if (lang != LANG_EN && page >= 0) {
-			const char *text = kComicText[ci][page][lang == LANG_PT ? 0 : 2];
-			if (text && *text) {
-				// two lines at most, over the page's lower part
-				std::string s = text;
-				float size = 28;
-				std::string l1 = s, l2;
-				if (ui::font.measure(s, size) > 1180) {
-					size_t cut = s.find("  - ");
-					if (cut == std::string::npos) cut = s.rfind(' ', s.size() / 2 + 10);
-					l1 = s.substr(0, cut);
-					l2 = s.substr(cut + 2);
-				}
-				float h = l2.empty() ? 50 : 88;
-				draw_rect(40, 712 - h - 50, 1200, h, 0xD0101830);
-				ui::font.draw(l1, 640, 712 - h - 44, size, 0xFFFFFFFF, 1);
-				if (!l2.empty()) ui::font.draw(l2, 640, 712 - h - 6, size, 0xFFFFE070, 1);
-			}
-		}
+		// (the pages' texts are drawn translated in place: data/rb2/texts.txt, tools/rb2/comic_texts.py)
 		const char *hint = comic_ == PRE_GAME ? T("(A) Virar p\xC3\xA1gina     (B) Pular", "(A) Turn the page     (B) Skip", "(A) Pasar p\xC3\xA1gina     (B) Saltar")
 						 : comic_ == AFTER_GAME ? T("(A) Virar p\xC3\xA1gina", "(A) Turn the page", "(A) Pasar p\xC3\xA1gina")
 												: T("(A) Voltar ao launcher", "(A) Back to the launcher", "(A) Volver al launcher");

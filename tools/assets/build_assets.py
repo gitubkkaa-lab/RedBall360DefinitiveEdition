@@ -26,8 +26,19 @@ ap.add_argument('--jpexs', default=os.environ.get('JPEXS_DIR', '/tmp/claude-0/jp
 ap.add_argument('--maxbake', type=float, default=1000.0, help='max size in stage px of a baked symbol')
 ap.add_argument('--page', type=int, default=2048)
 ap.add_argument('--containers', default='', help='character ids to keep as containers (their children are named in code)')
+ap.add_argument('--drop', default='', help='character ids never placed in a container (art left out on purpose)')
 ap.add_argument('--stream', default='', help='sounds to keep mono at their own rate, for streaming (music)')
 ap.add_argument('--zoom-of', default='', help='cid=zoom,...: a lower zoom for symbols seldom seen (comic pages)')
+ap.add_argument('--split-text', default='',
+                help='sprite ids (one frame) baked without their text fields, which are placed over them on their own '
+                     '(a comic page whose balloons the engine draws translated)')
+ap.add_argument('--big', default='', help='PX=Z: symbols bigger than PX stage px baked at zoom Z at most (big level art)')
+ap.add_argument('--upscale', type=float, default=1.0,
+                help='with --placed-scale, symbols placed bigger than 1 are baked bigger too, up to this many times --zoom')
+ap.add_argument('--fit-page', action='store_true', help='bake every image small enough to fit a page')
+ap.add_argument('--morph-max', type=int, default=0, help='at most N images of a morph shape (the nearest is drawn)')
+ap.add_argument('--no-levels', action='store_true', help="leave out the Levels.* classes (a comic's own library)")
+ap.add_argument('--no-sounds', action='store_true')
 ap.add_argument('--placed-scale', action='store_true',
                 help='bake each symbol at the largest scale it is placed at (a symbol drawn small is stored small)')
 args = ap.parse_args()
@@ -98,7 +109,7 @@ def size(cid):
 
 roots = set()
 for name, cid in symbols.items():
-    if name.startswith('Levels.') or name in args.roots.split(','): roots.add(cid)
+    if (name.startswith('Levels.') and not args.no_levels) or name in args.roots.split(','): roots.add(cid)
 FORCE_CONTAINER = set(roots) | {int(c) for c in args.containers.split(',') if c}
 
 baked = {}      # cid -> [ (frame, ratio) ]
@@ -130,12 +141,24 @@ def visit(cid, depth=0):
     elif k == 'morph':
         baked.setdefault(cid, set()).add(0)
 
+SPLIT = {int(c) for c in args.split_text.split(',') if c}
+split_texts = {}   # sprite -> [(depth, entry)] of its text fields
+for cid in SPLIT:
+    split_texts[cid] = [(d, e) for d, e in sorted(chars[cid]['frames'][0]['dl'].items())
+                        if 'char' in e and chars.get(e['char'], {}).get('kind') in ('text', 'stext')]
+    for d, e in split_texts[cid]: baked.setdefault(e['char'], set()).add(0)
 for r in sorted(roots): visit(r)
 for e in args.extra.split(','):
     if e: visit(int(e))
 for name in args.classes.split(','):
     if name in symbols: visit(symbols[name])
     elif name: print('warning: no class %s' % name)
+if args.morph_max:
+    for cid, rs in list(baked.items()):
+        if chars.get(cid, {}).get('kind') == 'morph' and len(rs) > args.morph_max:
+            rs = sorted(rs)
+            n = args.morph_max
+            baked[cid] = {rs[round(i * (len(rs) - 1) / (n - 1))] for i in range(n)}
 for cid in sorted(containers):
     if any('clip' in e for f in chars[cid]['frames'] for e in f['dl'].values()):
         print('warning: masked container %d (size %.0f): its mask is not drawn' % (cid, size(cid)))
@@ -164,17 +187,54 @@ zoom_of = {int(k): float(v) for k, v in (e.split('=') for e in args.zoom_of.spli
 jobs = []; keys = []
 for cid in sorted(baked):
     s = size(cid) or 1
-    z = min(args.zoom, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
-    if cid in eff: z = min(z, args.zoom * max(min(eff[cid], 1.0), 0.05))
+    z = args.zoom
+    if cid in eff: z = args.zoom * max(min(eff[cid], args.upscale), 0.05)
+    z = min(z, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
     if cid in zoom_of: z = min(z, zoom_of[cid])
+    if args.big:
+        bpx, bz = (float(v) for v in args.big.split('='))
+        if s > bpx: z = min(z, bz)
+    if args.fit_page: z = min(z, (args.page - 8) / s)
     for f in sorted(baked[cid]):
         fn = os.path.join(imgdir, '%d_%d.png' % (cid, f))
         jobs.append('%d %d %s %g' % (cid, f, fn, z)); keys.append((cid, f, z))
-res = jrender(jobs)
+notext = ['notext %d' % c for c in sorted(SPLIT)]
+res = jrender(notext + jobs)[len(notext):]
 images = []   # (cid, frame, path, ox, oy, zoom, w, h)
 for (cid, f, z), r in zip(keys, res):
     if r is None: continue
     images.append([cid, f, r[0], int(r[1]) / 20, int(r[2]) / 20, z, int(r[3]), int(r[4])])
+
+# blur filters on a baked child's placement in a container (Player's shine, the background clouds): JPEXS renders
+# the child alone, so the blur is applied here. Flash blurs in stage pixels, a box blurX wide; in the child's own
+# units that is blurX over the scale it is drawn at (the mean over its placements).
+blur_of = {}
+for cid in containers:
+    for fr in chars[cid]['frames']:
+        for e in fr['dl'].values():
+            if 'blur' in e and e.get('char') in baked:
+                m = e.get('m') or [1, 0, 0, 1, 0, 0]
+                sx = (m[0] ** 2 + m[1] ** 2) ** 0.5 * eff.get(cid, 1.0); sy = (m[2] ** 2 + m[3] ** 2) ** 0.5 * eff.get(cid, 1.0)
+                blur_of.setdefault(e['char'], []).append((e['blur'][0] / max(sx, 1e-3), e['blur'][1] / max(sy, 1e-3)))
+if blur_of:
+    import numpy as np
+    from PIL import ImageFilter
+    for im in images:
+        bl = blur_of.get(im[0])
+        if not bl: continue
+        z = im[5]
+        bx = sum(b[0] for b in bl) / len(bl) * z; by = sum(b[1] for b in bl) / len(bl) * z
+        sig = max(bx, by) / 12 ** 0.5   # a box blur's spread, as a gaussian
+        pad = int(3 * sig) + 2
+        pic = Image.open(im[2]).convert('RGBA')
+        big = Image.new('RGBA', (pic.size[0] + 2 * pad, pic.size[1] + 2 * pad), (0, 0, 0, 0)); big.paste(pic, (pad, pad))
+        a = np.asarray(big).astype(np.float32); a[..., :3] *= a[..., 3:4] / 255   # blur premultiplied
+        chans = [np.asarray(Image.fromarray(np.clip(a[..., c] + 0.5, 0, 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(sig))) for c in range(4)]
+        a = np.stack(chans, -1).astype(np.float32); al = np.maximum(a[..., 3:4], 1e-3)
+        a[..., :3] = np.where(a[..., 3:4] > 0.5, a[..., :3] * 255 / al, 0)
+        Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), 'RGBA').save(im[2])
+        im[3] -= pad / z; im[4] -= pad / z
+        print('blurred %d_%d: %.1f px' % (im[0], im[1], sig))
 
 # --- 5. trim transparent borders and pack into atlas pages (shelf packer, tallest first)
 P = args.page; PAD = 2
@@ -222,6 +282,14 @@ class Skyline:
             else: merged.append(seg)
         self.sky = merged
         return x, y
+def extrude(page, pic, x, y):
+    # each image's edge pixels copied one pixel out, into its padding: bilinear filtering at an edge then reads the
+    # image's own colour, not the transparent gap (the seams between pieces laid side by side: the ground, the sky)
+    w, h = pic.size
+    page.paste(pic.crop((0, 0, w, 1)), (x, y - 1)); page.paste(pic.crop((0, h - 1, w, h)), (x, y + h))
+    page.paste(pic.crop((0, 0, 1, h)), (x - 1, y)); page.paste(pic.crop((w - 1, 0, w, h)), (x + w, y))
+    for cx, cy, px, py in ((0, 0, x - 1, y - 1), (w - 1, 0, x + w, y - 1), (0, h - 1, x - 1, y + h), (w - 1, h - 1, x + w, y + h)):
+        page.putpixel((px, py), pic.getpixel((cx, cy)))
 order.sort(key=lambda t: -(t[1].size[1] * 4096 + t[1].size[0]))
 pages = []; packers = []
 placed = {}
@@ -233,6 +301,7 @@ for im, pic in order:
         packers.append(None); pages.append(Image.new('RGBA', (pw, ph), (0, 0, 0, 0)))
         pi = len(pages) - 1
         pages[pi].paste(pic, (PAD, PAD))
+        extrude(pages[pi], pic, PAD, PAD)
         placed[(im[0], im[1])] = (pi, PAD, PAD, pic.size[0], pic.size[1], im[3], im[4], im[5])
         continue
     pos = None
@@ -245,6 +314,7 @@ for im, pic in order:
         pi = len(packers) - 1; pos = packers[pi].insert(w, h)
     x, y = pos
     pages[pi].paste(pic, (x + PAD, y + PAD))
+    extrude(pages[pi], pic, x + PAD, y + PAD)
     placed[(im[0], im[1])] = (pi, x + PAD, y + PAD, pic.size[0], pic.size[1], im[3], im[4], im[5])
 assert len(placed) == len(order), 'not every image packed'
 for f in glob.glob(os.path.join(out, 'atlas*.png')): os.remove(f)
@@ -279,7 +349,7 @@ for cid in sorted(set(list(containers) + list(baked))):
             L.append('FRAME %d %s' % (fi, fr['label'] or '-'))
             for d in sorted(fr['dl']):
                 e = fr['dl'][d]
-                if 'char' not in e or 'clip' in e: continue
+                if 'char' not in e or 'clip' in e or str(e['char']) in args.drop.split(','): continue
                 cx = e.get('cx')
                 cxs = '-'
                 if cx:
@@ -287,11 +357,27 @@ for cid in sorted(set(list(containers) + list(baked))):
                     add = [cx.get(k, 0) if cx['hasAdd'] else 0 for k in ('redAddTerm', 'greenAddTerm', 'blueAddTerm', 'alphaAddTerm')]
                     cxs = ','.join(str(v) for v in mul + add)
                 L.append('CHILD %d %d %d %s %s %s' % (d, e['char'], e.get('ratio', 0), fmt_m(e.get('m')), e.get('name') or '-', cxs))
+# a split page: its image (without the texts) as a symbol of its own, under the texts
+for cid in sorted(SPLIT):
+    S = 100000 + cid
+    L = [l.replace('IMG %d ' % cid, 'IMG %d ' % S, 1) if l.startswith('IMG %d ' % cid) else l for l in L]
+    i = next(k for k, l in enumerate(L) if l.startswith('SYM %d ' % cid))
+    f = L[i].split()
+    f[2] = 'C'
+    L[i] = ' '.join(f)
+    L.insert(i, ' '.join(['SYM', str(S), 'B'] + f[3:8] + ['-']))
+    j = i + 2
+    while j < len(L) and L[j].startswith('FRAME'): del L[j]   # (labels of a baked symbol)
+    kids = ['FRAME 0 -', 'CHILD 0 %d 0 %s - -' % (S, fmt_m(None))]
+    for d, e in split_texts[cid]:
+        kids.append('CHILD %d %d 0 %s %s -' % (d + 1, e['char'], fmt_m(e.get('m')), e.get('name') or '-'))
+    L[j:j] = kids
 for name, cid in sorted(symbols.items()):
     L.append('CLASS %s %d' % (name, cid))
 open(os.path.join(out, 'scene.txt'), 'w').write('\n'.join(L) + '\n')
 
 # --- 7. sounds -> 16-bit PCM wav (mono for effects, keeps native rate)
+if args.no_sounds: raise SystemExit(0)
 sdir = os.path.join(out, 'sounds'); os.makedirs(sdir, exist_ok=True)
 sw = os.path.join(work, 'sounds')
 if not os.path.isdir(sw):

@@ -5,6 +5,7 @@
 class Font {
 public:
 	bool load(const std::string &base); // base.png + base.txt
+	void unload();
 	// Draws UTF-8 text at screen pixels; size in pixels; align 0 left, 1 center, 2 right.
 	void draw(const std::string &text, float x, float y, float size, unsigned argb, int align = 0) const;
 	float measure(const std::string &text, float size) const;

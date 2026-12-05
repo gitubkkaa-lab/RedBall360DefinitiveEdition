@@ -20,6 +20,8 @@
 #include "../b2Body.h"
 #include "../b2World.h"
 
+bool b2_flashPrismatic = false;
+
 // Linear constraint (point-to-line)
 // d = p2 - p1 = x2 + r2 - x1 - r1
 // C = dot(perp, d)
@@ -120,10 +122,17 @@ b2PrismaticJoint::b2PrismaticJoint(const b2PrismaticJointDef* def)
 
 	m_axis.SetZero();
 	m_perp.SetZero();
+
+	m_flash201 = b2_flashPrismatic;
+	m_linearJacobian.SetZero();
+	m_motorJacobian.SetZero();
+	m_linearMass = m_angularMass = 0.0f;
+	m_force = m_torque = m_motorForce = m_limitForce = m_limitPositionImpulse = 0.0f;
 }
 
 void b2PrismaticJoint::InitVelocityConstraints(const b2TimeStep& step)
 {
+	if (m_flash201) { InitVelocityConstraints201(step); return; }
 	b2Body* b1 = m_body1;
 	b2Body* b2 = m_body2;
 
@@ -245,6 +254,7 @@ void b2PrismaticJoint::InitVelocityConstraints(const b2TimeStep& step)
 
 void b2PrismaticJoint::SolveVelocityConstraints(const b2TimeStep& step)
 {
+	if (m_flash201) { SolveVelocityConstraints201(step); return; }
 	b2Body* b1 = m_body1;
 	b2Body* b2 = m_body2;
 
@@ -343,6 +353,7 @@ void b2PrismaticJoint::SolveVelocityConstraints(const b2TimeStep& step)
 bool b2PrismaticJoint::SolvePositionConstraints(float32 baumgarte)
 {
 	B2_NOT_USED(baumgarte);
+	if (m_flash201) return SolvePositionConstraints201();
 
 	b2Body* b1 = m_body1;
 	b2Body* b2 = m_body2;
@@ -583,5 +594,292 @@ void b2PrismaticJoint::SetMaxMotorForce(float32 force)
 
 float32 b2PrismaticJoint::GetMotorForce() const
 {
+	if (m_flash201) return m_motorForce;
 	return m_motorImpulse;
+}
+
+// ---- Box2DFlash 2.0.1 (Box2D 2.0.1's b2PrismaticJoint, as the Flash port has it)
+
+void b2PrismaticJoint::InitVelocityConstraints201(const b2TimeStep& step)
+{
+	b2Body* b1 = m_body1;
+	b2Body* b2 = m_body2;
+
+	b2Vec2 r1 = b2Mul(b1->m_xf.R, m_localAnchor1 - b1->GetLocalCenter());
+	b2Vec2 r2 = b2Mul(b2->m_xf.R, m_localAnchor2 - b2->GetLocalCenter());
+
+	float32 invMass1 = b1->m_invMass, invMass2 = b2->m_invMass;
+	float32 invI1 = b1->m_invI, invI2 = b2->m_invI;
+
+	// Compute point to line constraint effective mass.
+	// J = [-ay1 -cross(d+r1,ay1) ay1 cross(r2,ay1)]
+	b2Vec2 ay1 = b2Mul(b1->m_xf.R, m_localYAxis1);
+	b2Vec2 e = b2->m_sweep.c + r2 - b1->m_sweep.c;	// e = d + r1
+
+	m_linearJacobian.Set(-ay1, -b2Cross(e, ay1), ay1, b2Cross(r2, ay1));
+	m_linearMass = invMass1 + invI1 * m_linearJacobian.angular1 * m_linearJacobian.angular1 +
+		invMass2 + invI2 * m_linearJacobian.angular2 * m_linearJacobian.angular2;
+	m_linearMass = 1.0f / m_linearMass;
+
+	// Compute angular constraint effective mass.
+	m_angularMass = invI1 + invI2;
+	if (m_angularMass > 0.0f)	// Number.MIN_VALUE in the Flash port
+	{
+		m_angularMass = 1.0f / m_angularMass;
+	}
+
+	// Compute motor and limit terms.
+	if (m_enableLimit || m_enableMotor)
+	{
+		// The motor and limit share a Jacobian and effective mass.
+		b2Vec2 ax1 = b2Mul(b1->m_xf.R, m_localXAxis1);
+		m_motorJacobian.Set(-ax1, -b2Cross(e, ax1), ax1, b2Cross(r2, ax1));
+		m_motorMass = invMass1 + invI1 * m_motorJacobian.angular1 * m_motorJacobian.angular1 +
+			invMass2 + invI2 * m_motorJacobian.angular2 * m_motorJacobian.angular2;
+		m_motorMass = 1.0f / m_motorMass;
+
+		if (m_enableLimit)
+		{
+			b2Vec2 d = e - r1;	// p2 - p1
+			float32 jointTranslation = b2Dot(ax1, d);
+			if (b2Abs(m_upperTranslation - m_lowerTranslation) < 2.0f * b2_linearSlop)
+			{
+				m_limitState = e_equalLimits;
+			}
+			else if (jointTranslation <= m_lowerTranslation)
+			{
+				if (m_limitState != e_atLowerLimit)
+				{
+					m_limitForce = 0.0f;
+				}
+				m_limitState = e_atLowerLimit;
+			}
+			else if (jointTranslation >= m_upperTranslation)
+			{
+				if (m_limitState != e_atUpperLimit)
+				{
+					m_limitForce = 0.0f;
+				}
+				m_limitState = e_atUpperLimit;
+			}
+			else
+			{
+				m_limitState = e_inactiveLimit;
+				m_limitForce = 0.0f;
+			}
+		}
+	}
+
+	if (m_enableMotor == false)
+	{
+		m_motorForce = 0.0f;
+	}
+
+	if (m_enableLimit == false)
+	{
+		m_limitForce = 0.0f;
+	}
+
+	if (step.warmStarting)
+	{
+		b2Vec2 P1 = step.dt * (m_force * m_linearJacobian.linear1 + (m_motorForce + m_limitForce) * m_motorJacobian.linear1);
+		b2Vec2 P2 = step.dt * (m_force * m_linearJacobian.linear2 + (m_motorForce + m_limitForce) * m_motorJacobian.linear2);
+		float32 L1 = step.dt * (m_force * m_linearJacobian.angular1 - m_torque + (m_motorForce + m_limitForce) * m_motorJacobian.angular1);
+		float32 L2 = step.dt * (m_force * m_linearJacobian.angular2 + m_torque + (m_motorForce + m_limitForce) * m_motorJacobian.angular2);
+
+		b1->m_linearVelocity += invMass1 * P1;
+		b1->m_angularVelocity += invI1 * L1;
+
+		b2->m_linearVelocity += invMass2 * P2;
+		b2->m_angularVelocity += invI2 * L2;
+	}
+	else
+	{
+		m_force = 0.0f;
+		m_torque = 0.0f;
+		m_limitForce = 0.0f;
+		m_motorForce = 0.0f;
+	}
+
+	m_limitPositionImpulse = 0.0f;
+}
+
+void b2PrismaticJoint::SolveVelocityConstraints201(const b2TimeStep& step)
+{
+	b2Body* b1 = m_body1;
+	b2Body* b2 = m_body2;
+
+	float32 invMass1 = b1->m_invMass, invMass2 = b2->m_invMass;
+	float32 invI1 = b1->m_invI, invI2 = b2->m_invI;
+
+	// Solve linear constraint.
+	float32 linearCdot = m_linearJacobian.Compute(b1->m_linearVelocity, b1->m_angularVelocity, b2->m_linearVelocity, b2->m_angularVelocity);
+	float32 force = -step.inv_dt * m_linearMass * linearCdot;
+	m_force += force;
+
+	float32 P = step.dt * force;
+	b1->m_linearVelocity += (invMass1 * P) * m_linearJacobian.linear1;
+	b1->m_angularVelocity += invI1 * P * m_linearJacobian.angular1;
+
+	b2->m_linearVelocity += (invMass2 * P) * m_linearJacobian.linear2;
+	b2->m_angularVelocity += invI2 * P * m_linearJacobian.angular2;
+
+	// Solve angular constraint.
+	float32 angularCdot = b2->m_angularVelocity - b1->m_angularVelocity;
+	float32 torque = -step.inv_dt * m_angularMass * angularCdot;
+	m_torque += torque;
+
+	float32 L = step.dt * torque;
+	b1->m_angularVelocity -= invI1 * L;
+	b2->m_angularVelocity += invI2 * L;
+
+	// Solve linear motor constraint.
+	if (m_enableMotor && m_limitState != e_equalLimits)
+	{
+		float32 motorCdot = m_motorJacobian.Compute(b1->m_linearVelocity, b1->m_angularVelocity, b2->m_linearVelocity, b2->m_angularVelocity) - m_motorSpeed;
+		float32 motorForce = -step.inv_dt * m_motorMass * motorCdot;
+		float32 oldMotorForce = m_motorForce;
+		m_motorForce = b2Clamp(m_motorForce + motorForce, -m_maxMotorForce, m_maxMotorForce);
+		motorForce = m_motorForce - oldMotorForce;
+
+		P = step.dt * motorForce;
+		b1->m_linearVelocity += (invMass1 * P) * m_motorJacobian.linear1;
+		b1->m_angularVelocity += invI1 * P * m_motorJacobian.angular1;
+
+		b2->m_linearVelocity += (invMass2 * P) * m_motorJacobian.linear2;
+		b2->m_angularVelocity += invI2 * P * m_motorJacobian.angular2;
+	}
+
+	if (m_enableLimit && m_limitState != e_inactiveLimit)
+	{
+		float32 limitCdot = m_motorJacobian.Compute(b1->m_linearVelocity, b1->m_angularVelocity, b2->m_linearVelocity, b2->m_angularVelocity);
+		float32 limitForce = -step.inv_dt * m_motorMass * limitCdot;
+
+		if (m_limitState == e_equalLimits)
+		{
+			m_limitForce += limitForce;
+		}
+		else if (m_limitState == e_atLowerLimit)
+		{
+			float32 oldLimitForce = m_limitForce;
+			m_limitForce = b2Max(m_limitForce + limitForce, 0.0f);
+			limitForce = m_limitForce - oldLimitForce;
+		}
+		else if (m_limitState == e_atUpperLimit)
+		{
+			float32 oldLimitForce = m_limitForce;
+			m_limitForce = b2Min(m_limitForce + limitForce, 0.0f);
+			limitForce = m_limitForce - oldLimitForce;
+		}
+
+		P = step.dt * limitForce;
+
+		b1->m_linearVelocity += (invMass1 * P) * m_motorJacobian.linear1;
+		b1->m_angularVelocity += invI1 * P * m_motorJacobian.angular1;
+
+		b2->m_linearVelocity += (invMass2 * P) * m_motorJacobian.linear2;
+		b2->m_angularVelocity += invI2 * P * m_motorJacobian.angular2;
+	}
+}
+
+bool b2PrismaticJoint::SolvePositionConstraints201()
+{
+	b2Body* b1 = m_body1;
+	b2Body* b2 = m_body2;
+
+	float32 invMass1 = b1->m_invMass, invMass2 = b2->m_invMass;
+	float32 invI1 = b1->m_invI, invI2 = b2->m_invI;
+
+	b2Vec2 r1 = b2Mul(b1->m_xf.R, m_localAnchor1 - b1->GetLocalCenter());
+	b2Vec2 r2 = b2Mul(b2->m_xf.R, m_localAnchor2 - b2->GetLocalCenter());
+	b2Vec2 p1 = b1->m_sweep.c + r1;
+	b2Vec2 p2 = b2->m_sweep.c + r2;
+	b2Vec2 d = p2 - p1;
+	b2Vec2 ay1 = b2Mul(b1->m_xf.R, m_localYAxis1);
+
+	// Solve linear (point-to-line) constraint.
+	float32 linearC = b2Dot(ay1, d);
+	// Prevent overly large corrections.
+	linearC = b2Clamp(linearC, -b2_maxLinearCorrection, b2_maxLinearCorrection);
+	float32 linearImpulse = -m_linearMass * linearC;
+
+	b1->m_sweep.c += (invMass1 * linearImpulse) * m_linearJacobian.linear1;
+	b1->m_sweep.a += invI1 * linearImpulse * m_linearJacobian.angular1;
+	//b1->SynchronizeTransform(); // updated by angular constraint
+	b2->m_sweep.c += (invMass2 * linearImpulse) * m_linearJacobian.linear2;
+	b2->m_sweep.a += invI2 * linearImpulse * m_linearJacobian.angular2;
+	//b2->SynchronizeTransform(); // updated by angular constraint
+
+	float32 positionError = b2Abs(linearC);
+
+	// Solve angular constraint.
+	float32 angularC = b2->m_sweep.a - b1->m_sweep.a - m_refAngle;
+
+	// Prevent overly large corrections.
+	angularC = b2Clamp(angularC, -b2_maxAngularCorrection, b2_maxAngularCorrection);
+	float32 angularImpulse = -m_angularMass * angularC;
+
+	b1->m_sweep.a -= b1->m_invI * angularImpulse;
+	b2->m_sweep.a += b2->m_invI * angularImpulse;
+
+	b1->SynchronizeTransform();
+	b2->SynchronizeTransform();
+
+	float32 angularError = b2Abs(angularC);
+
+	// Solve linear limit constraint.
+	if (m_enableLimit && m_limitState != e_inactiveLimit)
+	{
+		b2Vec2 r1 = b2Mul(b1->m_xf.R, m_localAnchor1 - b1->GetLocalCenter());
+		b2Vec2 r2 = b2Mul(b2->m_xf.R, m_localAnchor2 - b2->GetLocalCenter());
+		b2Vec2 p1 = b1->m_sweep.c + r1;
+		b2Vec2 p2 = b2->m_sweep.c + r2;
+		b2Vec2 d = p2 - p1;
+		b2Vec2 ax1 = b2Mul(b1->m_xf.R, m_localXAxis1);
+
+		float32 translation = b2Dot(ax1, d);
+		float32 limitImpulse = 0.0f;
+
+		if (m_limitState == e_equalLimits)
+		{
+			// Prevent large angular corrections
+			float32 limitC = b2Clamp(translation, -b2_maxLinearCorrection, b2_maxLinearCorrection);
+			limitImpulse = -m_motorMass * limitC;
+			positionError = b2Max(positionError, b2Abs(angularC));
+		}
+		else if (m_limitState == e_atLowerLimit)
+		{
+			float32 limitC = translation - m_lowerTranslation;
+			positionError = b2Max(positionError, -limitC);
+
+			// Prevent large linear corrections and allow some slop.
+			limitC = b2Clamp(limitC + b2_linearSlop, -b2_maxLinearCorrection, 0.0f);
+			limitImpulse = -m_motorMass * limitC;
+			float32 oldLimitImpulse = m_limitPositionImpulse;
+			m_limitPositionImpulse = b2Max(m_limitPositionImpulse + limitImpulse, 0.0f);
+			limitImpulse = m_limitPositionImpulse - oldLimitImpulse;
+		}
+		else if (m_limitState == e_atUpperLimit)
+		{
+			float32 limitC = translation - m_upperTranslation;
+			positionError = b2Max(positionError, limitC);
+
+			// Prevent large linear corrections and allow some slop.
+			limitC = b2Clamp(limitC - b2_linearSlop, 0.0f, b2_maxLinearCorrection);
+			limitImpulse = -m_motorMass * limitC;
+			float32 oldLimitImpulse = m_limitPositionImpulse;
+			m_limitPositionImpulse = b2Min(m_limitPositionImpulse + limitImpulse, 0.0f);
+			limitImpulse = m_limitPositionImpulse - oldLimitImpulse;
+		}
+
+		b1->m_sweep.c += (invMass1 * limitImpulse) * m_motorJacobian.linear1;
+		b1->m_sweep.a += invI1 * limitImpulse * m_motorJacobian.angular1;
+		b2->m_sweep.c += (invMass2 * limitImpulse) * m_motorJacobian.linear2;
+		b2->m_sweep.a += invI2 * limitImpulse * m_motorJacobian.angular2;
+
+		b1->SynchronizeTransform();
+		b2->SynchronizeTransform();
+	}
+
+	return positionError <= b2_linearSlop && angularError <= b2_angularSlop;
 }

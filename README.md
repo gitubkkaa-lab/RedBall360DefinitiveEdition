@@ -25,6 +25,9 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 - **Seletor de fases com cadeados:** em todos os jogos, o (Y) Escolher fase aparece desde o início. As fases já
   alcançadas ficam livres para ir e voltar; as que ainda não foram passadas mostram um cadeado. As fases bônus
   ficam numa fileira separada (B1 a B5). O card de cada jogo mostra quantas fases e fases bônus ele tem.
+- **Red Ball 2:** o seletor é o do jogo original: o mapa com o caminho pontilhado e os botões redondos (amarelo:
+  liberada, cinza com cadeado: bloqueada, laranja: selecionada), a bandeira na próxima fase e a coroa quando as 20
+  estão vencidas. As fases bônus ficam numa coluna na margem esquerda. LB/RB andam pelo caminho.
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do

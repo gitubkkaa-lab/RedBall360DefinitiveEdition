@@ -454,6 +454,8 @@ Level::Level(Library *l, int level_id) : lib(l), id(level_id) {
 	box.lowerBound.Set(-1000, -1000);
 	box.upperBound.Set(1000, 1000);
 	m_world = new b2World(box, b2Vec2(0, 10), true);
+	// Red Ball 2 ran on Box2DFlash 2.0.1: its prismatic joints (the moving platforms, the doors) solve as that one did
+	b2_flashPrismatic = true;
 	m_ground = m_world->GetGroundBody();
 	m_world->SetContactListener(&contactListener);
 	m_world->SetContactFilter(&filterListener);
@@ -489,7 +491,8 @@ void Level::CreateFinishedObjects() {
 		DisplayObject *c = m_sprite->child_at(i);
 		const std::string cls = c->symbol() ? c->symbol()->cls : "";
 		if (cls == "Pin" || cls == "Pin10") m_objects.push_back(new GameObject(this, c, ObjectType::PIN, V::arr()));
-		if (cls == "Flag") m_objects.push_back(new GameObject(this, c, ObjectType::FLAG, V::arr()));
+		// "is Flag": its subclasses too (the boat's flag of levels 10 and 20, level 12's)
+		if (cls == "Flag" || cls == "FlagShip" || cls == "FlagDis") m_objects.push_back(new GameObject(this, c, ObjectType::FLAG, V::arr()));
 	}
 	for (int i = 0; i < 10; i++) {
 		DisplayObject *c = m_sprite->child("checkPoint" + std::to_string(i));
@@ -885,6 +888,9 @@ b2Joint *Level::CreateJoint(V clips, int jointType, V params) {
 		if (d.enableLimit) {
 			d.lowerTranslation = (float)params[4].num() / S;
 			d.upperTranslation = (float)params[5].num() / S;
+			// limits asked for but not given (level 5's bucket: [false, true]): in Flash they are undefined / 30, NaN,
+			// and with NaN every test of the limit is false, so it never acts: the bucket slides freely
+			if (params[4].k != V::NUM || params[5].k != V::NUM) d.enableLimit = false;
 		}
 		d.Initialize(b1, b2, p0, axis);
 		j = m_world->CreateJoint(&d);
@@ -1231,10 +1237,9 @@ bool Level::Update() {
 		if (canJump && jumpTimerFrames == 0 && !BodyInBuoyancy(pb)) {
 			if (v.y > 0) v.y = 0;
 			pb->ApplyForce(b2Vec2(0, jumpForce), pb->GetWorldCenter());
-			// The original then sends the smile to its "jump" label, which PlayerSmile doesn't have: Flash throws
-			// (Error #2109) and the rest of this frame never runs. So the jump timer is never set and the jump sound
-			// never plays, nor does anything below (or in the level's own Update) this frame. Kept as it was.
-			return false;
+			if (player->smile) player->smile->goto_and_play("jump");
+			jumpTimerFrames = 16;
+			sound.Play(SND_JUMP);
 		} else if (v.y < 0 && !BodyInBuoyancy(pb)) {
 			pb->ApplyForce(b2Vec2(0, -Player::JUMP_FRAME), pb->GetWorldCenter());
 		}

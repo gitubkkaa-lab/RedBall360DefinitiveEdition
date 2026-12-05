@@ -1,4 +1,5 @@
 #include "display.h"
+#include <iterator>
 #include "gfx.h"
 #include "settings.h"
 #include "ui.h"
@@ -305,8 +306,36 @@ bool DisplayObject::hit_test_point(float gx, float gy, bool shape) const {
 	return hit_local(lx, ly, true);
 }
 
+// the screen y below which nothing is drawn (DisplayObject::clip_bottom), while one is being drawn
+static float g_clip_y = 1e30f;
+
 void draw_image(Library *lib, const Image *im, const Matrix &m, float alpha, const float *mul) {
 	if (!im || alpha <= 0.002f) return;
+	if (g_clip_y < 1e29f && m.b == 0 && m.c == 0 && m.d > 0) {
+		float h = im->ph / im->zoom, top = m.ty + m.d * im->oy, bottom = top + m.d * h;
+		if (top >= g_clip_y) return;
+		if (bottom > g_clip_y) {
+			// the image cut at the line: fewer of its rows, drawn over less height
+			float k = (g_clip_y - top) / (bottom - top);
+			float w = im->pw / im->zoom;
+			float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
+			gfx::Vertex v[4];
+			m.apply(im->ox, im->oy, v[0].x, v[0].y);
+			m.apply(im->ox + w, im->oy, v[1].x, v[1].y);
+			m.apply(im->ox + w, im->oy + h * k, v[2].x, v[2].y);
+			m.apply(im->ox, im->oy + h * k, v[3].x, v[3].y);
+			float v1 = im->v0 + (im->v1 - im->v0) * k;
+			v[0].u = im->u0; v[0].v = im->v0;
+			v[1].u = im->u1; v[1].v = im->v0;
+			v[2].u = im->u1; v[2].v = v1;
+			v[3].u = im->u0; v[3].v = v1;
+			for (auto &vx : v) {
+				vx.r = r * alpha; vx.g = g * alpha; vx.b = b * alpha; vx.a = alpha;
+			}
+			gfx::draw_quad(lib->page_texture(im->page), v);
+			return;
+		}
+	}
 	float w = im->pw / im->zoom, h = im->ph / im->zoom;
 	float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
 	gfx::Vertex v[4];
@@ -331,18 +360,16 @@ void draw_rect(float x, float y, float w, float h, uint32_t argb) {
 	gfx::draw_quad(0, v);
 }
 
-// A text field in the language chosen, laid out as Flash did: from the box's 2 px gutter, wrapped to its width.
-static void draw_text_field(const TextField &t, std::string s, const Matrix &mv, float a, const float *m3) {
-	for (size_t p; (p = s.find("{jump}")) != std::string::npos;) s.replace(p, 6, jump_keys());
-	float sc = sqrtf(mv.a * mv.a + mv.b * mv.b);
-	float size = t.size * sc, width = (t.box.x1 - t.box.x0 - 4) * sc;
+// A text field in the language chosen, laid out as Flash did: from the box's 2 px gutter, wrapped to its width. A
+// field marked to fit (a comic's balloon) gets smaller until the translation stays inside its box.
+static std::vector<std::string> wrap_lines(const Font &font, const std::string &s, float size, float width, bool wrap) {
 	std::vector<std::string> lines;
 	size_t start = 0;
 	while (start <= s.size()) {
 		size_t nl = s.find('\n', start);
 		std::string para = s.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
 		start = nl == std::string::npos ? s.size() + 1 : nl + 1;
-		if (!t.wrap || ui::font.measure(para, size) <= width) {
+		if (!wrap || font.measure(para, size) <= width) {
 			lines.push_back(para);
 			continue;
 		}
@@ -353,7 +380,7 @@ static void draw_text_field(const TextField &t, std::string s, const Matrix &mv,
 			std::string word = para.substr(i, sp == std::string::npos ? std::string::npos : sp - i);
 			i = sp == std::string::npos ? para.size() : sp + 1;
 			std::string tryline = line.empty() ? word : line + " " + word;
-			if (!line.empty() && ui::font.measure(tryline, size) > width) {
+			if (!line.empty() && font.measure(tryline, size) > width) {
 				lines.push_back(line);
 				line = word;
 			} else {
@@ -362,18 +389,34 @@ static void draw_text_field(const TextField &t, std::string s, const Matrix &mv,
 		}
 		lines.push_back(line);
 	}
+	return lines;
+}
+
+static void draw_text_field(const TextField &t, const Font &font, std::string s, const Matrix &mv, float a, const float *m3) {
+	for (size_t p; (p = s.find("{jump}")) != std::string::npos;) s.replace(p, 6, jump_keys());
+	float sc = sqrtf(mv.a * mv.a + mv.b * mv.b);
+	float size = t.size * sc, width = (t.box.x1 - t.box.x0 - 4) * sc, height = (t.box.y1 - t.box.y0 - 4) * sc;
+	std::vector<std::string> lines = wrap_lines(font, s, size, width, t.wrap);
+	while (t.fit && size > 6 * sc) {
+		float widest = 0;
+		for (auto &l : lines) widest = std::max(widest, font.measure(l, size));
+		float lh = font.line_height(size) + t.leading * sc;
+		if (lines.size() * lh - t.leading * sc <= height && widest <= width) break;
+		size *= 0.94f;
+		lines = wrap_lines(font, s, size, width, t.wrap);
+	}
 	unsigned r = (unsigned)(((t.rgb >> 16) & 255) * m3[0]), g = (unsigned)(((t.rgb >> 8) & 255) * m3[1]),
 			 b = (unsigned)((t.rgb & 255) * m3[2]);
 	unsigned argb = (unsigned)(std::min(1.0f, a) * 255) << 24 | std::min(r, 255u) << 16 | std::min(g, 255u) << 8 | std::min(b, 255u);
 	int align = t.align == 1 ? 2 : t.align == 2 ? 1 : 0; // Flash: 0 left, 1 right, 2 center
-	float lh = ui::font.line_height(size) + t.leading * sc;
+	float lh = font.line_height(size) + t.leading * sc;
 	for (size_t i = 0; i < lines.size(); i++) {
 		float lx = t.box.x0 + 2, ly = t.box.y0 + 2;
 		if (align == 1) lx = (t.box.x0 + t.box.x1) / 2;
 		if (align == 2) lx = t.box.x1 - 2;
 		float x, y;
 		mv.apply(lx, ly, x, y);
-		ui::font.draw(lines[i], x, y + i * lh, size, argb, align);
+		font.draw(lines[i], x, y + i * lh, size, argb, align);
 	}
 }
 
@@ -384,9 +427,15 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 	float m3[3];
 	for (int i = 0; i < 3; i++) m3[i] = (mul_in ? mul_in[i] : 1) * mul[i];
 	Matrix mv = view * m_;
+	float clip_before = g_clip_y;
+	if (clip_bottom >= 0) {
+		float cx, cy;
+		mv.apply(0, clip_bottom, cx, cy);
+		g_clip_y = std::min(g_clip_y, cy);
+	}
 	const TextField *tf = sym_ && lib_ ? lib_->text_field(sym_->id) : nullptr;
 	if (tf && tf->has[settings().lang]) {
-		draw_text_field(*tf, tf->text[settings().lang], mv, a, m3);
+		draw_text_field(*tf, lib_->text_font() ? *lib_->text_font() : ui::font, tf->text[settings().lang], mv, a, m3);
 	} else if (sym_ && !sym_->container) {
 		Image *im = nullptr;
 		// a morph shape placed at a ratio has an image per ratio; anything else, an image per frame (ratio_images
@@ -394,11 +443,21 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 		if (ratio_ && sym_->ratio_images.count(ratio_)) {
 			auto it = sym_->ratio_images.find(ratio_);
 			if (it != sym_->ratio_images.end()) im = it->second;
+		} else if (ratio_ && sym_->frames <= 1 && sym_->ratio_images.size() > 1) {
+			// a morph baked at some of its ratios (build_assets.py --morph-max): the nearest
+			auto hi = sym_->ratio_images.lower_bound(ratio_);
+			if (hi == sym_->ratio_images.end()) --hi;
+			else if (hi != sym_->ratio_images.begin()) {
+				auto lo = std::prev(hi);
+				if (ratio_ - lo->first < hi->first - ratio_) hi = lo;
+			}
+			im = hi->second;
 		}
 		if (!im && frame_ < (int)sym_->images.size()) im = sym_->images[frame_];
 		draw_image(lib_, im, mv, a, m3);
 	}
 	for (auto *c : children_) c->render(mv, a, m3);
+	g_clip_y = clip_before;
 }
 
 void LineLayer::render(const Matrix &view, float alpha_in, const float *) const {
