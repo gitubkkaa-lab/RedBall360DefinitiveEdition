@@ -1231,10 +1231,9 @@ bool Level::Update() {
 		if (canJump && jumpTimerFrames == 0 && !BodyInBuoyancy(pb)) {
 			if (v.y > 0) v.y = 0;
 			pb->ApplyForce(b2Vec2(0, jumpForce), pb->GetWorldCenter());
-			// The original then sends the smile to its "jump" label, which PlayerSmile doesn't have: Flash throws
-			// (Error #2109) and the rest of this frame never runs. So the jump timer is never set and the jump sound
-			// never plays, nor does anything below (or in the level's own Update) this frame. Kept as it was.
-			return false;
+			if (player->smile) player->smile->goto_and_play("jump");
+			jumpTimerFrames = 16;
+			sound.Play(SND_JUMP);
 		} else if (v.y < 0 && !BodyInBuoyancy(pb)) {
 			pb->ApplyForce(b2Vec2(0, -Player::JUMP_FRAME), pb->GetWorldCenter());
 		}
