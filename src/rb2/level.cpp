@@ -885,6 +885,9 @@ b2Joint *Level::CreateJoint(V clips, int jointType, V params) {
 		if (d.enableLimit) {
 			d.lowerTranslation = (float)params[4].num() / S;
 			d.upperTranslation = (float)params[5].num() / S;
+			// limits asked for but not given (level 5's bucket: [false, true]): in Flash they are undefined / 30, NaN,
+			// and with NaN every test of the limit is false, so it never acts: the bucket slides freely
+			if (params[4].k != V::NUM || params[5].k != V::NUM) d.enableLimit = false;
 		}
 		d.Initialize(b1, b2, p0, axis);
 		j = m_world->CreateJoint(&d);
