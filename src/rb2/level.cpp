@@ -353,15 +353,7 @@ GameObject::GameObject(Level *level, DisplayObject *c, int t, V params) : clip(c
 		clip->stop();
 		if (Level::lastCheckNum >= objParams[0].num()) clip->goto_and_stop(10);
 		break;
-	case ObjectType::FLAG:
-		clip->stop();
-		// The boats' flag stays with its cloth at the top of the mast (its last frame), as asked for this edition;
-		// the original showed it half way up until the level was won. Still the level's end: touched, it wins.
-		if (clip->symbol() && clip->symbol()->cls == "FlagShip") {
-			shipFlag = true;
-			clip->goto_and_stop(clip->total_frames());
-		}
-		break;
+	case ObjectType::FLAG: clip->stop(); break;
 	case ObjectType::STAR: {
 		int n = (int)objParams[0].num();
 		auto &got = Level::starsCollectedNumbers;
@@ -393,10 +385,9 @@ void GameObject::Update() {
 		if (player->HitTestObjectControlPoints(clip, levelIn->id == 12)) player->Kill();
 		break;
 	case ObjectType::FLAG:
-		if (player->HitTestObjectControlPoints(clip) && (shipFlag ? !reached : clip->current_frame() == 1)) {
+		if (player->HitTestObjectControlPoints(clip) && clip->current_frame() == 1) {
 			if (Level::starsCollected >= levelIn->starsNeed && levelIn->levelWinTerm) {
-				if (shipFlag) reached = true;
-				else clip->play();
+				clip->play();
 				levelIn->SetStatus(LevelStatus::WIN);
 				sound.Play(SND_FLAG);
 			} else {
