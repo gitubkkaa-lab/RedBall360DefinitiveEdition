@@ -717,8 +717,8 @@ void b2World::SolveTOI()
 	// Prepare all contacts.
 	for (b2Contact* c = m_contactManager.m_contactList; c; c = c->m_next)
 	{
-		// Enable the contact
-		c->m_flags |= b2Contact::e_enabledFlag;
+		// (Red Ball 3: a contact the listener disabled stays disabled until its next update, as in Box2DFlash 2.1a,
+		// which the game was written for: its one-way platforms and its player's footing read IsEnabled after the step)
 
 		// Set the number of TOI events for this contact to zero.
 		c->m_toiCount = 0;
