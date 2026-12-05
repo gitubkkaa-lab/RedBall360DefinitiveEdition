@@ -26,6 +26,7 @@ ap.add_argument('--jpexs', default=os.environ.get('JPEXS_DIR', '/tmp/claude-0/jp
 ap.add_argument('--maxbake', type=float, default=1000.0, help='max size in stage px of a baked symbol')
 ap.add_argument('--page', type=int, default=2048)
 ap.add_argument('--containers', default='', help='character ids to keep as containers (their children are named in code)')
+ap.add_argument('--drop', default='', help='character ids never placed in a container (art left out on purpose)')
 ap.add_argument('--stream', default='', help='sounds to keep mono at their own rate, for streaming (music)')
 ap.add_argument('--zoom-of', default='', help='cid=zoom,...: a lower zoom for symbols seldom seen (comic pages)')
 ap.add_argument('--placed-scale', action='store_true',
@@ -176,6 +177,37 @@ for (cid, f, z), r in zip(keys, res):
     if r is None: continue
     images.append([cid, f, r[0], int(r[1]) / 20, int(r[2]) / 20, z, int(r[3]), int(r[4])])
 
+# blur filters on a baked child's placement in a container (Player's shine, the background clouds): JPEXS renders
+# the child alone, so the blur is applied here. Flash blurs in stage pixels, a box blurX wide; in the child's own
+# units that is blurX over the scale it is drawn at (the mean over its placements).
+blur_of = {}
+for cid in containers:
+    for fr in chars[cid]['frames']:
+        for e in fr['dl'].values():
+            if 'blur' in e and e.get('char') in baked:
+                m = e.get('m') or [1, 0, 0, 1, 0, 0]
+                sx = (m[0] ** 2 + m[1] ** 2) ** 0.5 * eff.get(cid, 1.0); sy = (m[2] ** 2 + m[3] ** 2) ** 0.5 * eff.get(cid, 1.0)
+                blur_of.setdefault(e['char'], []).append((e['blur'][0] / max(sx, 1e-3), e['blur'][1] / max(sy, 1e-3)))
+if blur_of:
+    import numpy as np
+    from PIL import ImageFilter
+    for im in images:
+        bl = blur_of.get(im[0])
+        if not bl: continue
+        z = im[5]
+        bx = sum(b[0] for b in bl) / len(bl) * z; by = sum(b[1] for b in bl) / len(bl) * z
+        sig = max(bx, by) / 12 ** 0.5   # a box blur's spread, as a gaussian
+        pad = int(3 * sig) + 2
+        pic = Image.open(im[2]).convert('RGBA')
+        big = Image.new('RGBA', (pic.size[0] + 2 * pad, pic.size[1] + 2 * pad), (0, 0, 0, 0)); big.paste(pic, (pad, pad))
+        a = np.asarray(big).astype(np.float32); a[..., :3] *= a[..., 3:4] / 255   # blur premultiplied
+        chans = [np.asarray(Image.fromarray(np.clip(a[..., c] + 0.5, 0, 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(sig))) for c in range(4)]
+        a = np.stack(chans, -1).astype(np.float32); al = np.maximum(a[..., 3:4], 1e-3)
+        a[..., :3] = np.where(a[..., 3:4] > 0.5, a[..., :3] * 255 / al, 0)
+        Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), 'RGBA').save(im[2])
+        im[3] -= pad / z; im[4] -= pad / z
+        print('blurred %d_%d: %.1f px' % (im[0], im[1], sig))
+
 # --- 5. trim transparent borders and pack into atlas pages (shelf packer, tallest first)
 P = args.page; PAD = 2
 order = []
@@ -222,6 +254,14 @@ class Skyline:
             else: merged.append(seg)
         self.sky = merged
         return x, y
+def extrude(page, pic, x, y):
+    # each image's edge pixels copied one pixel out, into its padding: bilinear filtering at an edge then reads the
+    # image's own colour, not the transparent gap (the seams between pieces laid side by side: the ground, the sky)
+    w, h = pic.size
+    page.paste(pic.crop((0, 0, w, 1)), (x, y - 1)); page.paste(pic.crop((0, h - 1, w, h)), (x, y + h))
+    page.paste(pic.crop((0, 0, 1, h)), (x - 1, y)); page.paste(pic.crop((w - 1, 0, w, h)), (x + w, y))
+    for cx, cy, px, py in ((0, 0, x - 1, y - 1), (w - 1, 0, x + w, y - 1), (0, h - 1, x - 1, y + h), (w - 1, h - 1, x + w, y + h)):
+        page.putpixel((px, py), pic.getpixel((cx, cy)))
 order.sort(key=lambda t: -(t[1].size[1] * 4096 + t[1].size[0]))
 pages = []; packers = []
 placed = {}
@@ -233,6 +273,7 @@ for im, pic in order:
         packers.append(None); pages.append(Image.new('RGBA', (pw, ph), (0, 0, 0, 0)))
         pi = len(pages) - 1
         pages[pi].paste(pic, (PAD, PAD))
+        extrude(pages[pi], pic, PAD, PAD)
         placed[(im[0], im[1])] = (pi, PAD, PAD, pic.size[0], pic.size[1], im[3], im[4], im[5])
         continue
     pos = None
@@ -245,6 +286,7 @@ for im, pic in order:
         pi = len(packers) - 1; pos = packers[pi].insert(w, h)
     x, y = pos
     pages[pi].paste(pic, (x + PAD, y + PAD))
+    extrude(pages[pi], pic, x + PAD, y + PAD)
     placed[(im[0], im[1])] = (pi, x + PAD, y + PAD, pic.size[0], pic.size[1], im[3], im[4], im[5])
 assert len(placed) == len(order), 'not every image packed'
 for f in glob.glob(os.path.join(out, 'atlas*.png')): os.remove(f)
@@ -279,7 +321,7 @@ for cid in sorted(set(list(containers) + list(baked))):
             L.append('FRAME %d %s' % (fi, fr['label'] or '-'))
             for d in sorted(fr['dl']):
                 e = fr['dl'][d]
-                if 'char' not in e or 'clip' in e: continue
+                if 'char' not in e or 'clip' in e or str(e['char']) in args.drop.split(','): continue
                 cx = e.get('cx')
                 cxs = '-'
                 if cx:

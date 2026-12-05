@@ -34,7 +34,10 @@ def load(path):
                 if it.get('placeFlagHasColorTransform')=='true': e['cx']=cxf(it.find('colorTransform'))
                 if it.get('placeFlagHasClipDepth')=='true': e['clip']=int(it.get('clipDepth'))
                 if it.get('placeFlagHasRatio')=='true': e['ratio']=int(it.get('ratio'))
-                if it.get('placeFlagHasFilterList')=='true': e['filters']=True
+                if it.get('placeFlagHasFilterList')=='true':
+                    e['filters']=True
+                    for f in it.iter():
+                        if f.get('type')=='BLURFILTER': e['blur']=(float(f.get('blurX')),float(f.get('blurY')))
                 if it.get('placeFlagHasBlendMode')=='true': e['blend']=int(it.get('blendMode'))
                 if it.get('placeFlagHasClassName')=='true': e['cls']=it.get('className')
                 if it.get('placeFlagHasVisible')=='true': e['visible']=int(it.get('visible'))
