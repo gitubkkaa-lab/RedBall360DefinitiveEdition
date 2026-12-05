@@ -1,5 +1,6 @@
 // A game's converted Flash library: atlas pages, images, symbols (see tools/assets/build_assets.py).
 #pragma once
+#include "font.h"
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -64,6 +65,7 @@ struct TextField {
 	Rect box;                  // symbol space, the 2 px gutter included
 	unsigned rgb = 0x333333;
 	bool wrap = true;
+	bool fit = false;          // shrinks to stay inside the box (a comic's balloon)
 	bool has[3] = {};          // a text for the language (else the original image shows)
 	std::string text[3];       // "\n" breaks lines; "{jump}" is the jump buttons
 };
@@ -76,6 +78,8 @@ public:
 	Symbol *by_class(const std::string &cls);
 	int page_texture(int page) const { return page < (int)textures_.size() ? textures_[page] : 0; }
 	const std::string &dir() const { return dir_; }
+	// the font the game's text fields are drawn in (dir/textfont.png and .txt), if it has one; else ui::font
+	const Font *text_font() const { return has_font_ ? &font_ : nullptr; }
 	const TextField *text_field(int id) const {
 		auto it = texts_.find(id);
 		return it == texts_.end() ? nullptr : &it->second;
@@ -88,6 +92,8 @@ private:
 	std::vector<std::unique_ptr<Image>> images_;
 	std::vector<int> textures_;
 	std::map<int, TextField> texts_;
+	Font font_;
+	bool has_font_ = false;
 	void load_texts();
 };
 

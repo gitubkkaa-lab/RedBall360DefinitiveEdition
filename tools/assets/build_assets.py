@@ -29,6 +29,9 @@ ap.add_argument('--containers', default='', help='character ids to keep as conta
 ap.add_argument('--drop', default='', help='character ids never placed in a container (art left out on purpose)')
 ap.add_argument('--stream', default='', help='sounds to keep mono at their own rate, for streaming (music)')
 ap.add_argument('--zoom-of', default='', help='cid=zoom,...: a lower zoom for symbols seldom seen (comic pages)')
+ap.add_argument('--split-text', default='',
+                help='sprite ids (one frame) baked without their text fields, which are placed over them on their own '
+                     '(a comic page whose balloons the engine draws translated)')
 ap.add_argument('--placed-scale', action='store_true',
                 help='bake each symbol at the largest scale it is placed at (a symbol drawn small is stored small)')
 args = ap.parse_args()
@@ -131,6 +134,12 @@ def visit(cid, depth=0):
     elif k == 'morph':
         baked.setdefault(cid, set()).add(0)
 
+SPLIT = {int(c) for c in args.split_text.split(',') if c}
+split_texts = {}   # sprite -> [(depth, entry)] of its text fields
+for cid in SPLIT:
+    split_texts[cid] = [(d, e) for d, e in sorted(chars[cid]['frames'][0]['dl'].items())
+                        if 'char' in e and chars.get(e['char'], {}).get('kind') in ('text', 'stext')]
+    for d, e in split_texts[cid]: baked.setdefault(e['char'], set()).add(0)
 for r in sorted(roots): visit(r)
 for e in args.extra.split(','):
     if e: visit(int(e))
@@ -171,7 +180,8 @@ for cid in sorted(baked):
     for f in sorted(baked[cid]):
         fn = os.path.join(imgdir, '%d_%d.png' % (cid, f))
         jobs.append('%d %d %s %g' % (cid, f, fn, z)); keys.append((cid, f, z))
-res = jrender(jobs)
+notext = ['notext %d' % c for c in sorted(SPLIT)]
+res = jrender(notext + jobs)[len(notext):]
 images = []   # (cid, frame, path, ox, oy, zoom, w, h)
 for (cid, f, z), r in zip(keys, res):
     if r is None: continue
@@ -329,6 +339,21 @@ for cid in sorted(set(list(containers) + list(baked))):
                     add = [cx.get(k, 0) if cx['hasAdd'] else 0 for k in ('redAddTerm', 'greenAddTerm', 'blueAddTerm', 'alphaAddTerm')]
                     cxs = ','.join(str(v) for v in mul + add)
                 L.append('CHILD %d %d %d %s %s %s' % (d, e['char'], e.get('ratio', 0), fmt_m(e.get('m')), e.get('name') or '-', cxs))
+# a split page: its image (without the texts) as a symbol of its own, under the texts
+for cid in sorted(SPLIT):
+    S = 100000 + cid
+    L = [l.replace('IMG %d ' % cid, 'IMG %d ' % S, 1) if l.startswith('IMG %d ' % cid) else l for l in L]
+    i = next(k for k, l in enumerate(L) if l.startswith('SYM %d ' % cid))
+    f = L[i].split()
+    f[2] = 'C'
+    L[i] = ' '.join(f)
+    L.insert(i, ' '.join(['SYM', str(S), 'B'] + f[3:8] + ['-']))
+    j = i + 2
+    while j < len(L) and L[j].startswith('FRAME'): del L[j]   # (labels of a baked symbol)
+    kids = ['FRAME 0 -', 'CHILD 0 %d 0 %s - -' % (S, fmt_m(None))]
+    for d, e in split_texts[cid]:
+        kids.append('CHILD %d %d 0 %s %s -' % (d + 1, e['char'], fmt_m(e.get('m')), e.get('name') or '-'))
+    L[j:j] = kids
 for name, cid in sorted(symbols.items()):
     L.append('CLASS %s %d' % (name, cid))
 open(os.path.join(out, 'scene.txt'), 'w').write('\n'.join(L) + '\n')

@@ -214,6 +214,7 @@ bool Library::load(const std::string &dir) {
 // TEXT id align size leading x0 y0 x1 y1 rrggbb wrap, then "pt ...", "en ...", "es ..." lines
 void Library::load_texts() {
 	std::vector<uint8_t> data;
+	has_font_ = plat::read_file(dir_ + "/textfont.txt", data) && font_.load(dir_ + "/textfont");
 	if (!plat::read_file(dir_ + "/texts.txt", data)) return;
 	std::istringstream lines(std::string(data.begin(), data.end()));
 	std::string line;
@@ -223,15 +224,16 @@ void Library::load_texts() {
 		if (!line.empty() && line.back() == '\r') line.pop_back();
 		if (line.compare(0, 5, "TEXT ") == 0) {
 			TextField t;
-			int id, wrap;
+			int id, wrap, fit = 0;
 			unsigned rgb;
-			if (sscanf(line.c_str() + 5, "%d %d %f %f %f %f %f %f %x %d", &id, &t.align, &t.size, &t.leading, &t.box.x0,
-					&t.box.y0, &t.box.x1, &t.box.y1, &rgb, &wrap) != 10) {
+			if (sscanf(line.c_str() + 5, "%d %d %f %f %f %f %f %f %x %d %d", &id, &t.align, &t.size, &t.leading, &t.box.x0,
+					&t.box.y0, &t.box.x1, &t.box.y1, &rgb, &wrap, &fit) < 10) {
 				cur = nullptr;
 				continue;
 			}
 			t.rgb = rgb;
 			t.wrap = wrap != 0;
+			t.fit = fit != 0;
 			cur = &(texts_[id] = t);
 			continue;
 		}
@@ -253,6 +255,8 @@ void Library::unload() {
 	symbols_.clear();
 	classes_.clear();
 	texts_.clear();
+	if (has_font_) font_.unload();
+	has_font_ = false;
 }
 
 Symbol *Library::symbol(int id) {

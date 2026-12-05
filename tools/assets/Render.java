@@ -10,7 +10,8 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.util.*;
 // usage: Render swf zoom jobs.txt  ; jobs lines: charId frame outfile   ; prints: outfile Xmin Ymin w h  (rect twips, image px)
-// also "bounds charId" prints plain bounds (no filters)
+// also "bounds charId" prints plain bounds (no filters); "notext spriteId" takes the text fields out of a sprite for
+// the jobs after it (a comic page drawn without its texts, which the engine draws translated)
 public class Render {
   public static void main(String[] a) throws Exception {
     SWF swf = new SWF(new BufferedInputStream(new FileInputStream(a[0])), false);
@@ -22,6 +23,16 @@ public class Render {
       String[] p = line.trim().split(" ");
       if (p.length < 2) continue;
       try {
+      if (p[0].equals("notext")) {
+        DefineSpriteTag sp = (DefineSpriteTag) swf.getCharacter(Integer.parseInt(p[1]));
+        List<Tag> drop = new ArrayList<>();
+        for (Tag t : sp.getTags())
+          if (t instanceof PlaceObjectTypeTag && swf.getCharacter(((PlaceObjectTypeTag) t).getCharacterId()) instanceof DefineEditTextTag) drop.add(t);
+        for (Tag t : drop) sp.removeTag(t);
+        sp.resetTimeline();
+        out.println("notext " + p[1] + " " + drop.size());
+        continue;
+      }
       if (p[0].equals("bounds")) {
         CharacterTag ct = swf.getCharacter(Integer.parseInt(p[1]));
         RECT r = ((BoundedTag) ct).getRect();

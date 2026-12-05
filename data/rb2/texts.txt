@@ -1,0 +1,62 @@
+TEXT 828 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Claramente ela precisa da sua ajuda... que comece a aventura!
+es Está claro que necesita tu ayuda... ¡que empiece la aventura!
+TEXT 829 2 15 2 -2 -2 122.95 66.9 000000 1 1
+pt EU PRECISO ACHAR A MINHA COROA!
+es ¡TENGO QUE ENCONTRAR MI CORONA!
+TEXT 833 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Ela começou a procurar, mas sem sucesso.
+es Empezó a buscar, pero sin éxito.
+TEXT 834 2 13 2 -2 -2 122.95 66.9 000000 1 1
+pt Coroa? Alguém viu a minha coroa???
+es ¿Corona? ¿Alguien ha visto mi corona???
+TEXT 838 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt A Red Ball ficou muito preocupada.
+es La Red Ball se preocupó mucho.
+TEXT 839 2 12 2 -2 -2 154.95 99.5 000000 1 1
+pt Cadê a minha coroa? Como vão me tratar sem a minha coroa?
+es ¿Dónde está mi corona? ¿Cómo me tratarán sin mi corona?
+TEXT 847 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt De repente, um vento forte veio do nada e pegou a Red Ball de surpresa...
+es De repente, un fuerte viento salió de la nada y sorprendió a la Red Ball...
+TEXT 851 2 15 2 -2 -2 122.95 66.9 000000 1 1
+pt Ei! Que dia incrível!
+es ¡Eh! ¡Qué día tan genial!
+TEXT 852 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Era um dia muito quente e a Red Ball estava muito feliz.
+es Era un día muy caluroso y la Red Ball estaba muy feliz.
+TEXT 856 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Um dia a Red Ball, Rei da Monarquia das Bolas, passeava pelo seu país com a sua coroa.
+es Un día la Red Ball, Rey de la Monarquía de las Bolas, paseaba por su país con su corona.
+TEXT 858 2 12 2 -2 -2 224 17.5 ffffff 1 1
+pt 
+en 
+es 
+TEXT 865 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Mas... notícias de mais aventuras a animaram!
+es Pero... ¡noticias de más aventuras la animaron!
+TEXT 866 2 15 2 -2 -2 144.95 40.25 000000 1 1
+pt Quer jogar 5 fases bônus?
+es ¿Quieres jugar 5 niveles extra?
+TEXT 875 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Mas ela está triste por se despedir de você, e vai sentir falta da sua companhia.
+es Pero está triste por despedirse de ti, y echará de menos tu compañía.
+TEXT 876 2 15 2 -2 -2 122.95 66.9 000000 1 1
+pt Vou ficar entediada sem você!
+es ¡Me aburriré sin ti!
+TEXT 879 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt A Red Ball está muito feliz por achar a sua coroa.
+es La Red Ball está muy feliz de encontrar su corona.
+TEXT 880 2 15 2 -2 -2 122.95 66.9 000000 1 1
+pt Ei! Obrigado pela ajuda!
+es ¡Eh! ¡Gracias por tu ayuda!
+TEXT 882 2 12 2 -2 -2 224 17.5 ffffff 1 1
+pt 
+en 
+es 
+TEXT 888 0 15 2 -2 -2 250.95 63.3 000000 1 1
+pt Obrigado por jogar!\nIsto não é o fim...
+es ¡Gracias por jugar!\nEsto no es el final...
+TEXT 893 2 15 2 -2 -2 123.15 20.45 000000 1 1
+pt Em breve!
+es ¡Muy pronto!
