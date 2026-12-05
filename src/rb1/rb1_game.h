@@ -18,6 +18,7 @@ public:
 	bool wants_exit() const override { return exit_; }
 	int saved_level() const override;
 	int level_count() const override { return kLevels; }
+	int bonus_count() const override { return 5; } // levels 13-17: the original's second row of its level menu
 	int levels_unlocked() const override;
 	static void release_assets(); // frees the graphics and sounds (another game is starting)
 	void choose_level(int level) override { chosen_level_ = level; }

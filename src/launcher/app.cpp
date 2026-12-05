@@ -31,7 +31,7 @@ static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
-	{"Red Ball", 0, 17, 0, make_rb1, rb1::Rb1Game::release_assets},
+	{"Red Ball", 0, 12, 5, make_rb1, rb1::Rb1Game::release_assets},
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
 	{"Red Ball 3", 0, 0, 0, nullptr, nullptr},
 	{"Red Ball 4", 1, 0, 0, nullptr, nullptr},
