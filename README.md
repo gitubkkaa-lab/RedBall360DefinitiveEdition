@@ -4,8 +4,8 @@ Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência
 
 | # | Jogo | Situação |
 |---|------|----------|
-| 1 | Red Ball (17 fases) | **jogável** |
-| 2 | Red Ball 2 | EM BREVE |
+| 1 | Red Ball (12 fases + 5 bônus) | **jogável** |
+| 2 | Red Ball 2 (20 fases + 5 bônus) | **jogável** |
 | 3 | Red Ball 3 | EM BREVE |
 | 4 | Red Ball 4 – Volume 1 | EM BREVE |
 | 5 | Red Ball 4 – Volume 2 | EM BREVE |
@@ -17,10 +17,18 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 
 ## Novidades desta versão
 
+- **Red Ball 2 completo:** as 20 fases e as 5 fases bônus da Tournament Edition, com todas as mecânicas (plataformas
+  que andam, caem, somem e aparecem, água e líquido tóxico, roldanas, engrenagens, botões, o canhão e a tocha, o
+  guindaste, a fase escura, o golfe e a porta com código), estrelas, checkpoints, pontuação, relógio, as 4 músicas
+  originais e os quadrinhos da história (com legenda em português e espanhol). Depois da fase 20 vêm as 5 fases
+  bônus, com a coroa na bola.
+- **Seletor de fases com cadeados:** em todos os jogos, o (Y) Escolher fase aparece desde o início. As fases já
+  alcançadas ficam livres para ir e voltar; as que ainda não foram passadas mostram um cadeado. As fases bônus
+  ficam numa fileira separada (B1 a B5). O card de cada jogo mostra quantas fases e fases bônus ele tem.
+- **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
+- **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
   próprio Xbox 360 para escolher a conta.
-- **Escolher qualquer fase:** depois de zerar o Red Ball 1, o aviso de continuar ganha a opção (Y) escolher fase, com
-  as 17 fases liberadas.
 - **3 idiomas:** português (Brasil), inglês e espanhol, no launcher e no jogo (inclusive os textos dentro das fases).
 - **Menu de configurações** no launcher e na pausa do jogo: volume da música e dos efeitos sonoros separados, idioma,
   pular apontando para cima e botão de pular.
@@ -36,10 +44,10 @@ Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o con
 
 | Controle | No launcher | No jogo |
 |---|---|---|
-| Direcional / analógico | escolher o jogo | mover a bola (cima também pula, se ligado nas configurações) |
-| A | jogar / continuar | pular (o botão de pular pode ser trocado nas configurações) |
+| Direcional / analógico | escolher o jogo | mover a bola (cima também pula, se ligado nas configurações; no Red Ball 2, baixo freia) |
+| A | jogar / continuar | pular (o botão de pular pode ser trocado nas configurações); nos quadrinhos, virar a página |
 | X | configurações (no aviso de continuar: novo jogo) | reiniciar a fase (do último checkpoint) |
-| Y | no aviso de continuar: escolher fase (depois de zerar) | – |
+| Y | no aviso de continuar: escolher fase (as não alcançadas ficam com cadeado) | – |
 | START | jogar | pausa (continuar, reiniciar, configurações, sair) |
 | BACK / B | voltar | sair para o launcher (pede confirmação) |
 
@@ -47,7 +55,9 @@ As **configurações** (X no launcher, ou Configurações na pausa do jogo) têm
 volume da música, volume dos efeitos sonoros, pular apontando para cima (liga/desliga) e o botão de pular (A, B, Y, LB
 ou RB). Elas ficam salvas e valem para o launcher e para o jogo.
 
-O relógio de speedrun da Tournament Edition foi mantido; zerar as 17 fases numa só corrida guarda o melhor tempo.
+O relógio de speedrun da Tournament Edition foi mantido nos dois jogos; no Red Ball 1, zerar as 17 fases numa só
+corrida guarda o melhor tempo. No Red Ball 2 a pontuação segue a original: +100 por estrela, −100 por morte ou
+reinício.
 
 ## Rodar no PC (para testar)
 
@@ -69,7 +79,8 @@ build/pc/redball360 --data data --script roteiro.txt [--dev]
 ```
 
 Cada linha do roteiro é `tick comando argumento`: `down RIGHT`, `up RIGHT`, `tap A`, `shot saida.png`, `quit`. Com
-`--dev`, RB pula a fase atual.
+`--dev`, RB pula a fase atual; no Red Ball 2, `RB_LEVEL=n` começa direto na fase n e `RB_NO_COMICS=1` pula os
+quadrinhos.
 
 ## Compilar o `.xex`
 
@@ -92,6 +103,10 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
 - `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
   ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
   checkpoints, pausa, relógio).
+- `src/rb2/` – Red Ball 2: `level.cpp` traz `Level`, `Player`, `GameObject`, os contatos e a flutuação na água;
+  `levels.cpp` tem as 25 fases (os corpos, juntas e controladores vêm de `levels_gen.inc`, gerado do ActionScript
+  pelo `tools/rb2/convert_levels.py`; a lógica própria de cada fase foi portada à mão); `fx.cpp` imita o Tweener e as
+  partículas do jogo; `rb2_game.cpp` é o `Game` (fases, pontuação, pausa, quadrinhos, música, save).
 - `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
 - `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
   alimentadora, controles pelo XAM.
@@ -114,11 +129,14 @@ python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
 python3 tools/launcher/make_launcher_sounds.py data/launcher/sounds
 ```
 
+O Red Ball 2 sai do SWF dele (`source/rb2/`) com `tools/assets/build_rb2.sh` (as músicas ficam em mono para
+tocar por streaming e as páginas dos quadrinhos numa resolução um pouco menor, para caber na memória).
+
 `build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048
 (`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
 
 ## Próximos jogos
 
-Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 2: gerar `data/rb2` do SWF dele com o
-mesmo pipeline, portar as fases para `src/rb2/` e trocar `nullptr` pela fábrica dele em `kGames`
-(`src/launcher/app.cpp`); o card perde o "EM BREVE" sozinho.
+Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 3: gerar `data/rb3` do SWF dele com o
+mesmo pipeline, portar as fases para `src/rb3/` e trocar `nullptr` pela fábrica dele em `kGames`
+(`src/launcher/app.cpp`), junto com o número de fases e de fases bônus; o card perde o "EM BREVE" sozinho.
