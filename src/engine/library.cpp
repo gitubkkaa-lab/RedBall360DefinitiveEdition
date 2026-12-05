@@ -110,7 +110,10 @@ bool Library::load(const std::string &dir) {
 			cur = &s;
 		} else if (f[0] == "FRAME" && cur) {
 			int fi = atoi(f[1].c_str());
-			if (fi < (int)cur->labels.size()) cur->labels[fi] = f[2] == "-" ? "" : f[2];
+			// (a label can have spaces, as Red Ball 3's "up start")
+			std::string label = f.size() > 2 ? f[2] : "-";
+			for (size_t i = 3; i < f.size(); i++) label += " " + f[i];
+			if (fi < (int)cur->labels.size()) cur->labels[fi] = label == "-" ? "" : label;
 		} else if (f[0] == "CHILD" && cur && cur->container && f.size() >= 12) {
 			Placement p;
 			p.depth = atoi(f[1].c_str());
