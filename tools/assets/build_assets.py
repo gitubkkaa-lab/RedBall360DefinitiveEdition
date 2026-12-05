@@ -32,6 +32,13 @@ ap.add_argument('--zoom-of', default='', help='cid=zoom,...: a lower zoom for sy
 ap.add_argument('--split-text', default='',
                 help='sprite ids (one frame) baked without their text fields, which are placed over them on their own '
                      '(a comic page whose balloons the engine draws translated)')
+ap.add_argument('--big', default='', help='PX=Z: symbols bigger than PX stage px baked at zoom Z at most (big level art)')
+ap.add_argument('--upscale', type=float, default=1.0,
+                help='with --placed-scale, symbols placed bigger than 1 are baked bigger too, up to this many times --zoom')
+ap.add_argument('--fit-page', action='store_true', help='bake every image small enough to fit a page')
+ap.add_argument('--morph-max', type=int, default=0, help='at most N images of a morph shape (the nearest is drawn)')
+ap.add_argument('--no-levels', action='store_true', help="leave out the Levels.* classes (a comic's own library)")
+ap.add_argument('--no-sounds', action='store_true')
 ap.add_argument('--placed-scale', action='store_true',
                 help='bake each symbol at the largest scale it is placed at (a symbol drawn small is stored small)')
 args = ap.parse_args()
@@ -102,7 +109,7 @@ def size(cid):
 
 roots = set()
 for name, cid in symbols.items():
-    if name.startswith('Levels.') or name in args.roots.split(','): roots.add(cid)
+    if (name.startswith('Levels.') and not args.no_levels) or name in args.roots.split(','): roots.add(cid)
 FORCE_CONTAINER = set(roots) | {int(c) for c in args.containers.split(',') if c}
 
 baked = {}      # cid -> [ (frame, ratio) ]
@@ -146,6 +153,12 @@ for e in args.extra.split(','):
 for name in args.classes.split(','):
     if name in symbols: visit(symbols[name])
     elif name: print('warning: no class %s' % name)
+if args.morph_max:
+    for cid, rs in list(baked.items()):
+        if chars.get(cid, {}).get('kind') == 'morph' and len(rs) > args.morph_max:
+            rs = sorted(rs)
+            n = args.morph_max
+            baked[cid] = {rs[round(i * (len(rs) - 1) / (n - 1))] for i in range(n)}
 for cid in sorted(containers):
     if any('clip' in e for f in chars[cid]['frames'] for e in f['dl'].values()):
         print('warning: masked container %d (size %.0f): its mask is not drawn' % (cid, size(cid)))
@@ -174,9 +187,14 @@ zoom_of = {int(k): float(v) for k, v in (e.split('=') for e in args.zoom_of.spli
 jobs = []; keys = []
 for cid in sorted(baked):
     s = size(cid) or 1
-    z = min(args.zoom, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
-    if cid in eff: z = min(z, args.zoom * max(min(eff[cid], 1.0), 0.05))
+    z = args.zoom
+    if cid in eff: z = args.zoom * max(min(eff[cid], args.upscale), 0.05)
+    z = min(z, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
     if cid in zoom_of: z = min(z, zoom_of[cid])
+    if args.big:
+        bpx, bz = (float(v) for v in args.big.split('='))
+        if s > bpx: z = min(z, bz)
+    if args.fit_page: z = min(z, (args.page - 8) / s)
     for f in sorted(baked[cid]):
         fn = os.path.join(imgdir, '%d_%d.png' % (cid, f))
         jobs.append('%d %d %s %g' % (cid, f, fn, z)); keys.append((cid, f, z))
@@ -359,6 +377,7 @@ for name, cid in sorted(symbols.items()):
 open(os.path.join(out, 'scene.txt'), 'w').write('\n'.join(L) + '\n')
 
 # --- 7. sounds -> 16-bit PCM wav (mono for effects, keeps native rate)
+if args.no_sounds: raise SystemExit(0)
 sdir = os.path.join(out, 'sounds'); os.makedirs(sdir, exist_ok=True)
 sw = os.path.join(work, 'sounds')
 if not os.path.isdir(sw):

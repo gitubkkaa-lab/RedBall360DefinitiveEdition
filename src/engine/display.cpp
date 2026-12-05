@@ -1,4 +1,5 @@
 #include "display.h"
+#include <iterator>
 #include "gfx.h"
 #include "settings.h"
 #include "ui.h"
@@ -442,6 +443,15 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 		if (ratio_ && sym_->ratio_images.count(ratio_)) {
 			auto it = sym_->ratio_images.find(ratio_);
 			if (it != sym_->ratio_images.end()) im = it->second;
+		} else if (ratio_ && sym_->frames <= 1 && sym_->ratio_images.size() > 1) {
+			// a morph baked at some of its ratios (build_assets.py --morph-max): the nearest
+			auto hi = sym_->ratio_images.lower_bound(ratio_);
+			if (hi == sym_->ratio_images.end()) --hi;
+			else if (hi != sym_->ratio_images.begin()) {
+				auto lo = std::prev(hi);
+				if (ratio_ - lo->first < hi->first - ratio_) hi = lo;
+			}
+			im = hi->second;
 		}
 		if (!im && frame_ < (int)sym_->images.size()) im = sym_->images[frame_];
 		draw_image(lib_, im, mv, a, m3);

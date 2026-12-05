@@ -9,6 +9,7 @@
 #include "../engine/ui.h"
 #include "../rb1/rb1_game.h"
 #include "../rb2/rb2_game.h"
+#include "../rb3/rb3_game.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -28,12 +29,13 @@ struct GameEntry {
 
 static GameModule *make_rb1() { return new rb1::Rb1Game(); }
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
+static GameModule *make_rb3() { return new rb3::Rb3Game(); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
 	{"Red Ball", 0, 12, 5, make_rb1, rb1::Rb1Game::release_assets},
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
-	{"Red Ball 3", 0, 0, 0, nullptr, nullptr},
+	{"Red Ball 3", 0, 20, 0, make_rb3, rb3::Rb3Game::release_assets},
 	{"Red Ball 4", 1, 0, 0, nullptr, nullptr},
 	{"Red Ball 4", 2, 0, 0, nullptr, nullptr},
 	{"Red Ball 4", 3, 0, 0, nullptr, nullptr},
@@ -55,6 +57,8 @@ static int prompt_saved = 0, prompt_levels = 0, prompt_bonus = 0, prompt_unlocke
 static bool prompt_select = false;
 // Red Ball 2's own level select (tools/launcher/make_rb2_select.py): its map, LevelButton's four frames, the flag, the crown
 static ui::Tex rb2_map, rb2_btn[4], rb2_flag, rb2_crown;
+// Red Ball 3's own (tools/launcher/make_rb3_select.py): selectlevel's scenery, LevelNum's frames, the glowing one
+static ui::Tex rb3_map, rb3_btn[4], rb3_cur;
 
 // The level select's grid: the levels in rows, then the bonus levels in a row of their own under a "Bonus" label.
 static const float kCellH = 84, kCellGapY = 22, kGridY = 215;
@@ -128,6 +132,14 @@ static int rb2_step(int from, float dx, float dy) {
 	}
 	return best;
 }
+// Red Ball 3's: two rows of ten LevelNum buttons where selectlevel placed them (it sat at -0.8, -7.8); the stage
+// is 630x420, on the screen 720/420 to the pixel, centred. Positions are the button's registration point.
+static bool rb3_select() { return sel == 2 && rb3_map.id; }
+static const float kRb3Scale = 720.0f / 420.0f;
+static void rb3_pos(int i, float &x, float &y) {
+	x = 100 + (-0.8f + 22.85f + 60 * (i % 10)) * kRb3Scale;
+	y = (-7.8f + (i < 10 ? 102.1f : 165.6f)) * kRb3Scale;
+}
 static SettingsMenu settings_menu;
 // Saves belong to a profile: the console's own sign-in dialog picks it, and the launcher waits for it to close.
 static int login_next = -1;      // the game to go on to once the profile's saves are loaded; -1: back to the launcher
@@ -182,6 +194,9 @@ bool init() {
 	for (int i = 0; i < 4; i++) ui::load_texture("launcher/rb2_btn" + std::to_string(i + 1) + ".png", rb2_btn[i]);
 	ui::load_texture("launcher/rb2_flag.png", rb2_flag);
 	ui::load_texture("launcher/rb2_crown.png", rb2_crown);
+	ui::load_texture("launcher/rb3_select.png", rb3_map);
+	for (int i = 0; i < 4; i++) ui::load_texture("launcher/rb3_btn" + std::to_string(i + 1) + ".png", rb3_btn[i]);
+	ui::load_texture("launcher/rb3_btn_cur.png", rb3_cur);
 	load_sounds();
 	return ok;
 }
@@ -410,6 +425,12 @@ void tick(const Input &in) {
 			if (in.hit(BTN_DOWN)) level_sel = rb2_step(level_sel, 0, 1);
 			if (in.hit(BTN_LB)) level_sel = (level_sel + n - 1) % n; // along the path
 			if (in.hit(BTN_RB)) level_sel = (level_sel + 1) % n;
+		} else if (rb3_select()) { // the rows wrap; up and down go between them
+			if (in.hit(BTN_LEFT)) level_sel = (level_sel + n - 1) % n;
+			if (in.hit(BTN_RIGHT)) level_sel = (level_sel + 1) % n;
+			if ((in.hit(BTN_UP) || in.hit(BTN_DOWN)) && n > 10) level_sel = (level_sel + 10) % 20 < n ? (level_sel + 10) % 20 : level_sel;
+			if (in.hit(BTN_LB)) level_sel = 0;
+			if (in.hit(BTN_RB)) level_sel = n - 1;
 		} else {
 		if (in.hit(BTN_LEFT)) level_sel = (level_sel + n - 1) % n;
 		if (in.hit(BTN_RIGHT)) level_sel = (level_sel + 1) % n;
@@ -467,6 +488,49 @@ static void padlock(float cx, float cy, float k = 1) {
 	r(-19, -11, 38, 3, 0xFFFFE07A);
 	r(-3, -2, 6, 6, dark);
 	r(-1.5f, 3, 3, 9, dark);
+}
+
+// Red Ball 3's level select, as the game drew it (selectlevel_415, LevelNum): the levels reached open (frame 1),
+// the rest locked (frame 4, the padlock), the one to play next glowing red inside; the pointed-at one is LevelNum's
+// "over" frame, a size bigger. Its title is the game's red lettering, translated.
+static void rb3_select_screen() {
+	ui::draw_tex(rb3_map, 0, 0, 1280, 720);
+	const char *title = T("Escolha a fase", "Select Level", "Elige el nivel");
+	ui::font.draw(title, 643, 52, 62, 0xFF392812, 1);
+	ui::font.draw(title, 640, 49, 62, 0xFFFF0000, 1);
+	const int now = std::min(prompt_unlocked, prompt_levels); // Program.currentLevel
+	for (int i = 0; i < prompt_levels; i++) {
+		float x, y;
+		rb3_pos(i, x, y);
+		bool open = i < prompt_unlocked, f = i == level_sel;
+		const ui::Tex &b = !open ? rb3_btn[3] : f ? rb3_btn[1] : i == now - 1 ? rb3_cur : rb3_btn[0];
+		if (f) { // the d-pad's: a pulsing white ring behind it, the launcher's way
+			float pulse = 0.5f + 0.5f * sinf(t * 0.12f), s = 1.16f + 0.05f * pulse;
+			float cx = x + 39, cy = y + 42.5f, w = b.w * s, h = b.h * s;
+			ui::draw_tex(rb3_btn[0], cx - (39 + 32) * s, cy - (42.5f + 32) * s, w, h, 0.9f, 0xFFFFFF);
+		}
+		ui::draw_tex(b, x - 32, y - 32, b.w, b.h);
+		if (open) { // numText: red, outlined dark brown
+			char n[8];
+			snprintf(n, sizeof n, "%d", i + 1);
+			const float sz = f ? 48 : 44, cx = x + 39, cy = y + 42.5f - sz * 0.55f;
+			for (int dx = -2; dx <= 2; dx += 2)
+				for (int dy = -2; dy <= 2; dy += 2)
+					if (dx || dy) ui::font.draw(n, cx + dx, cy + dy, sz, 0xFF392812, 1);
+			ui::font.draw(n, cx, cy, sz, 0xFFFF0000, 1);
+		}
+	}
+	const char *help = T("(A) Jogar     (B) Voltar     LB / RB: primeira / \xC3\xBAltima",
+		"(A) Play     (B) Back     LB / RB: first / last", "(A) Jugar     (B) Volver     LB / RB: primero / \xC3\xBAltimo");
+	float w = ui::font.measure(help, 28) + 40;
+	draw_rect(640 - w / 2, 618, w, 40, 0xA0101830);
+	ui::font.draw(help, 640, 622, 28, 0xFFFFFFFF, 1);
+	if (level_sel >= prompt_unlocked) {
+		const char *m = T("Bloqueada: passe as fases anteriores", "Locked: beat the levels before it", "Bloqueado: supera los niveles anteriores");
+		float w2 = ui::font.measure(m, 28) + 40;
+		draw_rect(640 - w2 / 2, 666, w2, 44, 0xC0101830);
+		ui::font.draw(m, 640, 671, 28, 0xFFFFFFFF, 1);
+	}
 }
 
 // Red Ball 2's level select, as the game drew it (Game frame "selectLevelMenu", MainLoader.frame8): grey buttons
@@ -611,6 +675,7 @@ void render() {
 									   : T("(B) Voltar", "(B) Back", "(B) Volver"), 640, prompt_select ? 432 : 400, 34, 0xFF333333, 1);
 	}
 	if (state == LEVEL_SELECT && rb2_select()) rb2_select_screen();
+	else if (state == LEVEL_SELECT && rb3_select()) rb3_select_screen();
 	else if (state == LEVEL_SELECT) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		const float bottom = grid_bottom();
