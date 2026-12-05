@@ -489,7 +489,8 @@ void Level::CreateFinishedObjects() {
 		DisplayObject *c = m_sprite->child_at(i);
 		const std::string cls = c->symbol() ? c->symbol()->cls : "";
 		if (cls == "Pin" || cls == "Pin10") m_objects.push_back(new GameObject(this, c, ObjectType::PIN, V::arr()));
-		if (cls == "Flag") m_objects.push_back(new GameObject(this, c, ObjectType::FLAG, V::arr()));
+		// "is Flag": its subclasses too (the boat's flag of levels 10 and 20, level 12's)
+		if (cls == "Flag" || cls == "FlagShip" || cls == "FlagDis") m_objects.push_back(new GameObject(this, c, ObjectType::FLAG, V::arr()));
 	}
 	for (int i = 0; i < 10; i++) {
 		DisplayObject *c = m_sprite->child("checkPoint" + std::to_string(i));
