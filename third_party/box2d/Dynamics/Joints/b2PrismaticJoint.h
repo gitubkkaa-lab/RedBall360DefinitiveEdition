@@ -83,6 +83,9 @@ struct b2PrismaticJointDef : public b2JointDef
 /// along an axis fixed in body1. Relative rotation is prevented. You can
 /// use a joint limit to restrict the range of motion and a joint motor to
 /// drive the motion or to model joint friction.
+/// true: prismatic joints made from now on solve like Box2DFlash 2.0.1 (see b2PrismaticJoint). Red Ball 2 sets it.
+extern bool b2_flashPrismatic;
+
 class b2PrismaticJoint : public b2Joint
 {
 public:
@@ -138,6 +141,15 @@ public:
 	void InitVelocityConstraints(const b2TimeStep& step);
 	void SolveVelocityConstraints(const b2TimeStep& step);
 	bool SolvePositionConstraints(float32 baumgarte);
+
+	// Box2DFlash 2.0.1's prismatic joint (Red Ball 2's): the perpendicular and the angular constraints solved one
+	// after the other, as forces, instead of 2.0.2's 3x3 block. Chosen by b2_flashPrismatic when the joint is made.
+	void InitVelocityConstraints201(const b2TimeStep& step);
+	void SolveVelocityConstraints201(const b2TimeStep& step);
+	bool SolvePositionConstraints201();
+	bool m_flash201;
+	b2Jacobian m_linearJacobian, m_motorJacobian;
+	float32 m_linearMass, m_angularMass, m_force, m_torque, m_motorForce, m_limitForce, m_limitPositionImpulse;
 
 	b2Vec2 m_localAnchor1;
 	b2Vec2 m_localAnchor2;

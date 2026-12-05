@@ -160,6 +160,7 @@ Level::Level(Library *lib, const char *cls, int id_) : id(id_) {
 	aabb.lowerBound.Set(-1000, -1000);
 	aabb.upperBound.Set(1000, 1000);
 	m_world = new b2World(aabb, b2Vec2(0, 10), true);
+	b2_flashPrismatic = false;   // (Red Ball 2 turns it on for its own levels; Red Ball 1 keeps the joints it always had)
 	m_ground = m_world->GetGroundBody();
 	myContactListener = new MyContactListener();
 	m_world->SetContactListener(myContactListener);

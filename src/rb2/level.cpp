@@ -454,6 +454,8 @@ Level::Level(Library *l, int level_id) : lib(l), id(level_id) {
 	box.lowerBound.Set(-1000, -1000);
 	box.upperBound.Set(1000, 1000);
 	m_world = new b2World(box, b2Vec2(0, 10), true);
+	// Red Ball 2 ran on Box2DFlash 2.0.1: its prismatic joints (the moving platforms, the doors) solve as that one did
+	b2_flashPrismatic = true;
 	m_ground = m_world->GetGroundBody();
 	m_world->SetContactListener(&contactListener);
 	m_world->SetContactFilter(&filterListener);
