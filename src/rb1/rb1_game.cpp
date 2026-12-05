@@ -277,8 +277,13 @@ void Rb1Game::render() {
 	draw_rect(20, 18, ui::mono.measure(clockDisp.text, 30) + 28, 46, 0x90FFFFFF);
 	ui::mono.draw(clockDisp.text, 34, 24, 30, 0xFF000000);
 	char buf[64];
-	snprintf(buf, sizeof buf, "%s %d/%d", T("Fase", "Level", "Nivel"), m_currId > kLevels ? kLevels : m_currId, kLevels);
-	ui::font.draw(buf, 1280 - 40, 40, 34, 0xFF222222, 2);
+	// as Red Ball 2's board: "Fase 05", and the last five as "Bônus 1/5"
+	int id = m_currId > kLevels ? kLevels : m_currId, main = kLevels - bonus_count();
+	if (id > main) snprintf(buf, sizeof buf, "%s %d/%d", T("B\xC3\xB4nus", "Bonus", "Extra"), id - main, bonus_count());
+	else snprintf(buf, sizeof buf, "%s %02d", T("Fase", "Level", "Nivel"), id);
+	float bw = ui::font.measure(buf, 30) + 28;
+	draw_rect(1260 - bw, 18, bw, 44, 0x90FFFFFF);
+	ui::font.draw(buf, 1260 - bw + 14, 22, 30, 0xFF000000);
 	std::string hint = T("Pular: ", "Jump: ", "Saltar: ") + jump_keys() +
 		T("    X: reiniciar    START: pausa    BACK: sair", "    X: restart    START: pause    BACK: quit",
 		  "    X: reiniciar    START: pausa    BACK: salir");
