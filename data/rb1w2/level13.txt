@@ -1,0 +1,83 @@
+LEVEL 13
+BACKGROUND 1
+GO 0 -1 1 Platform Sprite_(3) 0 0 0 6.12
+GO 1 -1 1 Platform Sprite_(9) 0 0 9.52 10.1
+GO 2 -1 1 - Background 0 0 0 0
+GO 3 -1 1 - RockGenerator3 0 0 2.96 17.12
+GO 4 -1 0 - DestroyRockGen 0 0 9.519 10.72
+GO 5 -1 1 RedBall RedBall 0 0 0 4.88
+GO 6 -1 1 Platform Sprite_(10) 0 0 5.08 9.12
+GO 7 -1 1 Platform Sprite_(11) 0 0 12.54 11.14
+GO 8 -1 1 - RockGenerator2 0 0 21.3 13.7
+GO 9 -1 1 Platform Sprite_(16) 0 0 12.48 16.12
+GO 10 -1 1 - Checkpoint2 0 0 9.56 10.42
+GO 11 -1 1 Platform Sprite_(14) 0 0 15.52 14.12
+GO 12 -1 1 Platform Sprite_(2) 0 0 4.88 5.12
+GO 13 -1 1 - Checkpoint1 0 0 0.1 4.44
+GO 14 -1 0 - CreateRockGen 0 0 9.52 10.72
+GO 15 -1 1 - RockDestroyer 0 0 0 1.58
+GO 16 -1 1 - TextMesh 0 0 0 5.62
+GO 17 -1 1 Platform Sprite_(7) 0 0 0 8.12
+GO 18 -1 1 Platform Sprite_(12) 0 0 14.52 12.12
+GO 19 -1 1 - Flag 0 0 11.6 16.7
+GO 20 -1 1 Platform Sprite_(6) 0 0 4.52 7.12
+GO 21 -1 1 Platform Sprite_(1) 0 0 -4.54 5.12
+GO 22 -1 1 - RockGenerator 0 0 0 12.08
+GO 23 -1 1 Platform Sprite_(15) 0 0 14.48 15.12
+GO 24 -1 1 Platform Sprite_(13) 0 0 15.52 13.16
+GO 25 -1 1 Platform Sprite_(5) 0 0 -4.54 7.12
+GO 26 -1 1 Platform Sprite 0 0 0 4.12
+BODY 5 dyn 0 -216.785 -0 1 1 0 0.05 1 0
+SHAPE -1 0 0 1 0.4 0 1 poly -67.079,-276.756 67.079,-276.756 67.079,-266.983 -67.079,-266.983
+SPRITE -1 0 79 -0 0 0 ffffffff 1 1 -0 -0 1 0 -271.869
+SHAPE -1 1 0 1 0.4 0 1 poly 355.829,-453.56 489.987,-453.56 489.987,-443.787 355.829,-443.787
+SPRITE -1 1 79 -0 0 0 ffffffff 1 1 -0 -0 1 422.908 -448.673
+SPRITE -1 2 1 -0 -1 0 ffffffff 1 1.294 -0 -0 1.077 0 -0
+SCRIPT 3 RockGenerator rock=prefab:sharedassets36.assets:6 force=100,0 rangeLow=0,9 rangeHi=0,9
+SHAPE -1 4 1 1 0.4 0 1 poly 400.652,-498.427 445.075,-498.427 445.075,-454.004 400.652,-454.004
+SCRIPT 4 Destroyer objectToDestroy=@22
+SHAPE 5 5 0 1 1 0 1 circle 0 -0 9.24
+SPRITE 5 5 6 -0 1 0 ffffffff 1 0.65 -0 -0 0.65 0 -0
+SHAPE -1 6 0 1 0.4 0 1 poly 158.59,-410.025 292.748,-410.025 292.748,-400.252 158.59,-400.252
+SPRITE -1 6 79 -0 0 0 ffffffff 1 1 -0 -0 1 225.669 -405.138
+SHAPE -1 7 0 1 0.4 0 1 poly 489.987,-499.76 624.144,-499.76 624.144,-489.987 489.987,-489.987
+SPRITE -1 7 79 -0 0 0 ffffffff 1 1 -0 -0 1 557.065 -494.873
+SCRIPT 8 RockGenerator rock=prefab:sharedassets36.assets:6 force=-100,0 rangeLow=0,9 rangeHi=0,9
+SHAPE -1 9 0 1 0.4 0 1 poly 487.321,-720.986 621.479,-720.986 621.479,-711.213 487.321,-711.213
+SPRITE -1 9 79 -0 0 0 ffffffff 1 1 -0 -0 1 554.4 -716.1
+SHAPE -1 10 1 1 0.4 0 1 poly 419.798,-472.217 429.571,-472.217 429.571,-453.56 419.798,-453.56
+SPRITE -1 10 4 -0 0 0 ffffffff 1 1 -0 -0 1 424.685 -462.888
+SCRIPT 10 CheckPoint 
+SHAPE -1 11 0 1 0.4 0 1 poly 622.367,-632.14 756.525,-632.14 756.525,-622.367 622.367,-622.367
+SPRITE -1 11 79 -0 0 0 ffffffff 1 1 -0 -0 1 689.446 -627.254
+SHAPE -1 12 0 1 0.4 0 1 poly 149.706,-232.333 283.863,-232.333 283.863,-222.56 149.706,-222.56
+SPRITE -1 12 79 -0 0 0 ffffffff 1 1 -0 -0 1 216.785 -227.446
+SHAPE -1 13 1 1 0.4 0 1 poly -0.444,-206.567 9.329,-206.567 9.329,-187.91 -0.444,-187.91
+SPRITE -1 13 4 -0 0 0 ffffffff 1 1 -0 -0 1 4.442 -197.238
+SCRIPT 13 CheckPoint 
+SHAPE -1 14 1 1 0.4 0 1 poly 400.696,-498.427 445.119,-498.427 445.119,-454.004 400.696,-454.004
+SCRIPT 14 ActivateRockGen rockController=@8
+SHAPE -1 15 1 1 0.4 0 1 poly -784.956,-92.4 784.956,-92.4 784.956,-47.977 -784.956,-47.977
+SCRIPT 15 RockDestroyer 
+TEXT -1 16 0 -249.658 15.548 4f4f4fff 1 Level_13:_Flying_Rocks
+SHAPE -1 17 0 1 0.4 0 1 poly -67.079,-365.602 67.079,-365.602 67.079,-355.829 -67.079,-355.829
+SPRITE -1 17 79 -0 0 0 ffffffff 1 1 -0 -0 1 0 -360.715
+SHAPE -1 18 0 1 0.4 0 1 poly 577.944,-543.294 712.102,-543.294 712.102,-533.521 577.944,-533.521
+SPRITE -1 18 79 -0 0 0 ffffffff 1 1 -0 -0 1 645.023 -538.408
+SHAPE -1 19 1 1 0.4 0 1 poly 504.202,-762.3 526.413,-762.3 526.413,-720.986 504.202,-720.986
+SPRITE -1 19 8 -0 0 0 ffffffff 1 1 -0 -0 1 515.308 -741.865
+SCRIPT 19 FlagWorld2 
+SHAPE -1 20 0 1 0.4 0 1 poly 133.713,-321.179 267.871,-321.179 267.871,-311.406 133.713,-311.406
+SPRITE -1 20 79 -0 0 0 ffffffff 1 1 -0 -0 1 200.792 -316.292
+SHAPE -1 21 0 1 0.4 0 1 poly -268.76,-232.333 -134.602,-232.333 -134.602,-222.56 -268.76,-222.56
+SPRITE -1 21 79 -0 0 0 ffffffff 1 1 -0 -0 1 -201.681 -227.446
+SCRIPT 22 RockGenerator rock=prefab:sharedassets36.assets:6 force=0,-10 rangeLow=9,0 rangeHi=9,0
+SHAPE -1 23 0 1 0.4 0 1 poly 576.167,-676.563 710.325,-676.563 710.325,-666.79 576.167,-666.79
+SPRITE -1 23 79 -0 0 0 ffffffff 1 1 -0 -0 1 643.246 -671.677
+SHAPE -1 24 0 1 0.4 0 1 poly 622.367,-589.494 756.525,-589.494 756.525,-579.721 622.367,-579.721
+SPRITE -1 24 79 -0 0 0 ffffffff 1 1 -0 -0 1 689.446 -584.608
+SHAPE -1 25 0 1 0.4 0 1 poly -268.76,-321.179 -134.602,-321.179 -134.602,-311.406 -268.76,-311.406
+SPRITE -1 25 79 -0 0 0 ffffffff 1 1 -0 -0 1 -201.681 -316.292
+SHAPE -1 26 0 1 0.4 0 1 poly -67.079,-187.91 67.079,-187.91 67.079,-178.137 -67.079,-178.137
+SPRITE -1 26 79 -0 0 0 ffffffff 1 1 -0 -0 1 0 -183.023
+BALL 5 0 -216.785

@@ -440,9 +440,11 @@ void Rb3Game::render() {
 		gfx::end_frame();
 		return;
 	}
-	float a = (pause_ || quit_) ? 0.5f : 1.0f;
-	if (background_) background_->render(v, a, nullptr);
-	if (level_) level_->m_sprite->render(v, a, nullptr);
+	if (background_) background_->render(v, 1, nullptr);
+	if (level_) level_->m_sprite->render(v, 1, nullptr);
+	// paused, the game is dimmed as a whole: drawn half transparent piece by piece, the ground that hides things
+	// (the saws and the cage's way out under level 20's floor) let them show through
+	if (pause_ || quit_) draw_rect(0, 0, 1280, 720, 0x80000000);
 	if (motion_) motion_->render(v, 1, nullptr);
 	draw_rect(0, 0, kX, 720, 0xFF000000);
 	draw_rect(1280 - kX, 0, kX, 720, 0xFF000000);

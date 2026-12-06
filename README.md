@@ -4,9 +4,9 @@ Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência
 
 | # | Jogo | Situação |
 |---|------|----------|
-| 1 | Red Ball (12 fases + 5 bônus) | **jogável** |
+| 1 | Red Ball – Mundo 1 (12 fases + 5 bônus) e Mundo 2 (16 fases) | **jogável** |
 | 2 | Red Ball 2 (20 fases + 5 bônus) | **jogável** |
-| 3 | Red Ball 3 | EM BREVE |
+| 3 | Red Ball 3 (20 fases) | **jogável** |
 | 4 | Red Ball 4 – Volume 1 | EM BREVE |
 | 5 | Red Ball 4 – Volume 2 | EM BREVE |
 | 6 | Red Ball 4 – Volume 3 | EM BREVE |
@@ -29,6 +29,22 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   liberada, cinza com cadeado: bloqueada, laranja: selecionada), a bandeira na próxima fase e a coroa quando as 20
   estão vencidas. As fases bônus ficam numa coluna na margem esquerda. LB/RB andam pelo caminho.
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
+- **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a
+  mesma bola e a mesma física do Mundo 1 deste port. Depois de zerar o Mundo 1, aperte (Y) no card do Red Ball no
+  launcher para trocar entre Mundo 1 e Mundo 2 (o card mostra o mundo escolhido; antes de zerar o Mundo 1 o (Y)
+  avisa que ele ainda está bloqueado). O Mundo 2 tem save, seletor de fases e títulos traduzidos, a
+  câmera do Mundo 1 (mesmo zoom e mesmo acompanhamento suave) e as imagens do Mundo 1 em tudo que é igual nos dois
+  (bola, bandeiras, checkpoints, espinhos, plataformas repetidas); o que é novo do Mundo 2 usa a textura dele.
+- **Red Ball 3 completo:** as 20 fases da Tournament Edition com todas as mecânicas (helicóptero, molas,
+  plataformas de mão única e que quebram, ímã, serras, água), os quadrinhos do começo e do fim, o seletor de fases
+  próprio e a luta contra o chefe na fase 20, com as barras de vida.
+- **Red Ball 3 – correções:**
+  - os dentes da bola vermelha e da bola rosa são brancos (no jogo, nos quadrinhos, no título e no card do launcher);
+  - o rostinho da Red Ball na barra de vida da luta usa um sprite novo, com o sorriso e os dentes brancos;
+  - na fase 20, depois de derrotar o chefe, a gaiola da namorada não fica mais presa no alçapão;
+  - na pausa, as serras e a plataforma de saída da namorada não aparecem mais através do chão (o jogo é escurecido
+    inteiro, em vez de cada peça ficar meio transparente); elas continuam aparecendo quando o chefe é derrotado.
+- **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
   próprio Xbox 360 para escolher a conta.
@@ -50,7 +66,7 @@ Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o con
 | Direcional / analógico | escolher o jogo | mover a bola (cima também pula, se ligado nas configurações; no Red Ball 2, baixo freia) |
 | A | jogar / continuar | pular (o botão de pular pode ser trocado nas configurações); nos quadrinhos, virar a página |
 | X | configurações (no aviso de continuar: novo jogo) | reiniciar a fase (do último checkpoint) |
-| Y | no aviso de continuar: escolher fase (as não alcançadas ficam com cadeado) | – |
+| Y | no card do Red Ball: trocar entre Mundo 1 e Mundo 2 (depois de zerar o Mundo 1); no aviso de continuar: escolher fase (as não alcançadas ficam com cadeado) | – |
 | START | jogar | pausa (continuar, reiniciar, configurações, sair) |
 | BACK / B | voltar | sair para o launcher (pede confirmação) |
 
@@ -83,7 +99,7 @@ build/pc/redball360 --data data --script roteiro.txt [--dev]
 
 Cada linha do roteiro é `tick comando argumento`: `down RIGHT`, `up RIGHT`, `tap A`, `shot saida.png`, `quit`. Com
 `--dev`, RB pula a fase atual; no Red Ball 2, `RB_LEVEL=n` começa direto na fase n e `RB_NO_COMICS=1` pula os
-quadrinhos.
+quadrinhos; `RB_NO_SPLASH=1` pula a abertura.
 
 ## Compilar o `.xex`
 
@@ -105,11 +121,16 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
   (`B2_FLASH_SOLVER` em `b2Settings.h`), então carros, trens e plataformas se comportam igual ao original.
 - `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
   ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
-  checkpoints, pausa, relógio).
+  checkpoints, pausa, relógio). `w2_level.cpp` e `w2_game.cpp` são o Mundo 2: os scripts da versão Unity
+  (LevelController, CheckPoint, plataformas, serras, pedras...) sobre o Box2D e a bola do Mundo 1.
 - `src/rb2/` – Red Ball 2: `level.cpp` traz `Level`, `Player`, `GameObject`, os contatos e a flutuação na água;
   `levels.cpp` tem as 25 fases (os corpos, juntas e controladores vêm de `levels_gen.inc`, gerado do ActionScript
   pelo `tools/rb2/convert_levels.py`; a lógica própria de cada fase foi portada à mão); `fx.cpp` imita o Tweener e as
   partículas do jogo; `rb2_game.cpp` é o `Game` (fases, pontuação, pausa, quadrinhos, música, save).
+- `src/rb3/` – Red Ball 3: `level.cpp` traz `Level`, a bola e os objetos do jogo (plataformas, molas, helicóptero,
+  ímã, serras...); `levels.cpp` tem as 20 fases portadas do ActionScript, com a geometria em `level_geometry.inc`;
+  `rb3_game.cpp` é o `Game` (fases, pontuação, pausa, quadrinhos, música, save). Usa o Box2D 2.1
+  (`third_party/box2d21/`), com os contatos atualizados como no Box2DFlash 2.1a.
 - `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
 - `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
   alimentadora, controles pelo XAM.
@@ -132,14 +153,30 @@ python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
 python3 tools/launcher/make_launcher_sounds.py data/launcher/sounds
 ```
 
+O Mundo 2 do Red Ball 1 sai do APK da versão Unity (pasta `assets/bin/Data`): `tools/rb1w2/extract.py` (UnityPy e
+TypeTreeGeneratorAPI) tira as cenas, prefabs, sprites e materiais para `source/rb1w2`, e `tools/rb1w2/convert.py
+source/rb1w2 data/rb1w2` monta o atlas e as fases. As fases ficam a 0,88 da escala da bola, para o pulo e o controle
+no ar da bola do port alcançarem o que a bola original alcançava. O `convert.py` compara cada sprite com os símbolos
+do Mundo 1 (`data/rb1`) e, quando o desenho é o mesmo, usa a imagem do Mundo 1; os sprites novos ficam com a textura
+do Unity. Cada objeto sólido do cenário vira um corpo próprio no Box2D, para uma peça apoiada em outra não apagar a
+borda de cima dela.
+
 O Red Ball 2 sai do SWF dele (`source/rb2/`) com `tools/assets/build_rb2.sh` (as músicas ficam em mono para
 tocar por streaming e as páginas dos quadrinhos numa resolução um pouco menor, para caber na memória).
+
+O Red Ball 3 sai do SWF dele (`source/rb3/`) com `tools/assets/build_rb3.sh`, em três bibliotecas que o Xbox carrega
+uma de cada vez: `data/rb3` (fases, fundo e objetos), `data/rb3_intro` e `data/rb3_end` (os quadrinhos). O mesmo
+script gera o card, o seletor de fases e a abertura do launcher (`tools/launcher/make_rb3_*.py`, `make_splash.py`).
+Duas variáveis de ambiente do renderizador (`tools/assets/Render.java`) corrigem a arte na hora de desenhar:
+`RENDER_RECOLOR` troca uma cor de preenchimento de uma forma (os dentes vermelho-escuros viram brancos) e
+`RENDER_BITMAP` troca uma imagem do SWF por um PNG do mesmo tamanho (o rosto da barra de vida, de
+`source/rb3/hud_face_red.png`).
 
 `build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048
 (`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
 
 ## Próximos jogos
 
-Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 3: gerar `data/rb3` do SWF dele com o
-mesmo pipeline, portar as fases para `src/rb3/` e trocar `nullptr` pela fábrica dele em `kGames`
+Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 4: gerar os dados dele com o mesmo
+pipeline, portar as fases para uma pasta própria em `src/` e trocar `nullptr` pela fábrica dele em `kGames`
 (`src/launcher/app.cpp`), junto com o número de fases e de fases bônus; o card perde o "EM BREVE" sozinho.

@@ -11,13 +11,27 @@ import java.io.*;
 import java.util.*;
 // usage: Render swf zoom jobs.txt  ; jobs lines: charId frame outfile   ; prints: outfile Xmin Ymin w h  (rect twips, image px)
 // also "bounds charId" prints plain bounds (no filters); "notext spriteId" takes the text fields out of a sprite for
-// the jobs after it (a comic page drawn without its texts, which the engine draws translated)
+// the jobs after it (a comic page drawn without its texts, which the engine draws translated).
+// env RENDER_RECOLOR="shape:rrggbb:rrggbb,...": a shape's solid fills of the first colour are drawn in the second
+// (Red Ball 3's teeth, dark red in the SWF, drawn white)
+// env RENDER_BITMAP="bitmap=file.png,...": a bitmap of the SWF is replaced by a picture of the same size (Red Ball 3's
+// face in the health bar, with its teeth drawn white)
 public class Render {
   public static void main(String[] a) throws Exception {
     SWF swf = new SWF(new BufferedInputStream(new FileInputStream(a[0])), false);
     double zoom0 = Double.parseDouble(a[1]);
     BufferedReader br = new BufferedReader(new FileReader(a[2]));
     PrintStream out = new PrintStream(new FileOutputStream(a[3]));
+    String rc = System.getenv("RENDER_RECOLOR");
+    if (rc != null) for (String r : rc.split(",")) if (!r.isEmpty()) {
+      String[] q = r.split(":");
+      recolor((ShapeTag) swf.getCharacter(Integer.parseInt(q[0])), Integer.parseInt(q[1], 16), Integer.parseInt(q[2], 16));
+    }
+    String bm = System.getenv("RENDER_BITMAP");
+    if (bm != null) for (String r : bm.split(",")) if (!r.isEmpty()) {
+      String[] q = r.split("=", 2);
+      ((ImageTag) swf.getCharacter(Integer.parseInt(q[0]))).setImage(java.nio.file.Files.readAllBytes(new File(q[1]).toPath()));
+    }
     String line;
     while ((line = br.readLine()) != null) {
       String[] p = line.trim().split(" ");
@@ -65,5 +79,21 @@ public class Render {
       } catch (Throwable e) { out.println("ERR " + line + " " + e); }
     }
     out.close();
+  }
+  static void recolor(ShapeTag st, int from, int to) {
+    SHAPEWITHSTYLE sh = st.getShapes();
+    List<FILLSTYLEARRAY> arrays = new ArrayList<>();
+    arrays.add(sh.fillStyles);
+    for (com.jpexs.decompiler.flash.types.shaperecords.SHAPERECORD r : sh.shapeRecords)
+      if (r instanceof com.jpexs.decompiler.flash.types.shaperecords.StyleChangeRecord) {
+        FILLSTYLEARRAY fa = ((com.jpexs.decompiler.flash.types.shaperecords.StyleChangeRecord) r).fillStyles;
+        if (fa != null) arrays.add(fa);
+      }
+    for (FILLSTYLEARRAY fa : arrays)
+      for (FILLSTYLE f : fa.fillStyles) {
+        if (f.fillStyleType != FILLSTYLE.SOLID || f.color == null) continue;
+        if (((f.color.red << 16) | (f.color.green << 8) | f.color.blue) != from) continue;
+        f.color.red = (to >> 16) & 255; f.color.green = (to >> 8) & 255; f.color.blue = to & 255;
+      }
   }
 }

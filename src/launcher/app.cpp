@@ -8,6 +8,7 @@
 #include "../engine/settings_menu.h"
 #include "../engine/ui.h"
 #include "../rb1/rb1_game.h"
+#include "../rb1/w2_game.h"
 #include "../rb2/rb2_game.h"
 #include "../rb3/rb3_game.h"
 #include <algorithm>
@@ -27,13 +28,22 @@ struct GameEntry {
 	void (*release)();     // frees its graphics and sounds: one game's are in memory at a time
 };
 
-static GameModule *make_rb1() { return new rb1::Rb1Game(); }
+// Red Ball's card plays World 1 or, once it is won, World 2 (Y on the card switches)
+static int rb1_world = 1;
+static GameModule *make_rb1() {
+	if (rb1_world == 2) return new rb1::W2Game();
+	return new rb1::Rb1Game();
+}
+static void release_rb1() {
+	rb1::Rb1Game::release_assets();
+	rb1::W2Game::release_assets();
+}
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 static GameModule *make_rb3() { return new rb3::Rb3Game(); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
-	{"Red Ball", 0, 12, 5, make_rb1, rb1::Rb1Game::release_assets},
+	{"Red Ball", 0, 12, 5, make_rb1, release_rb1},
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
 	{"Red Ball 3", 0, 20, 0, make_rb3, rb3::Rb3Game::release_assets},
 	{"Red Ball 4", 1, 0, 0, nullptr, nullptr},
@@ -42,9 +52,13 @@ static const GameEntry kGames[] = {
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
-enum State { LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
+enum State { SPLASH, LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
-static State state = LAUNCHER;
+static State state = SPLASH;
+// the opening: the port's author, the ball bouncing in (ticks at 60 a second)
+static int splash_t = 0;
+static const int kSplashIn = 40, kSplashHold = 150, kSplashOut = 30;
+static ui::Tex splash_ball;
 static int sel = 0;
 static std::unique_ptr<GameModule> game;
 static int current = -1;
@@ -198,6 +212,8 @@ bool init() {
 	ui::load_texture("launcher/rb3_select.png", rb3_map);
 	for (int i = 0; i < 4; i++) ui::load_texture("launcher/rb3_btn" + std::to_string(i + 1) + ".png", rb3_btn[i]);
 	ui::load_texture("launcher/rb3_btn_cur.png", rb3_cur);
+	ui::load_texture("launcher/splash_ball.png", splash_ball);
+	if (plat::dev_mode && getenv("RB_NO_SPLASH")) state = LAUNCHER; // (the test scripts)
 	load_sounds();
 	return ok;
 }
@@ -211,6 +227,7 @@ static void flash(const std::string &m) {
 static std::string subtitle(int i) {
 	char buf[48];
 	buf[0] = 0;
+	if (i == 0) snprintf(buf, sizeof buf, "%s %d", T("Mundo", "World", "Mundo"), rb1_world);
 	if (kGames[i].volume) snprintf(buf, sizeof buf, "%s %d", T("Volume", "Volume", "Volumen"), kGames[i].volume);
 	return buf;
 }
@@ -219,14 +236,15 @@ static std::string subtitle(int i) {
 static std::string levels_text(int i) {
 	char buf[64];
 	const GameEntry &g = kGames[i];
-	if (g.bonus) snprintf(buf, sizeof buf, "%d %s + %d %s", g.levels, T("fases", "levels", "niveles"), g.bonus, T("b\xC3\xB4nus", "bonus", "extra"));
+	if (i == 0 && rb1_world == 2) snprintf(buf, sizeof buf, "%d %s", rb1::W2Game::kLevels, T("fases", "levels", "niveles"));
+	else if (g.bonus) snprintf(buf, sizeof buf, "%d %s + %d %s", g.levels, T("fases", "levels", "niveles"), g.bonus, T("b\xC3\xB4nus", "bonus", "extra"));
 	else snprintf(buf, sizeof buf, "%d %s", g.levels, T("fases", "levels", "niveles"));
 	return buf;
 }
 
 static std::string full_title(int i) {
 	std::string s = kGames[i].title;
-	if (kGames[i].volume) s += " - " + subtitle(i);
+	if (kGames[i].volume || (i == 0 && rb1_world == 2)) s += " - " + subtitle(i);
 	return s;
 }
 
@@ -348,7 +366,7 @@ static void end_game() {
 void tick(const Input &in) {
 	t++;
 	if (message_ticks > 0) message_ticks--;
-	if (state != PLAYING && state != LOADING && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
+	if (state != PLAYING && state != LOADING && state != SPLASH && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
 	plat::ProfileState profile = plat::profile_state(); // also moves the saves' loading and writing along
 	if (plat::system_ui_open()) {                      // the Guide or the sign-in dialog has the controller
 		if (state == SIGN_IN) {
@@ -358,6 +376,13 @@ void tick(const Input &in) {
 		return;
 	}
 	switch (state) {
+	case SPLASH:
+		splash_t++;
+		// (A), (B) or START skip it: to its fade out
+		if (splash_t > 20 && splash_t < kSplashIn + kSplashHold && (in.hit(BTN_A) || in.hit(BTN_B) || in.hit(BTN_START)))
+			splash_t = kSplashIn + kSplashHold;
+		if (splash_t >= kSplashIn + kSplashHold + kSplashOut) state = LAUNCHER;
+		break;
 	case PLAYING:
 		game->tick(in);
 		if (game->wants_exit()) end_game();
@@ -372,7 +397,16 @@ void tick(const Input &in) {
 		else sel = row * 3 + col;
 		if (sel != before) sfx(snd.move);
 		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
-		else if (in.hit(BTN_X)) {
+		else if (in.hit(BTN_Y) && sel == 0) {
+			// World 2 opens once World 1 is won (the player's save says so)
+			if (rb1_world == 1 && (plat::profile_state() != plat::PROFILE_READY || !rb1::W2Game::world1_finished())) {
+				sfx(snd.denied);
+				flash(T("Termine o Mundo 1 para liberar o Mundo 2", "Finish World 1 to unlock World 2", "Termina el Mundo 1 para desbloquear el Mundo 2"));
+			} else {
+				rb1_world = 3 - rb1_world;
+				sfx(snd.move); // the card itself shows the world: no message
+			}
+		} else if (in.hit(BTN_X)) {
 			sfx(snd.open);
 			settings_menu.open();
 			state = SETTINGS;
@@ -604,7 +638,13 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 	// title strip; the volume at its right, the levels in a badge at the top right
 	draw_rect(x, y + h - 62, w, 62, 0xC0101830);
 	ui::font.draw(g.title, x + 16, y + h - 58, 34, 0xFFFFFFFF);
-	if (g.volume) ui::font.draw(subtitle(i), x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
+	if (g.volume || i == 0) ui::font.draw(subtitle(i), x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
+	if (i == 0 && focused) {
+		const char *m = T("(Y) Trocar mundo", "(Y) Switch world", "(Y) Cambiar mundo");
+		float mw = ui::font.measure(m, 22) + 16;
+		draw_rect(x + w - mw, y + 40, mw, 30, 0xE0101830);
+		ui::font.draw(m, x + w - 8, y + 43, 22, 0xFFFFFFFF, 2);
+	}
 	if (g.levels) {
 		std::string lv = levels_text(i);
 		float bw = ui::font.measure(lv, 24) + 20;
@@ -647,9 +687,43 @@ static void launcher_screen() {
 					  "(A) Jugar     (X) Ajustes     Cruceta: elegir"), 640, 666, 28, 0xFF000000, 1);
 }
 
+static void splash_screen() {
+	gfx::begin_frame(0x000000);
+	float a = 1;
+	if (splash_t < 20) a = splash_t / 20.0f;
+	else if (splash_t > kSplashIn + kSplashHold) a = 1 - (splash_t - kSplashIn - kSplashHold) / (float)kSplashOut;
+	a = std::max(0.0f, std::min(1.0f, a));
+	// the ball falls in and bounces to rest, squashing a little where it lands
+	const float rest = 255, size = 210;
+	float y = rest, sx = 1, sy = 1;
+	if (splash_t < kSplashIn) {
+		float u = splash_t / (float)kSplashIn; // 0..1: a fall, then two smaller hops
+		if (u < 0.5f) y = rest - 420 * (1 - (u / 0.5f) * (u / 0.5f));
+		else if (u < 0.8f) { float v = (u - 0.5f) / 0.3f; y = rest - 90 * 4 * v * (1 - v); }
+		else { float v = (u - 0.8f) / 0.2f; y = rest - 25 * 4 * v * (1 - v); }
+		if (rest - y < 6) sx = 1.12f, sy = 0.88f;
+	}
+	float w = size * sx, h = size * sy;
+	ui::draw_tex(splash_ball, 640 - w / 2, y - h / 2 + (size - h) / 2, w, h, a);
+	unsigned al = (unsigned)(a * 255) << 24;
+	// the name: red with a dark edge, under the ball
+	const char *name = "BimaaDev";
+	for (int dx = -3; dx <= 3; dx += 3)
+		for (int dy = -3; dy <= 3; dy += 3)
+			if (dx || dy) ui::font.draw(name, 640 + dx, 430 + dy, 120, al | 0x3A0000, 1);
+	ui::font.draw(name, 640, 430, 120, al | 0xE01010, 1);
+	ui::font.draw(T("Port feito por", "Port by", "Port hecho por"), 640, 405 - 12, 34, al | 0xC8C8C8, 1);
+	ui::font.draw("Red Ball 360 Definitive Edition", 640, 580, 30, (unsigned)(a * 180) << 24 | 0xFFFFFF, 1);
+	gfx::end_frame();
+}
+
 void render() {
 	if (state == PLAYING) {
 		game->render();
+		return;
+	}
+	if (state == SPLASH) {
+		splash_screen();
 		return;
 	}
 	gfx::begin_frame(0x3C8CE6);
