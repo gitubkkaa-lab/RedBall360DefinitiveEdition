@@ -846,8 +846,11 @@ void W2Level::killBall() {
 	destroy(ballObj_);
 	ball_ = nullptr;
 	if (soundIs) audio::play(snd.ballDie, 0.4f);
+	// World 1's pieces: its PlayerDiePart (the ball's size is World 1's, the level's is kWorld of it), each a few
+	// pixels off the ball's centre
 	for (int i = 0; i < 8; i++) {
-		int k = instantiate("prefab:sharedassets6.assets:9", x, y, 1);
+		float jx = (-4 + 5 * frand(0, 1) - 5 * frand(0, 1)) * kWorld / S, jy = (-4 + 5 * frand(0, 1) - 5 * frand(0, 1)) * kWorld / S;
+		int k = instantiate("prefab:sharedassets6.assets:9", x + jx, y - jy, 1 / kWorld);
 		if (k < 0) break;
 		W2Script s;
 		s.type = "DieBall";
