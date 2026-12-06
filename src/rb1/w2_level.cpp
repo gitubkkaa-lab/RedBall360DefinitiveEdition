@@ -444,11 +444,13 @@ void W2Level::makeJoint(W2Joint &j) {
 		d.collideConnected = j.collide;
 		if (j.extra.size() >= 6) {
 			d.enableLimit = j.extra[0] != 0;
-			// y down: the angles turn the other way
-			d.lowerAngle = -j.extra[2] * kDeg;
-			d.upperAngle = -j.extra[1] * kDeg;
+			// Unity's hinge angle is the connected body's less the joint's own (a positive motor speed turns the
+			// own body clockwise on screen); here, with y down, own less connected turns clockwise as it grows:
+			// the same numbers
+			d.lowerAngle = j.extra[1] * kDeg;
+			d.upperAngle = j.extra[2] * kDeg;
 			d.enableMotor = j.extra[3] != 0;
-			d.motorSpeed = -j.extra[4] * kDeg;
+			d.motorSpeed = j.extra[4] * kDeg;
 			d.maxMotorTorque = j.extra[5] * kMass * K * K;
 		}
 		// a plank hinged at its middle on the world (level 4's) has its collider a fraction of a pixel off centre:
