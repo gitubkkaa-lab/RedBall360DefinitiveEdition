@@ -14,8 +14,8 @@ import java.util.*;
 // the jobs after it (a comic page drawn without its texts, which the engine draws translated).
 // env RENDER_RECOLOR="shape:rrggbb:rrggbb,...": a shape's solid fills of the first colour are drawn in the second
 // (Red Ball 3's teeth, dark red in the SWF, drawn white)
-// env RENDER_WHITEN="bitmap@y,x0,x1,amount@...;...": a bitmap's pixels on row y from x0 to x1 are moved toward white by
-// amount (less at the two ends): the teeth of the face in Red Ball 3's health bar, a small photo
+// env RENDER_BITMAP="bitmap=file.png,...": a bitmap of the SWF is replaced by a picture of the same size (Red Ball 3's
+// face in the health bar, with its teeth drawn white)
 public class Render {
   public static void main(String[] a) throws Exception {
     SWF swf = new SWF(new BufferedInputStream(new FileInputStream(a[0])), false);
@@ -27,27 +27,10 @@ public class Render {
       String[] q = r.split(":");
       recolor((ShapeTag) swf.getCharacter(Integer.parseInt(q[0])), Integer.parseInt(q[1], 16), Integer.parseInt(q[2], 16));
     }
-    String wh = System.getenv("RENDER_WHITEN");
-    if (wh != null) for (String r : wh.split(";")) if (!r.isEmpty()) {
-      String[] q = r.split("@");
-      ImageTag it = (ImageTag) swf.getCharacter(Integer.parseInt(q[0]));
-      BufferedImage src = it.getImageCached().getBufferedImage();
-      BufferedImage im = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
-      im.getGraphics().drawImage(src, 0, 0, null);
-      for (int i = 1; i < q.length; i++) {
-        String[] v = q[i].split(",");
-        int y = Integer.parseInt(v[0]), x0 = Integer.parseInt(v[1]), x1 = Integer.parseInt(v[2]);
-        double amt = Double.parseDouble(v[3]);
-        for (int x = x0; x <= x1; x++) {
-          double w = amt * (x == x0 || x == x1 ? 0.6 : 1);
-          int c = im.getRGB(x, y), o = c & 0xff000000;
-          for (int sh = 0; sh < 24; sh += 8) { int k = (c >> sh) & 255; o |= ((int) (k + (250 - k) * w)) << sh; }
-          im.setRGB(x, y, o);
-        }
-      }
-      ByteArrayOutputStream bo = new ByteArrayOutputStream();
-      ImageIO.write(im, "png", bo);
-      it.setImage(bo.toByteArray());
+    String bm = System.getenv("RENDER_BITMAP");
+    if (bm != null) for (String r : bm.split(",")) if (!r.isEmpty()) {
+      String[] q = r.split("=", 2);
+      ((ImageTag) swf.getCharacter(Integer.parseInt(q[0]))).setImage(java.nio.file.Files.readAllBytes(new File(q[1]).toPath()));
     }
     String line;
     while ((line = br.readLine()) != null) {

@@ -13,8 +13,8 @@ SWF=source/rb3/Red_Ball_3_-_Tournament_Edition.swf
 # the teeth of the red and pink balls' mouths (player, pink ball, comics, title) are dark red in the SWF: drawn white
 T=990000:ffffff
 export RENDER_RECOLOR=303:$T,1034:$T,1376:$T,1399:$T,1995:$T,2032:$T,2153:$T
-# and the red ball's face in the health bar is a small photo (bitmap 1026) whose teeth are dark red too
-export RENDER_WHITEN="1026@37,15,29,.8@38,15,30,1@39,16,28,.55"
+# and the red ball's face in the health bar is a small picture (bitmap 1026): replaced by one with white teeth
+export RENDER_BITMAP="1026=$PWD/source/rb3/hud_face_red.png"
 for d in rb3_intro rb3_end; do mkdir -p data/$d/_work; [ -f data/$d/_work/swf.xml ] || cp data/rb3/_work/swf.xml data/$d/_work/ 2>/dev/null || true; done
 [ -n "$COMICS_ONLY" ] || python3 tools/assets/build_assets.py $SWF data/rb3 --zoom 1.72 --placed-scale --big 400=1.3 --fit-page --morph-max 12 \
 	--classes Background_1,Background_2,Background_3,Net,Spring,Splash,redball3_fla.Motion_6 \
