@@ -42,9 +42,13 @@ static const GameEntry kGames[] = {
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 
-enum State { LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
+enum State { SPLASH, LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
-static State state = LAUNCHER;
+static State state = SPLASH;
+// the opening: the port's author, the ball bouncing in (ticks at 60 a second)
+static int splash_t = 0;
+static const int kSplashIn = 40, kSplashHold = 150, kSplashOut = 30;
+static ui::Tex splash_ball;
 static int sel = 0;
 static std::unique_ptr<GameModule> game;
 static int current = -1;
@@ -198,6 +202,8 @@ bool init() {
 	ui::load_texture("launcher/rb3_select.png", rb3_map);
 	for (int i = 0; i < 4; i++) ui::load_texture("launcher/rb3_btn" + std::to_string(i + 1) + ".png", rb3_btn[i]);
 	ui::load_texture("launcher/rb3_btn_cur.png", rb3_cur);
+	ui::load_texture("launcher/splash_ball.png", splash_ball);
+	if (plat::dev_mode && getenv("RB_NO_SPLASH")) state = LAUNCHER; // (the test scripts)
 	load_sounds();
 	return ok;
 }
@@ -348,7 +354,7 @@ static void end_game() {
 void tick(const Input &in) {
 	t++;
 	if (message_ticks > 0) message_ticks--;
-	if (state != PLAYING && state != LOADING && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
+	if (state != PLAYING && state != LOADING && state != SPLASH && !audio::playing(music_ch)) music_ch = audio::play(snd.music, 0.6f, 0, 0, audio::GROUP_MUSIC);
 	plat::ProfileState profile = plat::profile_state(); // also moves the saves' loading and writing along
 	if (plat::system_ui_open()) {                      // the Guide or the sign-in dialog has the controller
 		if (state == SIGN_IN) {
@@ -358,6 +364,13 @@ void tick(const Input &in) {
 		return;
 	}
 	switch (state) {
+	case SPLASH:
+		splash_t++;
+		// (A), (B) or START skip it: to its fade out
+		if (splash_t > 20 && splash_t < kSplashIn + kSplashHold && (in.hit(BTN_A) || in.hit(BTN_B) || in.hit(BTN_START)))
+			splash_t = kSplashIn + kSplashHold;
+		if (splash_t >= kSplashIn + kSplashHold + kSplashOut) state = LAUNCHER;
+		break;
 	case PLAYING:
 		game->tick(in);
 		if (game->wants_exit()) end_game();
@@ -647,9 +660,43 @@ static void launcher_screen() {
 					  "(A) Jugar     (X) Ajustes     Cruceta: elegir"), 640, 666, 28, 0xFF000000, 1);
 }
 
+static void splash_screen() {
+	gfx::begin_frame(0x000000);
+	float a = 1;
+	if (splash_t < 20) a = splash_t / 20.0f;
+	else if (splash_t > kSplashIn + kSplashHold) a = 1 - (splash_t - kSplashIn - kSplashHold) / (float)kSplashOut;
+	a = std::max(0.0f, std::min(1.0f, a));
+	// the ball falls in and bounces to rest, squashing a little where it lands
+	const float rest = 255, size = 210;
+	float y = rest, sx = 1, sy = 1;
+	if (splash_t < kSplashIn) {
+		float u = splash_t / (float)kSplashIn; // 0..1: a fall, then two smaller hops
+		if (u < 0.5f) y = rest - 420 * (1 - (u / 0.5f) * (u / 0.5f));
+		else if (u < 0.8f) { float v = (u - 0.5f) / 0.3f; y = rest - 90 * 4 * v * (1 - v); }
+		else { float v = (u - 0.8f) / 0.2f; y = rest - 25 * 4 * v * (1 - v); }
+		if (rest - y < 6) sx = 1.12f, sy = 0.88f;
+	}
+	float w = size * sx, h = size * sy;
+	ui::draw_tex(splash_ball, 640 - w / 2, y - h / 2 + (size - h) / 2, w, h, a);
+	unsigned al = (unsigned)(a * 255) << 24;
+	// the name: red with a dark edge, under the ball
+	const char *name = "BimaaDev";
+	for (int dx = -3; dx <= 3; dx += 3)
+		for (int dy = -3; dy <= 3; dy += 3)
+			if (dx || dy) ui::font.draw(name, 640 + dx, 430 + dy, 120, al | 0x3A0000, 1);
+	ui::font.draw(name, 640, 430, 120, al | 0xE01010, 1);
+	ui::font.draw(T("Port feito por", "Port by", "Port hecho por"), 640, 405 - 12, 34, al | 0xC8C8C8, 1);
+	ui::font.draw("Red Ball 360 Definitive Edition", 640, 580, 30, (unsigned)(a * 180) << 24 | 0xFFFFFF, 1);
+	gfx::end_frame();
+}
+
 void render() {
 	if (state == PLAYING) {
 		game->render();
+		return;
+	}
+	if (state == SPLASH) {
+		splash_screen();
 		return;
 	}
 	gfx::begin_frame(0x3C8CE6);

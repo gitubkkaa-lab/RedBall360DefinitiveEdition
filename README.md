@@ -83,7 +83,7 @@ build/pc/redball360 --data data --script roteiro.txt [--dev]
 
 Cada linha do roteiro é `tick comando argumento`: `down RIGHT`, `up RIGHT`, `tap A`, `shot saida.png`, `quit`. Com
 `--dev`, RB pula a fase atual; no Red Ball 2, `RB_LEVEL=n` começa direto na fase n e `RB_NO_COMICS=1` pula os
-quadrinhos.
+quadrinhos; `RB_NO_SPLASH=1` pula a abertura.
 
 ## Compilar o `.xex`
 
