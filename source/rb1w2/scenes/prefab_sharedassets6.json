@@ -1,0 +1,1259 @@
+{
+"8": {
+"name": "Level1SpriteCollection",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 13,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "tk2dSpriteCollectionData",
+"id": 22,
+"m_Enabled": 1,
+"m_Name": "",
+"version": 3,
+"materialIdsValid": 1,
+"needMaterialInstance": 0,
+"spriteDefinitions": [
+{
+"name": "startplatform",
+"boundsData": [
+{
+"x": 0.004999876022338867,
+"y": -0.004999995231628418,
+"z": 0.0
+},
+{
+"x": 4.049999713897705,
+"y": 0.6299999952316284,
+"z": 0.0
+}
+],
+"untrimmedBoundsData": [
+{
+"x": 0.004999876022338867,
+"y": -0.004999995231628418,
+"z": 0.0
+},
+{
+"x": 4.049999713897705,
+"y": 0.6299999952316284,
+"z": 0.0
+}
+],
+"texelSize": {
+"x": 0.009999999776482582,
+"y": 0.009999999776482582
+},
+"positions": [
+{
+"x": -2.0199999809265137,
+"y": -0.3199999928474426,
+"z": 0.0
+},
+{
+"x": 2.0299997329711914,
+"y": -0.3199999928474426,
+"z": 0.0
+},
+{
+"x": -2.0199999809265137,
+"y": 0.3100000023841858,
+"z": 0.0
+},
+{
+"x": 2.0299997329711914,
+"y": 0.3100000023841858,
+"z": 0.0
+}
+],
+"normals": [],
+"tangents": [],
+"uvs": [
+{
+"x": 0.003908202983438969,
+"y": 0.5878915786743164
+},
+{
+"x": 0.003908202983438969,
+"y": 0.9833974838256836
+},
+{
+"x": 0.1269511729478836,
+"y": 0.5878915786743164
+},
+{
+"x": 0.1269511729478836,
+"y": 0.9833974838256836
+}
+],
+"normalizedUvs": [
+{
+"x": 0.0,
+"y": 0.0
+},
+{
+"x": 0.0,
+"y": 1.0
+},
+{
+"x": 1.0,
+"y": 0.0
+},
+{
+"x": 1.0,
+"y": 1.0
+}
+],
+"indices": [
+0,
+3,
+1,
+2,
+3,
+0
+],
+"material": {
+"ref": "Material",
+"file": "sharedassets6.assets",
+"id": 2
+},
+"materialId": 0,
+"sourceTextureGUID": "10ce76c1a29a8e64f883d3409ceb863b",
+"extractRegion": 0,
+"regionX": 0,
+"regionY": 0,
+"regionW": 0,
+"regionH": 0,
+"flipped": 1,
+"complexGeometry": 0,
+"physicsEngine": 1,
+"colliderType": 2,
+"customColliders": [],
+"colliderVertices": [
+{
+"x": 0.004999876022338867,
+"y": -0.12000000476837158,
+"z": 0.0
+},
+{
+"x": 2.0249998569488525,
+"y": 0.19999998807907104,
+"z": 0.10000000149011612
+}
+],
+"colliderIndicesFwd": [],
+"colliderIndicesBack": [],
+"colliderConvex": 0,
+"colliderSmoothSphereCollisions": 0,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"attachPoints": []
+},
+{
+"name": "barrier",
+"boundsData": [
+{
+"x": 0.004999995231628418,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 0.429999977350235,
+"y": 1.0199999809265137,
+"z": 0.0
+}
+],
+"untrimmedBoundsData": [
+{
+"x": 0.004999995231628418,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 0.429999977350235,
+"y": 1.0199999809265137,
+"z": 0.0
+}
+],
+"texelSize": {
+"x": 0.009999999776482582,
+"y": 0.009999999776482582
+},
+"positions": [
+{
+"x": -0.20999999344348907,
+"y": -0.5099999904632568,
+"z": 0.0
+},
+{
+"x": 0.2199999839067459,
+"y": -0.5099999904632568,
+"z": 0.0
+},
+{
+"x": -0.20999999344348907,
+"y": 0.5099999904632568,
+"z": 0.0
+},
+{
+"x": 0.2199999839067459,
+"y": 0.5099999904632568,
+"z": 0.0
+}
+],
+"normals": [],
+"tangents": [],
+"uvs": [
+{
+"x": 0.5507832169532776,
+"y": 0.0019541014917194843
+},
+{
+"x": 0.5507832169532776,
+"y": 0.0439443364739418
+},
+{
+"x": 0.7499980330467224,
+"y": 0.0019541014917194843
+},
+{
+"x": 0.7499980330467224,
+"y": 0.0439443364739418
+}
+],
+"normalizedUvs": [
+{
+"x": 0.0,
+"y": 0.0
+},
+{
+"x": 0.0,
+"y": 1.0
+},
+{
+"x": 1.0,
+"y": 0.0
+},
+{
+"x": 1.0,
+"y": 1.0
+}
+],
+"indices": [
+0,
+3,
+1,
+2,
+3,
+0
+],
+"material": {
+"ref": "Material",
+"file": "sharedassets6.assets",
+"id": 2
+},
+"materialId": 0,
+"sourceTextureGUID": "e77f2755785e2054b807129094abe219",
+"extractRegion": 0,
+"regionX": 0,
+"regionY": 0,
+"regionW": 0,
+"regionH": 0,
+"flipped": 1,
+"complexGeometry": 0,
+"physicsEngine": 1,
+"colliderType": 2,
+"customColliders": [],
+"colliderVertices": [
+{
+"x": 0.004999995231628418,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 0.2149999886751175,
+"y": 0.5099999904632568,
+"z": 0.10000000149011612
+}
+],
+"colliderIndicesFwd": [],
+"colliderIndicesBack": [],
+"colliderConvex": 0,
+"colliderSmoothSphereCollisions": 0,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"attachPoints": []
+},
+{
+"name": "exitplatform",
+"boundsData": [
+{
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 5.960000038146973,
+"y": 0.6200000047683716,
+"z": 0.0
+}
+],
+"untrimmedBoundsData": [
+{
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 5.960000038146973,
+"y": 0.6200000047683716,
+"z": 0.0
+}
+],
+"texelSize": {
+"x": 0.009999999776482582,
+"y": 0.009999999776482582
+},
+"positions": [
+{
+"x": -2.9800000190734863,
+"y": -0.3100000023841858,
+"z": 0.0
+},
+{
+"x": 2.9800000190734863,
+"y": -0.3100000023841858,
+"z": 0.0
+},
+{
+"x": -2.9800000190734863,
+"y": 0.3100000023841858,
+"z": 0.0
+},
+{
+"x": 2.9800000190734863,
+"y": 0.3100000023841858,
+"z": 0.0
+}
+],
+"normals": [],
+"tangents": [],
+"uvs": [
+{
+"x": 0.003908202983438969,
+"y": 0.0019541014917194843
+},
+{
+"x": 0.003908202983438969,
+"y": 0.5839834213256836
+},
+{
+"x": 0.1249980479478836,
+"y": 0.0019541014917194843
+},
+{
+"x": 0.1249980479478836,
+"y": 0.5839834213256836
+}
+],
+"normalizedUvs": [
+{
+"x": 0.0,
+"y": 0.0
+},
+{
+"x": 0.0,
+"y": 0.9999999403953552
+},
+{
+"x": 1.0,
+"y": 0.0
+},
+{
+"x": 1.0,
+"y": 0.9999999403953552
+}
+],
+"indices": [
+0,
+3,
+1,
+2,
+3,
+0
+],
+"material": {
+"ref": "Material",
+"file": "sharedassets6.assets",
+"id": 2
+},
+"materialId": 0,
+"sourceTextureGUID": "ea447b4eed7034d49ad5ca80302b95a4",
+"extractRegion": 0,
+"regionX": 0,
+"regionY": 0,
+"regionW": 0,
+"regionH": 0,
+"flipped": 1,
+"complexGeometry": 0,
+"physicsEngine": 1,
+"colliderType": 2,
+"customColliders": [],
+"colliderVertices": [
+{
+"x": 0.0,
+"y": -0.11000001430511475,
+"z": 0.0
+},
+{
+"x": 2.9800000190734863,
+"y": 0.19999998807907104,
+"z": 0.10000000149011612
+}
+],
+"colliderIndicesFwd": [],
+"colliderIndicesBack": [],
+"colliderConvex": 0,
+"colliderSmoothSphereCollisions": 0,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"attachPoints": []
+},
+{
+"name": "l1text1",
+"boundsData": [
+{
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 2.0999999046325684,
+"y": 0.19999998807907104,
+"z": 0.0
+}
+],
+"untrimmedBoundsData": [
+{
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 2.0999999046325684,
+"y": 0.19999998807907104,
+"z": 0.0
+}
+],
+"texelSize": {
+"x": 0.009999999776482582,
+"y": 0.009999999776482582
+},
+"positions": [
+{
+"x": -1.0499999523162842,
+"y": -0.09999999403953552,
+"z": 0.0
+},
+{
+"x": 1.0499999523162842,
+"y": -0.09999999403953552,
+"z": 0.0
+},
+{
+"x": -1.0499999523162842,
+"y": 0.09999999403953552,
+"z": 0.0
+},
+{
+"x": 1.0499999523162842,
+"y": 0.09999999403953552,
+"z": 0.0
+}
+],
+"normals": [],
+"tangents": [],
+"uvs": [
+{
+"x": 0.1328144520521164,
+"y": 0.0019541014917194843
+},
+{
+"x": 0.5429667830467224,
+"y": 0.0019541014917194843
+},
+{
+"x": 0.1328144520521164,
+"y": 0.021483398973941803
+},
+{
+"x": 0.5429667830467224,
+"y": 0.021483398973941803
+}
+],
+"normalizedUvs": [
+{
+"x": 0.0,
+"y": 0.0
+},
+{
+"x": 1.0,
+"y": 0.0
+},
+{
+"x": 0.0,
+"y": 1.0
+},
+{
+"x": 1.0,
+"y": 1.0
+}
+],
+"indices": [
+0,
+3,
+1,
+2,
+3,
+0
+],
+"material": {
+"ref": "Material",
+"file": "sharedassets6.assets",
+"id": 2
+},
+"materialId": 0,
+"sourceTextureGUID": "670bd6a5ac583894da517c8c313fb33c",
+"extractRegion": 0,
+"regionX": 0,
+"regionY": 0,
+"regionW": 0,
+"regionH": 0,
+"flipped": 0,
+"complexGeometry": 0,
+"physicsEngine": 1,
+"colliderType": 1,
+"customColliders": [],
+"colliderVertices": [],
+"colliderIndicesFwd": [],
+"colliderIndicesBack": [],
+"colliderConvex": 0,
+"colliderSmoothSphereCollisions": 0,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"attachPoints": []
+},
+{
+"name": "l1text2",
+"boundsData": [
+{
+"x": 0.004999995231628418,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 1.2300000190734863,
+"y": 0.14000000059604645,
+"z": 0.0
+}
+],
+"untrimmedBoundsData": [
+{
+"x": 0.004999995231628418,
+"y": 0.0,
+"z": 0.0
+},
+{
+"x": 1.2300000190734863,
+"y": 0.14000000059604645,
+"z": 0.0
+}
+],
+"texelSize": {
+"x": 0.009999999776482582,
+"y": 0.009999999776482582
+},
+"positions": [
+{
+"x": -0.6100000143051147,
+"y": -0.07000000029802322,
+"z": 0.0
+},
+{
+"x": 0.6200000047683716,
+"y": -0.07000000029802322,
+"z": 0.0
+},
+{
+"x": -0.6100000143051147,
+"y": 0.07000000029802322,
+"z": 0.0
+},
+{
+"x": 0.6200000047683716,
+"y": 0.07000000029802322,
+"z": 0.0
+}
+],
+"normals": [],
+"tangents": [],
+"uvs": [
+{
+"x": 0.1328144520521164,
+"y": 0.025391601026058197
+},
+{
+"x": 0.3730449080467224,
+"y": 0.025391601026058197
+},
+{
+"x": 0.1328144520521164,
+"y": 0.0390615239739418
+},
+{
+"x": 0.3730449080467224,
+"y": 0.0390615239739418
+}
+],
+"normalizedUvs": [
+{
+"x": 0.0,
+"y": 0.0
+},
+{
+"x": 1.0,
+"y": 0.0
+},
+{
+"x": 0.0,
+"y": 1.0
+},
+{
+"x": 1.0,
+"y": 1.0
+}
+],
+"indices": [
+0,
+3,
+1,
+2,
+3,
+0
+],
+"material": {
+"ref": "Material",
+"file": "sharedassets6.assets",
+"id": 2
+},
+"materialId": 0,
+"sourceTextureGUID": "9e7669af57674464aa912063eb821908",
+"extractRegion": 0,
+"regionX": 0,
+"regionY": 0,
+"regionW": 0,
+"regionH": 0,
+"flipped": 0,
+"complexGeometry": 0,
+"physicsEngine": 1,
+"colliderType": 1,
+"customColliders": [],
+"colliderVertices": [],
+"colliderIndicesFwd": [],
+"colliderIndicesBack": [],
+"colliderConvex": 0,
+"colliderSmoothSphereCollisions": 0,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"attachPoints": []
+}
+],
+"premultipliedAlpha": 0,
+"material": null,
+"materials": [
+{
+"ref": "Material",
+"file": "sharedassets6.assets",
+"id": 2
+}
+],
+"textures": [
+{
+"ref": "Texture2D",
+"file": "sharedassets6.assets",
+"id": 3
+}
+],
+"pngTextures": [],
+"materialPngTextureId": [
+0
+],
+"textureFilterMode": 1,
+"textureMipMaps": 0,
+"allowMultipleAtlases": 0,
+"spriteCollectionGUID": "555fe94414f71144c8a1bdb1be584341",
+"spriteCollectionName": "Level1SpriteCollection",
+"assetName": "",
+"loadable": 0,
+"invOrthoSize": 2.0,
+"halfTargetHeight": 50.0,
+"buildKey": 2092101339,
+"dataGuid": "042034100da37a745a442d2f70038bfb",
+"managedSpriteCollection": 0,
+"hasPlatformData": 0,
+"spriteCollectionPlatforms": "",
+"spriteCollectionPlatformGUIDs": ""
+}
+]
+},
+"9": {
+"name": "DieBall",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 14,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 17,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 16,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 1,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 23,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 12,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 1
+},
+{
+"type": "CircleCollider2D",
+"id": 19,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.005000002682209015,
+"y": -0.004999995231628418
+},
+"m_Radius": 0.08500000089406967
+},
+{
+"type": "Rigidbody2D",
+"id": 18,
+"m_UseAutoMass": false,
+"m_Mass": 0.20000000298023224,
+"m_LinearDrag": 0.0,
+"m_AngularDrag": 0.0,
+"m_GravityScale": 1.0,
+"m_IsKinematic": false,
+"m_Interpolate": 1,
+"m_SleepingMode": 1,
+"m_CollisionDetection": 0,
+"m_Constraints": 0
+},
+{
+"type": "DieBall",
+"id": 21,
+"m_Enabled": 1,
+"m_Name": ""
+}
+]
+},
+"10": {
+"name": "CheckPointSpriteAnimation",
+"tag": null,
+"layer": 0,
+"active": false,
+"comps": [
+{
+"type": "Transform",
+"id": 12,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "tk2dSpriteAnimation",
+"id": 20,
+"m_Enabled": 1,
+"m_Name": "",
+"clips": [
+{
+"name": "New Clip",
+"frames": [
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 16,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 8,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 3,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 28,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 24,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+}
+],
+"fps": 30.0,
+"loopStart": 0,
+"wrapMode": 2
+}
+]
+}
+]
+},
+"11": {
+"name": "FlagSpriteAnimation",
+"tag": null,
+"layer": 0,
+"active": false,
+"comps": [
+{
+"type": "Transform",
+"id": 15,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "tk2dSpriteAnimation",
+"id": 24,
+"m_Enabled": 1,
+"m_Name": "",
+"clips": [
+{
+"name": "New Clip",
+"frames": [
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 9,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 35,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 1,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 22,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 14,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 31,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 33,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 15,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 29,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 23,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 27,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 26,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 34,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 13,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 4,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 36,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 32,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 30,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 10,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+},
+{
+"spriteCollection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"spriteId": 0,
+"triggerEvent": 0,
+"eventInfo": "",
+"eventInt": 0,
+"eventFloat": 0.0
+}
+],
+"fps": 30.0,
+"loopStart": 0,
+"wrapMode": 2
+}
+]
+}
+]
+}
+}

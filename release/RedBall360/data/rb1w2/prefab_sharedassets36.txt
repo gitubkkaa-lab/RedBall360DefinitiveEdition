@@ -1,0 +1,11 @@
+PREFAB sharedassets36
+GO 0 -1 1 Rock Rock 0 0 1.1 22.38
+GO 1 -1 1 - Level14SpriteCollection_1 0 0 0 0
+GO 2 -1 1 - Level14World2SpriteCollection 0 0 0 0
+BODY 0 dyn 48.865 -994.188 -0 10 1 0 0.05 1 0
+SHAPE 0 0 0 1 0.4 0.6 1 poly -4.265,-1.932 -4.065,-4.265 -3.132,-6.73 1,-5.664
+SHAPE 0 0 0 1 0.4 0.6 1 poly 4.065,-2.465 5.331,6.93 -3.931,5.597 -5.264,1.399 -4.265,-1.932 1,-5.664
+SPRITE 0 0 89 -0 1 0 ffffffff 1 0.3 -0 -0 0.3 0 -0
+ROOT 6 0
+ROOT 7 1
+ROOT 8 2

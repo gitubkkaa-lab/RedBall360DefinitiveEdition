@@ -1,0 +1,6970 @@
+{
+"1": {
+"name": "Sprite12 (2)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 56,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 28.479999542236328,
+"y": 7.119999885559082,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 162,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 114,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 268,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 211,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"2": {
+"name": "TextMesh",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 57,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 19.3799991607666,
+"y": 1.7400000095367432,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 115,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 3
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 163,
+"m_Mesh": null
+},
+{
+"type": "tk2dTextMesh",
+"id": 317,
+"m_Enabled": 1,
+"m_Name": "",
+"_font": null,
+"_text": "",
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_useGradient": 0,
+"_textureGradient": 0,
+"_anchor": 6,
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_kerning": 0,
+"_maxChars": 16,
+"_inlineStyling": 0,
+"_formatting": 0,
+"_wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0,
+"data": {
+"version": 1,
+"font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 26
+},
+"text": "Level 16: Circles",
+"color": {
+"r": 0.30882352590560913,
+"g": 0.30882352590560913,
+"b": 0.30882352590560913,
+"a": 1.0
+},
+"color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"useGradient": 0,
+"textureGradient": 0,
+"anchor": 4,
+"renderLayer": 0,
+"scale": {
+"x": 0.3499999940395355,
+"y": 0.3499999940395355,
+"z": 1.0
+},
+"kerning": 0,
+"maxChars": 30,
+"inlineStyling": 0,
+"formatting": 0,
+"wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0
+}
+}
+]
+},
+"3": {
+"name": "Sprite12 (5)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 58,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 30.739999771118164,
+"y": 11.0600004196167,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 164,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 116,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 269,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 212,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"4": {
+"name": "Menu",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 59,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": -4.099999904632568,
+"y": 2.8500001430511475,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [
+{
+"ref": "Transform",
+"file": "level38",
+"id": 68
+}
+],
+"m_Father": null
+},
+{
+"type": "tk2dUIItem",
+"id": 322,
+"m_Enabled": 1,
+"m_Name": "",
+"sendMessageTarget": {
+"ref": "GameObject",
+"file": "level38",
+"id": 38
+},
+"SendMessageOnDownMethodName": "",
+"SendMessageOnUpMethodName": "",
+"SendMessageOnClickMethodName": "OnMenuClick",
+"SendMessageOnReleaseMethodName": "",
+"isChildOfAnotherUIItem": 0,
+"registerPressFromChildren": 0,
+"isHoverEnabled": 1,
+"editorExtraBounds": [],
+"editorIgnoreBounds": []
+},
+{
+"type": "BoxCollider",
+"id": 245,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_Enabled": true,
+"m_Size": {
+"x": 1.4452500343322754,
+"y": 0.7124999761581421,
+"z": 0.019999999552965164
+},
+"m_Center": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.009999999776482582
+}
+},
+{
+"type": "tk2dUISoundItem",
+"id": 321,
+"m_Enabled": 1,
+"m_Name": "",
+"uiItem": {
+"ref": "MonoBehaviour",
+"file": "level38",
+"id": 322
+},
+"downButtonSound": null,
+"upButtonSound": null,
+"clickButtonSound": {
+"ref": "AudioClip",
+"file": "sharedassets0.assets",
+"id": 11
+},
+"releaseButtonSound": null
+}
+]
+},
+"5": {
+"name": "LeftTouchButtonSwap",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 60,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": -3.9000000953674316,
+"y": -1.899999976158142,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 117,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 165,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 270,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": -0.800000011920929,
+"y": 0.6499999761581421,
+"z": 1.0
+},
+"_spriteId": 18,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "LeftTouchButton",
+"id": 323,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "BoxCollider",
+"id": 246,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_Enabled": true,
+"m_Size": {
+"x": 1.8899999856948853,
+"y": 2.6600000858306885,
+"z": 0.0
+},
+"m_Center": {
+"x": 0.0,
+"y": -0.0032499968074262142,
+"z": 0.0
+}
+}
+]
+},
+"6": {
+"name": "Sprite12 (10)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 61,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 31.81999969482422,
+"y": 19.979999542236328,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 166,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 118,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 271,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 213,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"7": {
+"name": "Flag",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 62,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 12.880000114440918,
+"y": 40.20000076293945,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 119,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 167,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 272,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 9,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 229
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "tk2dSpriteAnimator",
+"id": 312,
+"m_Enabled": 1,
+"m_Name": "",
+"library": {
+"ref": "MonoBehaviour",
+"file": "sharedassets6.assets",
+"id": 24
+},
+"defaultClipId": 0,
+"playAutomatically": 0
+},
+{
+"type": "FlagWorld2",
+"id": 324,
+"m_Enabled": 1,
+"m_Name": "",
+"winClip": {
+"ref": "AudioClip",
+"file": "sharedassets6.assets",
+"id": 5
+}
+},
+{
+"type": "BoxCollider2D",
+"id": 229,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.004999995231628418
+},
+"m_Size": {
+"x": 0.5,
+"y": 0.9300000071525574
+}
+}
+]
+},
+"8": {
+"name": "Text",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 63,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": {
+"ref": "Transform",
+"file": "level38",
+"id": 91
+}
+},
+{
+"type": "MeshFilter",
+"id": 168,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 120,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 3
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": false,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dTextMesh",
+"id": 318,
+"m_Enabled": 1,
+"m_Name": "",
+"_font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 23
+},
+"_text": "Button",
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_useGradient": 0,
+"_textureGradient": 0,
+"_anchor": 4,
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_kerning": 0,
+"_maxChars": 16,
+"_inlineStyling": 0,
+"_formatting": 0,
+"_wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0,
+"data": {
+"version": 1,
+"font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 26
+},
+"text": "swap\ncontrols",
+"color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 0.38999998569488525
+},
+"color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"useGradient": 0,
+"textureGradient": 0,
+"anchor": 4,
+"renderLayer": 2,
+"scale": {
+"x": 0.3499999940395355,
+"y": 0.3499999940395355,
+"z": 1.0
+},
+"kerning": 0,
+"maxChars": 19,
+"inlineStyling": 0,
+"formatting": 0,
+"wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": -0.3700000047683716
+}
+}
+]
+},
+"9": {
+"name": "Text",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 64,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": {
+"ref": "Transform",
+"file": "level38",
+"id": 68
+}
+},
+{
+"type": "MeshFilter",
+"id": 169,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 121,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 3
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": false,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dTextMesh",
+"id": 319,
+"m_Enabled": 1,
+"m_Name": "",
+"_font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 23
+},
+"_text": "Button",
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_useGradient": 0,
+"_textureGradient": 0,
+"_anchor": 4,
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_kerning": 0,
+"_maxChars": 16,
+"_inlineStyling": 0,
+"_formatting": 0,
+"_wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0,
+"data": {
+"version": 1,
+"font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 26
+},
+"text": "Menu",
+"color": {
+"r": 0.9034483432769775,
+"g": 1.0,
+"b": 0.0,
+"a": 1.0
+},
+"color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"useGradient": 0,
+"textureGradient": 0,
+"anchor": 4,
+"renderLayer": 2,
+"scale": {
+"x": 0.5,
+"y": 0.5,
+"z": 1.0
+},
+"kerning": 0,
+"maxChars": 19,
+"inlineStyling": 0,
+"formatting": 0,
+"wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0
+}
+}
+]
+},
+"10": {
+"name": "Sprite10 (2)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 65,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 26.53999900817871,
+"y": 12.4399995803833,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 170,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 122,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 273,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 230
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 230,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"11": {
+"name": "Sprite12 (6)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 66,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 34.05999755859375,
+"y": 16.100000381469727,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 171,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 123,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 274,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 214,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"12": {
+"name": "Checkpoint3",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 67,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 25.100000381469727,
+"y": 21.119998931884766,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 124,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 172,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 275,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 16,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 231
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CheckPoint",
+"id": 325,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "tk2dSpriteAnimator",
+"id": 313,
+"m_Enabled": 1,
+"m_Name": "",
+"library": {
+"ref": "MonoBehaviour",
+"file": "sharedassets6.assets",
+"id": 20
+},
+"defaultClipId": 0,
+"playAutomatically": 0
+},
+{
+"type": "BoxCollider2D",
+"id": 231,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": 0.0
+},
+"m_Size": {
+"x": 0.2199999988079071,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"13": {
+"name": "ButtonGraphic",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 68,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [
+{
+"ref": "Transform",
+"file": "level38",
+"id": 64
+}
+],
+"m_Father": {
+"ref": "Transform",
+"file": "level38",
+"id": 59
+}
+},
+{
+"type": "MeshFilter",
+"id": 173,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 125,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets2.assets",
+"id": 4
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": false,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 1,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dUITweenItem",
+"id": 326,
+"m_Enabled": 1,
+"m_Name": "",
+"uiItem": {
+"ref": "MonoBehaviour",
+"file": "level38",
+"id": 322
+},
+"onDownScale": {
+"x": 0.949999988079071,
+"y": 0.949999988079071,
+"z": 0.949999988079071
+},
+"tweenDuration": 0.10000000149011612,
+"canButtonBeHeldDown": 1,
+"useOnReleaseInsteadOfOnUp": 0
+},
+{
+"type": "tk2dSprite",
+"id": 276,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets2.assets",
+"id": 16
+},
+"_color": {
+"r": 0.0,
+"g": 1.0,
+"b": 0.2965517044067383,
+"a": 0.0
+},
+"_scale": {
+"x": 1.6399999856948853,
+"y": 3.0,
+"z": 1.0
+},
+"_spriteId": 32,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 1
+}
+]
+},
+"14": {
+"name": "Sprite12 (15)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 69,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 16.799999237060547,
+"y": 33.36000061035156,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 174,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 126,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 277,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2000000476837158,
+"y": 1.2000000476837158,
+"z": 1.0
+},
+"_spriteId": 4,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 215,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets34.assets",
+"id": 2
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.0059999944642186165
+},
+"m_Radius": 0.6600000262260437
+}
+]
+},
+"15": {
+"name": "Checkpoint2",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 70,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 29.920000076293945,
+"y": 13.880000114440918,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 127,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 175,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 278,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 16,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 232
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CheckPoint",
+"id": 327,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "tk2dSpriteAnimator",
+"id": 314,
+"m_Enabled": 1,
+"m_Name": "",
+"library": {
+"ref": "MonoBehaviour",
+"file": "sharedassets6.assets",
+"id": 20
+},
+"defaultClipId": 0,
+"playAutomatically": 0
+},
+{
+"type": "BoxCollider2D",
+"id": 232,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": 0.0
+},
+"m_Size": {
+"x": 0.2199999988079071,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"16": {
+"name": "Sprite12 (16)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 71,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 14.920000076293945,
+"y": 32.1400032043457,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 176,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 128,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 279,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2000000476837158,
+"y": 1.2000000476837158,
+"z": 1.0
+},
+"_spriteId": 4,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 216,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets34.assets",
+"id": 2
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.0059999944642186165
+},
+"m_Radius": 0.6600000262260437
+}
+]
+},
+"17": {
+"name": "RightTouchButton",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 72,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 3.9000000953674316,
+"y": -1.899999976158142,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 129,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 177,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 280,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 0.800000011920929,
+"y": 0.6499999761581421,
+"z": 1.0
+},
+"_spriteId": 18,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "RightTouchButton",
+"id": 328,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "BoxCollider",
+"id": 247,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_Enabled": true,
+"m_Size": {
+"x": 1.8899999856948853,
+"y": 2.6600000858306885,
+"z": 0.0
+},
+"m_Center": {
+"x": 0.0,
+"y": -0.0032499968074262142,
+"z": 0.0
+}
+}
+]
+},
+"18": {
+"name": "tk2dCameraMove",
+"tag": "MainCamera",
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 73,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 19.439998626708984,
+"y": 0.8399999737739563,
+"z": -10.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "Camera",
+"id": 111,
+"m_Enabled": 1,
+"m_ClearFlags": 4,
+"m_BackGroundColor": {
+"r": 0.1921568661928177,
+"g": 0.3019607961177826,
+"b": 0.4745098054409027,
+"a": 0.019607843831181526
+},
+"m_NormalizedViewPortRect": {
+"x": 0.0,
+"y": 0.0,
+"width": 1.0,
+"height": 1.0
+},
+"near clip plane": 0.30000001192092896,
+"far clip plane": 1000.0,
+"field of view": 60.0,
+"orthographic": true,
+"orthographic size": 480.0,
+"m_Depth": 1.0,
+"m_CullingMask": {
+"m_Bits": 1
+},
+"m_RenderingPath": -1,
+"m_TargetTexture": null,
+"m_TargetDisplay": 0,
+"m_TargetEye": 3,
+"m_HDR": false,
+"m_OcclusionCulling": true,
+"m_StereoConvergence": 10.0,
+"m_StereoSeparation": 0.02199999988079071,
+"m_StereoMirrorMode": false
+},
+{
+"type": "tk2dCamera",
+"id": 265,
+"m_Enabled": 1,
+"m_Name": "",
+"version": 1,
+"cameraSettings": {
+"projection": 0,
+"orthographicSize": 10.0,
+"orthographicPixelsPerMeter": 100.0,
+"orthographicOrigin": 1,
+"orthographicType": 0,
+"transparencySortMode": 0,
+"fieldOfView": 60.0,
+"rect": {
+"x": 0.0,
+"y": 0.0,
+"width": 1.0,
+"height": 1.0
+}
+},
+"resolutionOverride": [
+{
+"name": "Override",
+"matchBy": 2,
+"width": 0,
+"height": 0,
+"aspectRatioNumerator": 4.0,
+"aspectRatioDenominator": 3.0,
+"scale": 1.0,
+"offsetPixels": {
+"x": 0.0,
+"y": 0.0
+},
+"autoScaleMode": 0,
+"fitMode": 1
+}
+],
+"inheritSettings": null,
+"nativeResolutionWidth": 960,
+"nativeResolutionHeight": 640,
+"_unityCamera": {
+"ref": "Camera",
+"file": "level38",
+"id": 111
+},
+"viewportClippingEnabled": 0,
+"viewportRegion": {
+"x": 0.0,
+"y": 0.0,
+"z": 100.0,
+"w": 100.0
+},
+"zoomFactor": 2.0,
+"forceResolutionInEditor": 1,
+"forceResolution": {
+"x": 1334.0,
+"y": 750.0
+}
+},
+{
+"type": "FlareLayer",
+"id": 260,
+"m_Enabled": 1
+},
+{
+"type": "GUILayer",
+"id": 256,
+"m_Enabled": 1
+},
+{
+"type": "AudioListener",
+"id": 254,
+"m_Enabled": 1
+}
+]
+},
+"19": {
+"name": "LeftTouchButton",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 74,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 1.8000000715255737,
+"y": -1.899999976158142,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 130,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 178,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 281,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": -0.800000011920929,
+"y": 0.6499999761581421,
+"z": 1.0
+},
+"_spriteId": 18,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "LeftTouchButton",
+"id": 329,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "BoxCollider",
+"id": 248,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_Enabled": true,
+"m_Size": {
+"x": 2.180000066757202,
+"y": 2.630000114440918,
+"z": 0.0
+},
+"m_Center": {
+"x": -0.11999999731779099,
+"y": -0.0032499968074262142,
+"z": 0.0
+}
+}
+]
+},
+"20": {
+"name": "Sprite11 (3)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 75,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 13.039999961853027,
+"y": 39.6400032043457,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 179,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 131,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 282,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 0,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 233
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 233,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.10000000894069672
+},
+"m_Size": {
+"x": 5.960000038146973,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"21": {
+"name": "Sprite10 (6)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 76,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": -0.3434957265853882,
+"w": 0.9391542673110962
+},
+"m_LocalPosition": {
+"x": 21.639999389648438,
+"y": 29.399999618530273,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 180,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 132,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 283,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 234
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 234,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"22": {
+"name": "JumpTouchButtonSwap",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 77,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 3.299999952316284,
+"y": -1.899999976158142,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 133,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 181,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 284,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 0.800000011920929,
+"y": 0.800000011920929,
+"z": 1.0
+},
+"_spriteId": 51,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "JumpTouchButton",
+"id": 330,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "BoxCollider",
+"id": 249,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_Enabled": true,
+"m_Size": {
+"x": 2.7699999809265137,
+"y": 2.569999933242798,
+"z": 0.0
+},
+"m_Center": {
+"x": 0.14000000059604645,
+"y": -0.003999996464699507,
+"z": 0.0
+}
+}
+]
+},
+"23": {
+"name": "Sprite12 (14)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 78,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 14.899999618530273,
+"y": 34.57999801635742,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 182,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 134,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 285,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2000000476837158,
+"y": 1.2000000476837158,
+"z": 1.0
+},
+"_spriteId": 4,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 217,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets34.assets",
+"id": 2
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.0059999944642186165
+},
+"m_Radius": 0.6600000262260437
+}
+]
+},
+"24": {
+"name": "Sprite10 (3)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 79,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 26.959999084472656,
+"y": 20.719999313354492,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 183,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 135,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 286,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 235
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 235,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"25": {
+"name": "Sprite12 (3)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 80,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 30.760000228881836,
+"y": 8.4399995803833,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 184,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 136,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 287,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 218,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"26": {
+"name": "Checkpoint1",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 81,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 19.520000457763672,
+"y": 0.3999999761581421,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 137,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 185,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 288,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 16,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 236
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CheckPoint",
+"id": 331,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "tk2dSpriteAnimator",
+"id": 315,
+"m_Enabled": 1,
+"m_Name": "",
+"library": {
+"ref": "MonoBehaviour",
+"file": "sharedassets6.assets",
+"id": 20
+},
+"defaultClipId": 0,
+"playAutomatically": 0
+},
+{
+"type": "BoxCollider2D",
+"id": 236,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": 0.0
+},
+"m_Size": {
+"x": 0.2199999988079071,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"27": {
+"name": "Sprite11",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 82,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 29.53999900817871,
+"y": 3.319999933242798,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 186,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 138,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 289,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 0,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 237
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 237,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.10000000894069672
+},
+"m_Size": {
+"x": 5.960000038146973,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"28": {
+"name": "Background",
+"tag": null,
+"layer": 8,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 83,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0036035776138306,
+"y": 1.0081521272659302,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 139,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": -1,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 187,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 290,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2890626192092896,
+"y": 1.0684123039245605,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": -1
+}
+]
+},
+"29": {
+"name": "Sprite12 (12)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 84,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 14.899999618530273,
+"y": 37.099998474121094,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 188,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 140,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 291,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2000000476837158,
+"y": 1.2000000476837158,
+"z": 1.0
+},
+"_spriteId": 4,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 219,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets34.assets",
+"id": 2
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.0059999944642186165
+},
+"m_Radius": 0.6600000262260437
+}
+]
+},
+"30": {
+"name": "tk2dCameraBackground",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 85,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": -10.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "Camera",
+"id": 112,
+"m_Enabled": 1,
+"m_ClearFlags": 2,
+"m_BackGroundColor": {
+"r": 0.1921568661928177,
+"g": 0.3019607961177826,
+"b": 0.4745098054409027,
+"a": 0.019607843831181526
+},
+"m_NormalizedViewPortRect": {
+"x": 0.0,
+"y": 0.0,
+"width": 1.0,
+"height": 1.0
+},
+"near clip plane": 0.30000001192092896,
+"far clip plane": 1000.0,
+"field of view": 60.0,
+"orthographic": true,
+"orthographic size": 480.0,
+"m_Depth": 0.0,
+"m_CullingMask": {
+"m_Bits": 256
+},
+"m_RenderingPath": -1,
+"m_TargetTexture": null,
+"m_TargetDisplay": 0,
+"m_TargetEye": 3,
+"m_HDR": false,
+"m_OcclusionCulling": true,
+"m_StereoConvergence": 10.0,
+"m_StereoSeparation": 0.02199999988079071,
+"m_StereoMirrorMode": false
+},
+{
+"type": "tk2dCamera",
+"id": 266,
+"m_Enabled": 1,
+"m_Name": "",
+"version": 1,
+"cameraSettings": {
+"projection": 0,
+"orthographicSize": 10.0,
+"orthographicPixelsPerMeter": 100.0,
+"orthographicOrigin": 1,
+"orthographicType": 0,
+"transparencySortMode": 0,
+"fieldOfView": 60.0,
+"rect": {
+"x": 0.0,
+"y": 0.0,
+"width": 1.0,
+"height": 1.0
+}
+},
+"resolutionOverride": [
+{
+"name": "Override",
+"matchBy": 2,
+"width": 0,
+"height": 0,
+"aspectRatioNumerator": 4.0,
+"aspectRatioDenominator": 3.0,
+"scale": 1.0,
+"offsetPixels": {
+"x": 0.0,
+"y": 0.0
+},
+"autoScaleMode": 4,
+"fitMode": 1
+}
+],
+"inheritSettings": null,
+"nativeResolutionWidth": 960,
+"nativeResolutionHeight": 640,
+"_unityCamera": {
+"ref": "Camera",
+"file": "level38",
+"id": 112
+},
+"viewportClippingEnabled": 0,
+"viewportRegion": {
+"x": 0.0,
+"y": 0.0,
+"z": 100.0,
+"w": 100.0
+},
+"zoomFactor": 1.0,
+"forceResolutionInEditor": 1,
+"forceResolution": {
+"x": 1024.0,
+"y": 600.0
+}
+},
+{
+"type": "FlareLayer",
+"id": 261,
+"m_Enabled": 1
+},
+{
+"type": "GUILayer",
+"id": 257,
+"m_Enabled": 1
+}
+]
+},
+"31": {
+"name": "Sprite11 (1)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 86,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 32.420997619628906,
+"y": 13.5600004196167,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 189,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 141,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 292,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 0,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 238
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 238,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.10000000894069672
+},
+"m_Size": {
+"x": 5.960000038146973,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"32": {
+"name": "Sprite12",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 87,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 28.5,
+"y": 4.519999980926514,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 190,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 142,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 293,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 220,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"33": {
+"name": "SwapControls",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 88,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": -4.099999904632568,
+"y": 2.8500001430511475,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [
+{
+"ref": "Transform",
+"file": "level38",
+"id": 91
+}
+],
+"m_Father": null
+},
+{
+"type": "tk2dUIItem",
+"id": 333,
+"m_Enabled": 1,
+"m_Name": "",
+"sendMessageTarget": {
+"ref": "GameObject",
+"file": "level38",
+"id": 38
+},
+"SendMessageOnDownMethodName": "",
+"SendMessageOnUpMethodName": "",
+"SendMessageOnClickMethodName": "OnSwapControlsClick",
+"SendMessageOnReleaseMethodName": "",
+"isChildOfAnotherUIItem": 0,
+"registerPressFromChildren": 0,
+"isHoverEnabled": 1,
+"editorExtraBounds": [],
+"editorIgnoreBounds": []
+},
+{
+"type": "BoxCollider",
+"id": 250,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_Enabled": true,
+"m_Size": {
+"x": 1.0,
+"y": 0.47199997305870056,
+"z": 0.019999999552965164
+},
+"m_Center": {
+"x": 6.779999732971191,
+"y": 0.02599973976612091,
+"z": 0.009999999776482582
+}
+},
+{
+"type": "tk2dUISoundItem",
+"id": 332,
+"m_Enabled": 1,
+"m_Name": "",
+"uiItem": {
+"ref": "MonoBehaviour",
+"file": "level38",
+"id": 333
+},
+"downButtonSound": null,
+"upButtonSound": null,
+"clickButtonSound": {
+"ref": "AudioClip",
+"file": "sharedassets0.assets",
+"id": 11
+},
+"releaseButtonSound": null
+}
+]
+},
+"34": {
+"name": "Sprite11 (2)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 89,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 16.020000457763672,
+"y": 31.119998931884766,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 191,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 143,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 294,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 0,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 239
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 239,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.10000000894069672
+},
+"m_Size": {
+"x": 5.960000038146973,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"35": {
+"name": "Sprite12 (9)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 90,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 34.040000915527344,
+"y": 18.68000030517578,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 192,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 144,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 295,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 221,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"36": {
+"name": "ButtonGraphic",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 91,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 6.779999732971191,
+"y": 0.009999752044677734,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [
+{
+"ref": "Transform",
+"file": "level38",
+"id": 63
+}
+],
+"m_Father": {
+"ref": "Transform",
+"file": "level38",
+"id": 88
+}
+},
+{
+"type": "MeshFilter",
+"id": 193,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 145,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": false,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 1,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dUITweenItem",
+"id": 334,
+"m_Enabled": 1,
+"m_Name": "",
+"uiItem": {
+"ref": "MonoBehaviour",
+"file": "level38",
+"id": 333
+},
+"onDownScale": {
+"x": 0.949999988079071,
+"y": 0.949999988079071,
+"z": 0.949999988079071
+},
+"tweenDuration": 0.10000000149011612,
+"canButtonBeHeldDown": 1,
+"useOnReleaseInsteadOfOnUp": 0
+},
+{
+"type": "tk2dSprite",
+"id": 296,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 0.5529999732971191
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 54,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 1
+}
+]
+},
+"37": {
+"name": "Sprite12 (7)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 92,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 31.799999237060547,
+"y": 14.820000648498535,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 194,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 146,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 297,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 222,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"38": {
+"name": "LevelController",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 93,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "LevelController",
+"id": 335,
+"m_Enabled": 1,
+"m_Name": "",
+"redBall": {
+"ref": "GameObject",
+"file": "level38",
+"id": 55
+},
+"cam": {
+"ref": "GameObject",
+"file": "level38",
+"id": 18
+},
+"dieBall": {
+"ref": "GameObject",
+"file": "sharedassets6.assets",
+"id": 9
+},
+"currentLevelNum": 16,
+"targetZoom": 0.800000011920929,
+"targetZoom2": 2.5,
+"redBallDie": 0,
+"levelCompleted": 0,
+"cameraFollow": 1,
+"rightTouchButton": {
+"ref": "GameObject",
+"file": "level38",
+"id": 17
+},
+"leftTouchButton": {
+"ref": "GameObject",
+"file": "level38",
+"id": 19
+},
+"jumpTouchButton": {
+"ref": "GameObject",
+"file": "level38",
+"id": 43
+},
+"rightTouchButtonSwap": {
+"ref": "GameObject",
+"file": "level38",
+"id": 50
+},
+"leftTouchButtonSwap": {
+"ref": "GameObject",
+"file": "level38",
+"id": 5
+},
+"jumpTouchButtonSwap": {
+"ref": "GameObject",
+"file": "level38",
+"id": 22
+}
+},
+{
+"type": "AudioSource",
+"id": 255,
+"m_Enabled": 1,
+"OutputAudioMixerGroup": null,
+"m_audioClip": null,
+"m_PlayOnAwake": false,
+"m_Volume": 1.0,
+"m_Pitch": 1.0,
+"Loop": false,
+"Mute": false,
+"Spatialize": false,
+"Priority": 128,
+"DopplerLevel": 1.0,
+"MinDistance": 1.0,
+"MaxDistance": 500.0,
+"Pan2D": 0.0,
+"rolloffMode": 0,
+"BypassEffects": false,
+"BypassListenerEffects": false,
+"BypassReverbZones": false,
+"rolloffCustomCurve": {
+"m_Curve": [
+{
+"time": 0.0,
+"value": 1.0,
+"inSlope": 0.0,
+"outSlope": 0.0
+},
+{
+"time": 1.0,
+"value": 0.0,
+"inSlope": 0.0,
+"outSlope": 0.0
+}
+],
+"m_PreInfinity": 2,
+"m_PostInfinity": 2,
+"m_RotationOrder": 4
+},
+"panLevelCustomCurve": {
+"m_Curve": [
+{
+"time": 0.0,
+"value": 0.0,
+"inSlope": 0.0,
+"outSlope": 0.0
+}
+],
+"m_PreInfinity": 2,
+"m_PostInfinity": 2,
+"m_RotationOrder": 4
+},
+"spreadCustomCurve": {
+"m_Curve": [
+{
+"time": 0.0,
+"value": 0.0,
+"inSlope": 0.0,
+"outSlope": 0.0
+}
+],
+"m_PreInfinity": 2,
+"m_PostInfinity": 2,
+"m_RotationOrder": 4
+},
+"reverbZoneMixCustomCurve": {
+"m_Curve": [
+{
+"time": 0.0,
+"value": 1.0,
+"inSlope": 0.0,
+"outSlope": 0.0
+}
+],
+"m_PreInfinity": 2,
+"m_PostInfinity": 2,
+"m_RotationOrder": 4
+}
+}
+]
+},
+"39": {
+"name": "Sprite10 (4)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 94,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": -0.3434957265853882,
+"w": 0.9391542673110962
+},
+"m_LocalPosition": {
+"x": 21.68000030517578,
+"y": 22.399999618530273,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 195,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 147,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 298,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 240
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 240,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"40": {
+"name": "Sprite10 (5)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 95,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.3434957265853882,
+"w": 0.9391542673110962
+},
+"m_LocalPosition": {
+"x": 22.959999084472656,
+"y": 25.920000076293945,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 196,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 148,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 299,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 241
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 241,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"41": {
+"name": "tk2dCameraButtons",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 96,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": -10.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "Camera",
+"id": 113,
+"m_Enabled": 1,
+"m_ClearFlags": 4,
+"m_BackGroundColor": {
+"r": 0.1921568661928177,
+"g": 0.3019607961177826,
+"b": 0.4745098054409027,
+"a": 0.019607843831181526
+},
+"m_NormalizedViewPortRect": {
+"x": 0.0,
+"y": 0.0,
+"width": 1.0,
+"height": 1.0
+},
+"near clip plane": 0.30000001192092896,
+"far clip plane": 1000.0,
+"field of view": 60.0,
+"orthographic": true,
+"orthographic size": 480.0,
+"m_Depth": 2.0,
+"m_CullingMask": {
+"m_Bits": 32
+},
+"m_RenderingPath": -1,
+"m_TargetTexture": null,
+"m_TargetDisplay": 0,
+"m_TargetEye": 3,
+"m_HDR": false,
+"m_OcclusionCulling": true,
+"m_StereoConvergence": 10.0,
+"m_StereoSeparation": 0.02199999988079071,
+"m_StereoMirrorMode": false
+},
+{
+"type": "tk2dCamera",
+"id": 267,
+"m_Enabled": 1,
+"m_Name": "",
+"version": 1,
+"cameraSettings": {
+"projection": 0,
+"orthographicSize": 10.0,
+"orthographicPixelsPerMeter": 100.0,
+"orthographicOrigin": 1,
+"orthographicType": 0,
+"transparencySortMode": 0,
+"fieldOfView": 60.0,
+"rect": {
+"x": 0.0,
+"y": 0.0,
+"width": 1.0,
+"height": 1.0
+}
+},
+"resolutionOverride": [
+{
+"name": "Override",
+"matchBy": 2,
+"width": 0,
+"height": 0,
+"aspectRatioNumerator": 4.0,
+"aspectRatioDenominator": 3.0,
+"scale": 1.0,
+"offsetPixels": {
+"x": 0.0,
+"y": 0.0
+},
+"autoScaleMode": 4,
+"fitMode": 1
+}
+],
+"inheritSettings": null,
+"nativeResolutionWidth": 960,
+"nativeResolutionHeight": 640,
+"_unityCamera": {
+"ref": "Camera",
+"file": "level38",
+"id": 113
+},
+"viewportClippingEnabled": 0,
+"viewportRegion": {
+"x": 0.0,
+"y": 0.0,
+"z": 100.0,
+"w": 100.0
+},
+"zoomFactor": 1.0,
+"forceResolutionInEditor": 1,
+"forceResolution": {
+"x": 1024.0,
+"y": 600.0
+}
+},
+{
+"type": "FlareLayer",
+"id": 262,
+"m_Enabled": 1
+},
+{
+"type": "GUILayer",
+"id": 258,
+"m_Enabled": 1
+},
+{
+"type": "tk2dUICamera",
+"id": 264,
+"m_Enabled": 1,
+"m_Name": "",
+"raycastLayerMask": {
+"m_Bits": 4294967295
+},
+"raycastType": 0
+}
+]
+},
+"42": {
+"name": "ButtonGraphic",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 97,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [
+{
+"ref": "Transform",
+"file": "level38",
+"id": 108
+}
+],
+"m_Father": {
+"ref": "Transform",
+"file": "level38",
+"id": 99
+}
+},
+{
+"type": "MeshFilter",
+"id": 197,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 149,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets2.assets",
+"id": 4
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": false,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 1,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dUITweenItem",
+"id": 336,
+"m_Enabled": 1,
+"m_Name": "",
+"uiItem": {
+"ref": "MonoBehaviour",
+"file": "level38",
+"id": 339
+},
+"onDownScale": {
+"x": 0.949999988079071,
+"y": 0.949999988079071,
+"z": 0.949999988079071
+},
+"tweenDuration": 0.10000000149011612,
+"canButtonBeHeldDown": 1,
+"useOnReleaseInsteadOfOnUp": 0
+},
+{
+"type": "tk2dSprite",
+"id": 300,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets2.assets",
+"id": 16
+},
+"_color": {
+"r": 0.0,
+"g": 1.0,
+"b": 0.2965517044067383,
+"a": 0.0
+},
+"_scale": {
+"x": 1.6399999856948853,
+"y": 3.0,
+"z": 1.0
+},
+"_spriteId": 32,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 1
+}
+]
+},
+"43": {
+"name": "JumpTouchButton",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 98,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": -3.299999952316284,
+"y": -1.899999976158142,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 150,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 198,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 301,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 0.800000011920929,
+"y": 0.800000011920929,
+"z": 1.0
+},
+"_spriteId": 51,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "JumpTouchButton",
+"id": 337,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "BoxCollider",
+"id": 251,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_Enabled": true,
+"m_Size": {
+"x": 2.7699999809265137,
+"y": 2.569999933242798,
+"z": 0.0
+},
+"m_Center": {
+"x": -0.14000000059604645,
+"y": -0.003999996464699507,
+"z": 0.0
+}
+}
+]
+},
+"44": {
+"name": "Restart",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 99,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 4.099999904632568,
+"y": 2.8500001430511475,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [
+{
+"ref": "Transform",
+"file": "level38",
+"id": 97
+}
+],
+"m_Father": null
+},
+{
+"type": "tk2dUIItem",
+"id": 339,
+"m_Enabled": 1,
+"m_Name": "",
+"sendMessageTarget": {
+"ref": "GameObject",
+"file": "level38",
+"id": 38
+},
+"SendMessageOnDownMethodName": "",
+"SendMessageOnUpMethodName": "",
+"SendMessageOnClickMethodName": "OnRestartClick",
+"SendMessageOnReleaseMethodName": "",
+"isChildOfAnotherUIItem": 0,
+"registerPressFromChildren": 0,
+"isHoverEnabled": 1,
+"editorExtraBounds": [],
+"editorIgnoreBounds": []
+},
+{
+"type": "BoxCollider",
+"id": 252,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_Enabled": true,
+"m_Size": {
+"x": 1.4452500343322754,
+"y": 0.7124999761581421,
+"z": 0.019999999552965164
+},
+"m_Center": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.009999999776482582
+}
+},
+{
+"type": "tk2dUISoundItem",
+"id": 338,
+"m_Enabled": 1,
+"m_Name": "",
+"uiItem": {
+"ref": "MonoBehaviour",
+"file": "level38",
+"id": 339
+},
+"downButtonSound": null,
+"upButtonSound": null,
+"clickButtonSound": {
+"ref": "AudioClip",
+"file": "sharedassets0.assets",
+"id": 11
+},
+"releaseButtonSound": null
+}
+]
+},
+"45": {
+"name": "Sprite12 (1)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 100,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 30.760000228881836,
+"y": 5.840000152587891,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 199,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 151,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 302,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 223,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"46": {
+"name": "Sprite10 (1)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 101,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.34349581599235535,
+"w": 0.9391542077064514
+},
+"m_LocalPosition": {
+"x": 24.279998779296875,
+"y": 1.6999999284744263,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 200,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 152,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 303,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 242
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 242,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"47": {
+"name": "Sprite12 (8)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 102,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 36.29999923706055,
+"y": 17.31999969482422,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 201,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 153,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 304,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 224,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"48": {
+"name": "Checkpoint4",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 103,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 17.878999710083008,
+"y": 31.439998626708984,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 154,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 202,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 305,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 16,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 243
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CheckPoint",
+"id": 340,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "tk2dSpriteAnimator",
+"id": 316,
+"m_Enabled": 1,
+"m_Name": "",
+"library": {
+"ref": "MonoBehaviour",
+"file": "sharedassets6.assets",
+"id": 20
+},
+"defaultClipId": 0,
+"playAutomatically": 0
+},
+{
+"type": "BoxCollider2D",
+"id": 243,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": true,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": 0.0
+},
+"m_Size": {
+"x": 0.2199999988079071,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"49": {
+"name": "Sprite12 (4)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 104,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 28.479999542236328,
+"y": 9.760000228881836,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 203,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 155,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 306,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 2,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 225,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets37.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999995231628418,
+"y": 0.0
+},
+"m_Radius": 0.7649999856948853
+}
+]
+},
+"50": {
+"name": "RightTouchButtonSwap",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 105,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": -1.8000000715255737,
+"y": -1.899999976158142,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 156,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 204,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 307,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 0.800000011920929,
+"y": 0.6499999761581421,
+"z": 1.0
+},
+"_spriteId": 18,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "RightTouchButton",
+"id": 341,
+"m_Enabled": 1,
+"m_Name": ""
+},
+{
+"type": "BoxCollider",
+"id": 253,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_Enabled": true,
+"m_Size": {
+"x": 2.180000066757202,
+"y": 2.630000114440918,
+"z": 0.0
+},
+"m_Center": {
+"x": 0.11999999731779099,
+"y": -0.0032499968074262142,
+"z": 0.0
+}
+}
+]
+},
+"51": {
+"name": "Sprite10",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 106,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 19.479999542236328,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 205,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 157,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 308,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_spriteId": 3,
+"boxCollider2D": {
+"ref": "BoxCollider2D",
+"file": "level38",
+"id": 244
+},
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 2
+},
+{
+"type": "BoxCollider2D",
+"id": 244,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": null,
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.004999876022338867,
+"y": 0.0
+},
+"m_Size": {
+"x": 5.029999732971191,
+"y": 0.41999998688697815
+}
+}
+]
+},
+"52": {
+"name": "Sprite12 (11)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 107,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 16.779998779296875,
+"y": 38.34000015258789,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 206,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 158,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 309,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2000000476837158,
+"y": 1.2000000476837158,
+"z": 1.0
+},
+"_spriteId": 4,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 226,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets34.assets",
+"id": 2
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.0059999944642186165
+},
+"m_Radius": 0.6600000262260437
+}
+]
+},
+"53": {
+"name": "Text",
+"tag": null,
+"layer": 5,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 108,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": {
+"ref": "Transform",
+"file": "level38",
+"id": 97
+}
+},
+{
+"type": "MeshFilter",
+"id": 207,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 159,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 3
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": false,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 2,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dTextMesh",
+"id": 320,
+"m_Enabled": 1,
+"m_Name": "",
+"_font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 23
+},
+"_text": "Button",
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_useGradient": 0,
+"_textureGradient": 0,
+"_anchor": 4,
+"_scale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"_kerning": 0,
+"_maxChars": 16,
+"_inlineStyling": 0,
+"_formatting": 0,
+"_wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0,
+"data": {
+"version": 1,
+"font": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 26
+},
+"text": "Restart",
+"color": {
+"r": 0.9034483432769775,
+"g": 1.0,
+"b": 0.0,
+"a": 1.0
+},
+"color2": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"useGradient": 0,
+"textureGradient": 0,
+"anchor": 4,
+"renderLayer": 2,
+"scale": {
+"x": 0.5,
+"y": 0.5,
+"z": 1.0
+},
+"kerning": 0,
+"maxChars": 19,
+"inlineStyling": 0,
+"formatting": 0,
+"wordWrapWidth": 0,
+"spacing": 0.0,
+"lineSpacing": 0.0
+}
+}
+]
+},
+"54": {
+"name": "Sprite12 (13)",
+"tag": null,
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 109,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 16.799999237060547,
+"y": 35.880001068115234,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshFilter",
+"id": 208,
+"m_Mesh": null
+},
+{
+"type": "MeshRenderer",
+"id": 160,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets38.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 0,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "tk2dSprite",
+"id": 310,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets38.assets",
+"id": 6
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 1.2000000476837158,
+"y": 1.2000000476837158,
+"z": 1.0
+},
+"_spriteId": 4,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 0
+},
+{
+"type": "CircleCollider2D",
+"id": 227,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets34.assets",
+"id": 2
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": -0.0059999944642186165
+},
+"m_Radius": 0.6600000262260437
+}
+]
+},
+"55": {
+"name": "RedBall",
+"tag": "RedBall",
+"layer": 0,
+"active": true,
+"comps": [
+{
+"type": "Transform",
+"id": 110,
+"m_LocalRotation": {
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"w": 1.0
+},
+"m_LocalPosition": {
+"x": 19.420000076293945,
+"y": 0.8399999737739563,
+"z": 0.0
+},
+"m_LocalScale": {
+"x": 1.0,
+"y": 1.0,
+"z": 1.0
+},
+"m_Children": [],
+"m_Father": null
+},
+{
+"type": "MeshRenderer",
+"id": 161,
+"m_Enabled": true,
+"m_CastShadows": 1,
+"m_ReceiveShadows": true,
+"m_LightmapIndex": 65535,
+"m_LightmapIndexDynamic": 65535,
+"m_LightmapTilingOffset": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_LightmapTilingOffsetDynamic": {
+"x": 1.0,
+"y": 1.0,
+"z": 0.0,
+"w": 0.0
+},
+"m_Materials": [
+{
+"ref": "Material",
+"file": "sharedassets0.assets",
+"id": 2
+}
+],
+"m_SubsetIndices": [],
+"m_StaticBatchRoot": null,
+"m_UseLightProbes": true,
+"m_ReflectionProbeUsage": 1,
+"m_ProbeAnchor": null,
+"m_SortingLayerID": 0,
+"m_SortingOrder": 1,
+"m_AdditionalVertexStreams": null
+},
+{
+"type": "MeshFilter",
+"id": 209,
+"m_Mesh": null
+},
+{
+"type": "tk2dSprite",
+"id": 311,
+"m_Enabled": 1,
+"m_Name": "",
+"collection": {
+"ref": "MonoBehaviour",
+"file": "sharedassets0.assets",
+"id": 25
+},
+"_color": {
+"r": 1.0,
+"g": 1.0,
+"b": 1.0,
+"a": 1.0
+},
+"_scale": {
+"x": 0.6499999761581421,
+"y": 0.6499999761581421,
+"z": 1.0
+},
+"_spriteId": 5,
+"boxCollider2D": null,
+"polygonCollider2D": [],
+"edgeCollider2D": [],
+"boxCollider": null,
+"meshCollider": null,
+"meshColliderPositions": [],
+"meshColliderMesh": null,
+"renderLayer": 1
+},
+{
+"type": "CircleCollider2D",
+"id": 228,
+"m_Enabled": 1,
+"m_Density": 1.0,
+"m_Material": {
+"ref": "PhysicsMaterial2D",
+"file": "sharedassets6.assets",
+"id": 4
+},
+"m_IsTrigger": false,
+"m_UsedByEffector": false,
+"m_Offset": {
+"x": 0.0,
+"y": 0.0
+},
+"m_Radius": 0.20799998939037323
+},
+{
+"type": "Rigidbody2D",
+"id": 210,
+"m_UseAutoMass": false,
+"m_Mass": 1.0,
+"m_LinearDrag": 0.0,
+"m_AngularDrag": 0.05000000074505806,
+"m_GravityScale": 1.0,
+"m_IsKinematic": false,
+"m_Interpolate": 1,
+"m_SleepingMode": 1,
+"m_CollisionDetection": 1,
+"m_Constraints": 0
+},
+{
+"type": "RedBallController",
+"id": 342,
+"m_Enabled": 1,
+"m_Name": "",
+"jumpClip": {
+"ref": "AudioClip",
+"file": "sharedassets6.assets",
+"id": 6
+},
+"dieClip": {
+"ref": "AudioClip",
+"file": "sharedassets6.assets",
+"id": 7
+},
+"leftTouch": 0,
+"rightTouch": 0,
+"jumpTouch": 0
+}
+]
+}
+}

@@ -29,6 +29,9 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   liberada, cinza com cadeado: bloqueada, laranja: selecionada), a bandeira na próxima fase e a coroa quando as 20
   estão vencidas. As fases bônus ficam numa coluna na margem esquerda. LB/RB andam pelo caminho.
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
+- **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a
+  mesma bola e a mesma física do Mundo 1 deste port. Depois de zerar o Mundo 1, aperte (Y) no card do Red Ball no
+  launcher para trocar entre Mundo 1 e Mundo 2. O Mundo 2 tem save, seletor de fases e títulos traduzidos.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
   próprio Xbox 360 para escolher a conta.
@@ -105,7 +108,8 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
   (`B2_FLASH_SOLVER` em `b2Settings.h`), então carros, trens e plataformas se comportam igual ao original.
 - `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
   ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
-  checkpoints, pausa, relógio).
+  checkpoints, pausa, relógio). `w2_level.cpp` e `w2_game.cpp` são o Mundo 2: os scripts da versão Unity
+  (LevelController, CheckPoint, plataformas, serras, pedras...) sobre o Box2D e a bola do Mundo 1.
 - `src/rb2/` – Red Ball 2: `level.cpp` traz `Level`, `Player`, `GameObject`, os contatos e a flutuação na água;
   `levels.cpp` tem as 25 fases (os corpos, juntas e controladores vêm de `levels_gen.inc`, gerado do ActionScript
   pelo `tools/rb2/convert_levels.py`; a lógica própria de cada fase foi portada à mão); `fx.cpp` imita o Tweener e as
@@ -131,6 +135,11 @@ python3 tools/launcher/make_launcher_art.py data/rb1 data/launcher
 # música calma e efeitos sonoros do launcher (sintetizados, no estilo do painel do Xbox 360)
 python3 tools/launcher/make_launcher_sounds.py data/launcher/sounds
 ```
+
+O Mundo 2 do Red Ball 1 sai do APK da versão Unity (pasta `assets/bin/Data`): `tools/rb1w2/extract.py` (UnityPy e
+TypeTreeGeneratorAPI) tira as cenas, prefabs, sprites e materiais para `source/rb1w2`, e `tools/rb1w2/convert.py
+source/rb1w2 data/rb1w2` monta o atlas e as fases. As fases ficam a 0,88 da escala da bola, para o pulo e o controle
+no ar da bola do port alcançarem o que a bola original alcançava.
 
 O Red Ball 2 sai do SWF dele (`source/rb2/`) com `tools/assets/build_rb2.sh` (as músicas ficam em mono para
 tocar por streaming e as páginas dos quadrinhos numa resolução um pouco menor, para caber na memória).
