@@ -96,7 +96,7 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 			std::string kind;
 			int ccd;
 			ls >> i;
-			W2Object &o = into[i + (prefab ? 0 : 0)];
+			W2Object &o = into[i + base];
 			ls >> kind >> o.bx >> o.by >> o.bangle >> o.mass >> o.gravityScale >> o.linDrag >> o.angDrag >> ccd >> o.constraints;
 			o.hasBody = true;
 			o.kinematic = kind == "kin";
@@ -121,14 +121,14 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 					}
 				}
 			}
-			into[i].owner = d.owner;
-			into[i].shapeDefs.push_back(d);
+			into[i + base].owner = d.owner;
+			into[i + base].shapeDefs.push_back(d);
 		} else if (kw == "SPRITE") {
 			int owner, i, play, on;
 			float negz, order;
 			std::string col;
 			ls >> owner >> i;
-			W2Object &o = into[i];
+			W2Object &o = into[i + base];
 			o.owner = owner >= 0 ? owner + base : -1;
 			ls >> o.sym >> negz >> order >> play >> col >> on >> o.rel.a >> o.rel.b >> o.rel.c >> o.rel.d >> o.rel.tx >> o.rel.ty;
 			o.z = -negz;
@@ -140,7 +140,7 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 			int owner, i, on;
 			std::string col, text;
 			ls >> owner >> i;
-			W2Object &o = into[i];
+			W2Object &o = into[i + base];
 			ls >> o.textX >> o.textY >> o.textSize >> col >> on;
 			std::getline(ls, text);
 			while (!text.empty() && text[0] == ' ') text.erase(0, 1);
@@ -160,7 +160,7 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 				if (!v.empty() && v[0] == '@') v = "@" + std::to_string(atoi(v.c_str() + 1) + (atoi(v.c_str() + 1) >= 0 ? base : 0));
 				sc.args[k] = v;
 			}
-			into[i].scripts.push_back(sc);
+			into[i + base].scripts.push_back(sc);
 		} else if (kw == "JOINT") {
 			W2Joint j;
 			int collide;
@@ -174,15 +174,16 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 		} else if (kw == "LINE") {
 			int i;
 			ls >> i;
-			ls >> into[i].lineWidth;
+			ls >> into[i + base].lineWidth;
 		} else if (kw == "BACKGROUND") {
 			ls >> background_;
 		} else if (kw == "BALL") {
 			ls >> ballObj_;
 		}
 	}
-	for (W2Object &o : into)
-		if (o.parent >= 0) into[o.parent].children.push_back(o.idx);
+	// (a prefab's lines number its own objects: they go after the level's, from base on)
+	for (size_t k = base; k < into.size(); k++)
+		if (into[k].parent >= 0) into[into[k].parent].children.push_back(into[k].idx);
 	return true;
 }
 
