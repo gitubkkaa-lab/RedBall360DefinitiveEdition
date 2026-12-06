@@ -15,7 +15,7 @@ import java.util.*;
 // env RENDER_RECOLOR="shape:rrggbb:rrggbb,...": a shape's solid fills of the first colour are drawn in the second
 // (Red Ball 3's teeth, dark red in the SWF, drawn white)
 // env RENDER_WHITEN="bitmap@y,x0,x1,amount@...;...": a bitmap's pixels on row y from x0 to x1 are moved toward white by
-// amount (half as much at the two ends): the teeth of the face in Red Ball 3's health bar, a small photo
+// amount (less at the two ends): the teeth of the face in Red Ball 3's health bar, a small photo
 public class Render {
   public static void main(String[] a) throws Exception {
     SWF swf = new SWF(new BufferedInputStream(new FileInputStream(a[0])), false);
