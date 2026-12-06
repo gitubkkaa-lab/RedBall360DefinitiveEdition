@@ -413,7 +413,7 @@ def write_objects(gos, lines, prefix=''):
         # joints: anchors in the body's own space (its scale included), the connected one in the other body's or the
         # world's
         for c in g['comps']:
-            if 'Joint2D' not in c['type']: continue
+            if 'Joint2D' not in c['type'] or not c.get('m_Enabled', 1): continue  # (the trampolines' springs are off)
             cb = c.get('m_ConnectedRigidBody')
             ci = -1
             if cb:
