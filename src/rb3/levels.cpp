@@ -746,6 +746,10 @@ struct Level_20 : Level {
 		for (int i = 0; i <= 8; i++) CreateJoint(e_revoluteJoint, rope[i], rope[i + 1], false, {rope[i]->GetPosition()});
 		CreateJoint(e_revoluteJoint, rope[9], magnet1Body, false, {rope[9]->GetPosition()});
 		cage1Joint = CreateJoint(e_weldJoint, magnet1Body, cage1Body, true, {cage1Body->GetPosition()});
+		// The cage rests on the trapdoor through the fight; when the doors slide apart they dragged it round by a
+		// corner, tilted it some 45 degrees and wedged it between the two hinged doors, where it stuck for seconds
+		// (or fell onto the saws). Hanging from the magnet, the cage stays upright; let go, it turns freely.
+		cage1Body->SetFixedRotation(true);
 		hideLand1 = CreateObject(new HideLand(this, C("tunel1")));
 		hideLand2 = CreateObject(new HideLand(this, C("tunel2")));
 		pink = CreateObject(new Player(this, C("pinkMC")));
@@ -818,6 +822,7 @@ struct Level_20 : Level {
 				nail1Body->SetLinearVelocity(b2Vec2(0, -0.89f));
 				if (cage1Joint) {
 					DestroyJoint(cage1Joint);
+					if (!Dead(cage1Body)) cage1Body->SetFixedRotation(false);
 					SOUND.StopLoop();
 					SOUND.Play("FxHelpEnd");
 				}
