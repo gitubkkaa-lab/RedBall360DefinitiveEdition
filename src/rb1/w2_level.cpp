@@ -22,7 +22,8 @@ static const float kDeg = 3.14159265f / 180;
 static const uint16 CAT_STATIC = 1, CAT_KIN = 2, CAT_DYN = 4;
 // stage px per Unity unit on the screen: tk2dCameraMove's 100 px a unit at LevelController's zoom for a 1280 px wide
 // screen, Lerp(0.8, 2.5, InverseLerp(960, 2560, 1280))
-static const float kScreenPerUnit = 100 * (0.8f + 1.7f * (1280.0f - 960) / (2560 - 960));
+// screen px per stage px: World 1's (ui::kStageScale), so the ball is the same size on the screen in both worlds
+static const float kScreenPerUnit = ui::kStageScale;
 
 float W2Script::f(const char *k, float d) const {
 	auto it = args.find(k);
@@ -236,7 +237,6 @@ W2Level::W2Level(Library *lib, int id) : id_(id), lib_(lib) {
 	}
 	if (background_) bg_ = DisplayObject::create(lib_, background_);
 	for (W2Object &o : objs) refresh(o.idx);
-	b2MarkInternalEdges(ground_);
 	for (W2Joint &j : joints_) makeJoint(j);
 	for (W2Object &o : objs)
 		if (o.inHierarchy(this)) startScripts(o.idx);
@@ -286,8 +286,17 @@ void W2Level::create(W2Object &o) {
 }
 
 void W2Level::createShapes(W2Object &o) {
-	if (!o.shapes.empty() || o.idx == ballObj_) return;
-	b2Body *body = o.owner >= 0 ? objs[o.owner].body : ground_;
+	if (!o.shapes.empty() || o.idx == ballObj_ || o.shapeDefs.empty()) return;
+	b2Body *body = o.owner >= 0 ? objs[o.owner].body : nullptr;
+	if (o.owner < 0) {
+		// a static collider: a body of its own, so that b2MarkInternalEdges joins only the pieces of its own
+		// polygon (a rock standing on a platform would otherwise hide the platform's top from the ball)
+		if (!o.staticBody) {
+			b2BodyDef gd;
+			o.staticBody = world_->CreateBody(&gd);
+		}
+		body = o.staticBody;
+	}
 	if (!body) return;
 	bool kin = o.owner >= 0 && objs[o.owner].kinematic;
 	bool stat = o.owner < 0;
@@ -325,11 +334,12 @@ void W2Level::createShapes(W2Object &o) {
 		b2Shape *s = on->CreateShape(sd);
 		if (s) o.shapes.push_back(s);
 	}
+	if (stat) b2MarkInternalEdges(body);
 }
 
 void W2Level::destroyShapes(W2Object &o) {
 	if (o.idx == ballObj_) return;
-	b2Body *body = o.owner >= 0 ? objs[o.owner].body : ground_;
+	b2Body *body = o.owner >= 0 ? objs[o.owner].body : o.staticBody;
 	if (body)
 		for (b2Shape *s : o.shapes) s->GetBody()->DestroyShape(s);
 	o.shapes.clear();
@@ -827,9 +837,11 @@ void W2Level::SetControl() {
 }
 
 void W2Level::killBall() {
-	// LevelController.Update: the ball bursts into 8 DieBalls, and the level starts again 2 s later
+	// LevelController.Update: the ball bursts into 8 DieBalls, and the level starts again 2 s later. The pieces
+	// fly as World 1's (Level.PlayerDie): a third of the ball's speed and 7 m/s outwards.
 	W2Object &b = objs[ballObj_];
 	float x = ux(b), y = uy(b);
+	b2Vec2 v = ball_ ? ball_->GetLinearVelocity() : b2Vec2(0, 0);
 	destroy(ballObj_);
 	ball_ = nullptr;
 	if (soundIs) audio::play(snd.ballDie, 0.4f);
@@ -841,7 +853,10 @@ void W2Level::killBall() {
 		s.timer = 2;
 		s.started = true;
 		objs[k].scripts.push_back(s);
-		addImpulse(objs[k], frand(-0.9f, 0.9f) * 0.2f, frand(0.7f, 1) * 0.2f / 0.2f * 0.2f);
+		if (b2Body *pb = objs[k].body) {
+			float a = i * 2 * 3.14159265f / 8;
+			pb->SetLinearVelocity(b2Vec2(v.x / 3 + 7 * cosf(a), v.y / 3 + 7 * sinf(a)));
+		}
 	}
 	restartFrames_ = 62;
 	OutControl();
@@ -918,8 +933,10 @@ void W2Level::Update() {
 		}
 		// RedBallController: below y = -7 the ball is lost
 		if (uy(objs[ballObj_]) < -7) redBallDie = true;
-		camX = pp.x * kPhys;
-		camY = pp.y * kPhys;
+		// World 1's camera (Level.Update): a fifth of the way to the ball each frame (Tweener's easeOutExpo)
+		const float k = 1 - powf(2, -10.0f / 31);
+		camX += (pp.x * kPhys - camX) * k;
+		camY += (pp.y * kPhys - camY) * k;
 	}
 	aVariable = dVariable = wVariable = false;
 	if (redBallDie && !redBallDied && !levelCompleted) {
@@ -930,6 +947,8 @@ void W2Level::Update() {
 	if (restartFrames_ > 0 && --restartFrames_ == 0) loseDone_ = true;
 	if (winFrames_ > 0 && --winFrames_ == 0) winDone_ = true;
 	// the animations that play once stop on their last frame
+	for (W2Object &o : objs)
+		if (o.clip && !o.destroyed) o.clip->advance();
 	for (W2Object &o : objs)
 		if (o.clip && !o.autoPlay && o.clip->is_playing() && o.clip->current_frame() >= o.clip->total_frames()) o.clip->stop();
 }
@@ -1005,7 +1024,7 @@ void W2Level::render(const Matrix &screen) const {
 		});
 		self->orderDirty_ = false;
 	}
-	float k = kScreenPerUnit / S;
+	float k = kScreenPerUnit; // World 1's scale
 	Matrix view;
 	view.a = view.d = k;
 	view.tx = 640 - camX * k;

@@ -31,7 +31,9 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
 - **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a
   mesma bola e a mesma física do Mundo 1 deste port. Depois de zerar o Mundo 1, aperte (Y) no card do Red Ball no
-  launcher para trocar entre Mundo 1 e Mundo 2. O Mundo 2 tem save, seletor de fases e títulos traduzidos.
+  launcher para trocar entre Mundo 1 e Mundo 2. O Mundo 2 tem save, seletor de fases e títulos traduzidos, a
+  câmera do Mundo 1 (mesmo zoom e mesmo acompanhamento suave) e as imagens do Mundo 1 em tudo que é igual nos dois
+  (bola, bandeiras, checkpoints, espinhos, plataformas repetidas); o que é novo do Mundo 2 usa a textura dele.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
   próprio Xbox 360 para escolher a conta.

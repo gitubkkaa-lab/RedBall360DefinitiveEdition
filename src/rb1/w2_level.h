@@ -48,6 +48,7 @@ struct W2Object {
 	// body (its own, if it has a rigidbody or a script moves it)
 	bool hasBody = false, kinematic = false, created = false;
 	b2Body *body = nullptr;
+	b2Body *staticBody = nullptr;   // its static colliders (no rigidbody)
 	float bx = 0, by = 0, bangle = 0, mass = 1, gravityScale = 1, linDrag = 0, angDrag = 0;
 	int constraints = 0;
 	float kvx = 0, kvy = 0, kw = 0;  // a kinematic body's velocity (m/s, rad/s)

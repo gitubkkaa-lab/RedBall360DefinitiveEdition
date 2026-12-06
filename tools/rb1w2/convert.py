@@ -12,12 +12,17 @@ gravity 10), whose jump and air control are a little weaker for the ball's size 
 levels are drawn at WORLD (0.88) of the ball's scale (the Unity ball, radius 0.208, would be 10.5 px), so the
 port's ball jumps as high and flies as far, measured in the levels, as the original one. y points down.
 
-usage: convert.py <source/rb1w2> <data/rb1w2>
+What World 1 already has is World 1's: a sprite whose picture is one of World 1's symbols (the ball, its burst
+pieces, the checkpoints and flags, the spikes, and the shapes the Unity edition took from World 1's levels) is drawn
+with World 1's image from data/rb1, fitted over the Unity one; what is new to World 2 keeps the Unity texture.
+
+usage: convert.py <source/rb1w2> <data/rb1w2> [<data/rb1>]
 """
 import json, math, os, sys
 from PIL import Image
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+W1 = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(OUT)), 'rb1')
 WORLD = float(os.environ.get('RB1W2_WORLD', '0.88'))
 S = 10.5 / 0.208 * WORLD  # stage px per Unity unit (src/rb1/w2_level.h: the same)
 R = 100.0                 # image px per Unity unit (tk2d's texel size, 0.01)
@@ -493,13 +498,85 @@ def main():
     pack()
 
 
+# ---------------------------------------------------------------- World 1's pictures
+# the same picture, by name: Unity's names for World 1's symbols (PlayerBox, PlayerDiePart, checkPoint's clip,
+# levelAim's clip)
+W1_BY_NAME = {'PlayerBox2': 23, 'PlayerDiePart': 19, 'checkpoint1': 85, 'flag1': 68}
+MATCH = 0.03  # mean difference of the two pictures at 24x24 (the same picture: under 0.025; another: over 0.09)
+
+
+def w1_library():
+    """World 1's baked symbols: {id: [frames (page, x, y, w, h, ox, oy, zoom)]}"""
+    syms = {}
+    for l in open(os.path.join(W1, 'scene.txt')):
+        p = l.split()
+        if p[0] == 'IMG':
+            syms.setdefault(int(p[1]), {})[int(p[2])] = tuple(map(int, p[3:8])) + tuple(map(float, p[8:11]))
+    return {k: [v[i] for i in sorted(v)] for k, v in syms.items()}
+
+
+w1_pages = {}
+
+
+def w1_image(e):
+    pg, x, y, w, h = e[:5]
+    if pg not in w1_pages: w1_pages[pg] = Image.open(os.path.join(W1, 'atlas%d.png' % pg)).convert('RGBA')
+    return w1_pages[pg].crop((x, y, x + w, y + h))
+
+
+def feature(im):
+    a = [p for p in im.resize((24, 24), Image.BILINEAR).getdata()]
+    return [c * p[3] / 65025 for p in a for c in p[:3]] + [p[3] / 255 for p in a]
+
+
+def w1_match(frames, baked):
+    """World 1's symbol with the same picture as this one (its first frame), or None"""
+    if not os.path.exists(os.path.join(W1, 'scene.txt')): return None
+    global w1_syms, w1_feats
+    if 'w1_syms' not in globals():
+        w1_syms = w1_library()
+        w1_feats = {}
+    cid, spr = frames[0]
+    name = colls[cid]['defs'][spr]['name']
+    if name in W1_BY_NAME: return W1_BY_NAME[name]
+    im = baked[0]
+    w, h = im.width / ZOOM, im.height / ZOOM  # stage px
+    f = feature(im)
+    best = None
+    for k, fr in w1_syms.items():
+        if len(fr) < len(frames): continue
+        e = fr[0]
+        if abs(e[3] / e[7] * WORLD / w - 1) > 0.08 or abs(e[4] / e[7] * WORLD / h - 1) > 0.08: continue
+        if k not in w1_feats: w1_feats[k] = feature(w1_image(e))
+        d = sum(abs(a - b) for a, b in zip(w1_feats[k], f)) / len(f)
+        if d < MATCH and (best is None or d < best[0]): best = (d, k)
+    return best and best[1]
+
+
 def pack():
     """every symbol's frames baked and packed in pages (shelves, tallest first)"""
     imgs = []
+    reused = []
     for sid, frames, cls in sym_list:
-        for fi, (cid, spr) in enumerate(frames):
-            im, x0, y1 = bake(cid, spr)
-            imgs.append([sid, fi, im, x0, y1])
+        baked = [bake(cid, spr) for cid, spr in frames]
+        m = w1_match(frames, [b[0] for b in baked])
+        if m is None:
+            for fi, (im, x0, y1) in enumerate(baked):
+                imgs.append([sid, fi, im, x0, y1])
+            continue
+        # World 1's frames, their first one's box over the Unity picture's
+        fr = w1_syms[m]
+        im0, x0, y1 = baked[0]
+        e = fr[0]
+        s = (im0.width / ZOOM) / (e[3] / e[7])
+        for fi in range(len(frames)):
+            e2 = fr[fi]
+            # an image's top left, in units: Unity's box plus World 1's offset from its first frame, scaled
+            ox = x0 + (e2[5] - e[5]) * s / S
+            oy = y1 - (e2[6] - e[6]) * s / S
+            imgs.append([sid, fi, w1_image(e2), ox, oy, (e2[7] / s) / ZOOM])
+        reused.append('%d=%d' % (sid, m))
+    print('from World 1:', ' '.join(reused))
     order = sorted(range(len(imgs)), key=lambda k: -imgs[k][2].height)
     pages = [Image.new('RGBA', (PAGE, PAGE), (0, 0, 0, 0))]
     x = y = shelf = 0
@@ -510,7 +587,8 @@ def pack():
         if w > PAGE or h > PAGE:
             s = min((PAGE - 2) / im.width, (PAGE - 2) / im.height)
             im = imgs[k][2] = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
-            imgs[k].append(s)
+            if len(imgs[k]) > 5: imgs[k][5] *= s
+            else: imgs[k].append(s)
             w, h = im.width + 2, im.height + 2
         if x + w > PAGE:
             x, y, shelf = 0, y + shelf, 0
