@@ -451,6 +451,16 @@ void W2Level::makeJoint(W2Joint &j) {
 			d.motorSpeed = -j.extra[4] * kDeg;
 			d.maxMotorTorque = j.extra[5] * kMass * K * K;
 		}
+		// a plank hinged at its middle on the world (level 4's) has its collider a fraction of a pixel off centre:
+		// the hinge would tip it round slowly before the ball touched it. Its weight goes on the hinge, so it stays
+		// level until something pushes it, as in the Unity game.
+		if (j.b < 0 && (a->GetWorldCenter() - pa).Length() * kPhys < 1) {
+			b2MassData md;
+			md.mass = a->GetMass();
+			md.center = a->GetLocalPoint(pa);
+			md.I = a->GetInertia();
+			a->SetMass(&md);
+		}
 		j.joint = world_->CreateJoint(&d);
 	} else if (j.type == "SliderJoint2D") {
 		b2PrismaticJointDef d;
