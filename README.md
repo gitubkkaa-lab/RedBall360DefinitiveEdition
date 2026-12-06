@@ -35,6 +35,16 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   avisa que ele ainda está bloqueado). O Mundo 2 tem save, seletor de fases e títulos traduzidos, a
   câmera do Mundo 1 (mesmo zoom e mesmo acompanhamento suave) e as imagens do Mundo 1 em tudo que é igual nos dois
   (bola, bandeiras, checkpoints, espinhos, plataformas repetidas); o que é novo do Mundo 2 usa a textura dele.
+- **Red Ball 3 completo:** as 20 fases da Tournament Edition com todas as mecânicas (helicóptero, molas,
+  plataformas de mão única e que quebram, ímã, serras, água), os quadrinhos do começo e do fim, o seletor de fases
+  próprio e a luta contra o chefe na fase 20, com as barras de vida.
+- **Red Ball 3 – correções:**
+  - os dentes da bola vermelha e da bola rosa são brancos (no jogo, nos quadrinhos, no título e no card do launcher);
+  - o rostinho da Red Ball na barra de vida da luta usa um sprite novo, com o sorriso e os dentes brancos;
+  - na fase 20, depois de derrotar o chefe, a gaiola da namorada não fica mais presa no alçapão;
+  - na pausa, as serras e a plataforma de saída da namorada não aparecem mais através do chão (o jogo é escurecido
+    inteiro, em vez de cada peça ficar meio transparente); elas continuam aparecendo quando o chefe é derrotado.
+- **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
   próprio Xbox 360 para escolher a conta.
@@ -117,6 +127,10 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
   `levels.cpp` tem as 25 fases (os corpos, juntas e controladores vêm de `levels_gen.inc`, gerado do ActionScript
   pelo `tools/rb2/convert_levels.py`; a lógica própria de cada fase foi portada à mão); `fx.cpp` imita o Tweener e as
   partículas do jogo; `rb2_game.cpp` é o `Game` (fases, pontuação, pausa, quadrinhos, música, save).
+- `src/rb3/` – Red Ball 3: `level.cpp` traz `Level`, a bola e os objetos do jogo (plataformas, molas, helicóptero,
+  ímã, serras...); `levels.cpp` tem as 20 fases portadas do ActionScript, com a geometria em `level_geometry.inc`;
+  `rb3_game.cpp` é o `Game` (fases, pontuação, pausa, quadrinhos, música, save). Usa o Box2D 2.1
+  (`third_party/box2d21/`), com os contatos atualizados como no Box2DFlash 2.1a.
 - `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
 - `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
   alimentadora, controles pelo XAM.
@@ -150,11 +164,19 @@ borda de cima dela.
 O Red Ball 2 sai do SWF dele (`source/rb2/`) com `tools/assets/build_rb2.sh` (as músicas ficam em mono para
 tocar por streaming e as páginas dos quadrinhos numa resolução um pouco menor, para caber na memória).
 
+O Red Ball 3 sai do SWF dele (`source/rb3/`) com `tools/assets/build_rb3.sh`, em três bibliotecas que o Xbox carrega
+uma de cada vez: `data/rb3` (fases, fundo e objetos), `data/rb3_intro` e `data/rb3_end` (os quadrinhos). O mesmo
+script gera o card, o seletor de fases e a abertura do launcher (`tools/launcher/make_rb3_*.py`, `make_splash.py`).
+Duas variáveis de ambiente do renderizador (`tools/assets/Render.java`) corrigem a arte na hora de desenhar:
+`RENDER_RECOLOR` troca uma cor de preenchimento de uma forma (os dentes vermelho-escuros viram brancos) e
+`RENDER_BITMAP` troca uma imagem do SWF por um PNG do mesmo tamanho (o rosto da barra de vida, de
+`source/rb3/hud_face_red.png`).
+
 `build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048
 (`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
 
 ## Próximos jogos
 
-Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 3: gerar `data/rb3` do SWF dele com o
-mesmo pipeline, portar as fases para `src/rb3/` e trocar `nullptr` pela fábrica dele em `kGames`
+Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 4: gerar os dados dele com o mesmo
+pipeline, portar as fases para uma pasta própria em `src/` e trocar `nullptr` pela fábrica dele em `kGames`
 (`src/launcher/app.cpp`), junto com o número de fases e de fases bônus; o card perde o "EM BREVE" sozinho.
