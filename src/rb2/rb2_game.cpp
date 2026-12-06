@@ -446,8 +446,9 @@ void Rb2Game::render() {
 	draw_rect(20, 18, ui::mono.measure(clockDisp.text, 30) + 28, 46, 0x90FFFFFF);
 	ui::mono.draw(clockDisp.text, 34, 24, 30, 0xFF000000);
 	char buf[64];
-	if (m_currId > kLevels) snprintf(buf, sizeof buf, "%s %d/%d", T("B\xC3\xB4nus", "Bonus", "Extra"), m_currId - kLevels, kBonus);
-	else snprintf(buf, sizeof buf, "%s %02d", T("Fase", "Level", "Nivel"), m_currId);
+	// the level counter as all the port's: "Fase 02/20", "Bônus 01/05"
+	if (m_currId > kLevels) snprintf(buf, sizeof buf, "%s %02d/%02d", T("B\xC3\xB4nus", "Bonus", "Extra"), m_currId - kLevels, kBonus);
+	else snprintf(buf, sizeof buf, "%s %02d/%02d", T("Fase", "Level", "Nivel"), m_currId, kLevels);
 	hud_box(1260, 18, buf, 2);
 	if (level_) {
 		snprintf(buf, sizeof buf, "%s %d/%d", T("Estrelas", "Stars", "Estrellas"), Level::starsCollected, level_->starsNeed);
