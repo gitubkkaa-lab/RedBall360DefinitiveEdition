@@ -63,7 +63,8 @@ classes = {v: k for k, v in symbols.items()}
 jdir = os.path.join(work, 'java'); os.makedirs(jdir, exist_ok=True)
 for j in ('Render.java', 'Rects.java'):
     shutil.copy(os.path.join(HERE, j), jdir)
-if not os.path.exists(os.path.join(jdir, 'Render.class')):
+if not os.path.exists(os.path.join(jdir, 'Render.class')) or \
+        os.path.getmtime(os.path.join(jdir, 'Render.class')) < os.path.getmtime(os.path.join(jdir, 'Render.java')):
     run(['javac', '-cp', CP, '-d', jdir, os.path.join(jdir, 'Render.java'), os.path.join(jdir, 'Rects.java')])
 
 def jrender(jobs):
