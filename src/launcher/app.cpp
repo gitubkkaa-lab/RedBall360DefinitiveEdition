@@ -404,8 +404,7 @@ void tick(const Input &in) {
 				flash(T("Termine o Mundo 1 para liberar o Mundo 2", "Finish World 1 to unlock World 2", "Termina el Mundo 1 para desbloquear el Mundo 2"));
 			} else {
 				rb1_world = 3 - rb1_world;
-				sfx(snd.move);
-				flash(rb1_world == 2 ? T("Red Ball: Mundo 2", "Red Ball: World 2", "Red Ball: Mundo 2") : T("Red Ball: Mundo 1", "Red Ball: World 1", "Red Ball: Mundo 1"));
+				sfx(snd.move); // the card itself shows the world: no message
 			}
 		} else if (in.hit(BTN_X)) {
 			sfx(snd.open);

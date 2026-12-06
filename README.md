@@ -4,9 +4,9 @@ Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência
 
 | # | Jogo | Situação |
 |---|------|----------|
-| 1 | Red Ball (12 fases + 5 bônus) | **jogável** |
+| 1 | Red Ball – Mundo 1 (12 fases + 5 bônus) e Mundo 2 (16 fases) | **jogável** |
 | 2 | Red Ball 2 (20 fases + 5 bônus) | **jogável** |
-| 3 | Red Ball 3 | EM BREVE |
+| 3 | Red Ball 3 (20 fases) | **jogável** |
 | 4 | Red Ball 4 – Volume 1 | EM BREVE |
 | 5 | Red Ball 4 – Volume 2 | EM BREVE |
 | 6 | Red Ball 4 – Volume 3 | EM BREVE |
@@ -31,7 +31,8 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
 - **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a
   mesma bola e a mesma física do Mundo 1 deste port. Depois de zerar o Mundo 1, aperte (Y) no card do Red Ball no
-  launcher para trocar entre Mundo 1 e Mundo 2. O Mundo 2 tem save, seletor de fases e títulos traduzidos, a
+  launcher para trocar entre Mundo 1 e Mundo 2 (o card mostra o mundo escolhido; antes de zerar o Mundo 1 o (Y)
+  avisa que ele ainda está bloqueado). O Mundo 2 tem save, seletor de fases e títulos traduzidos, a
   câmera do Mundo 1 (mesmo zoom e mesmo acompanhamento suave) e as imagens do Mundo 1 em tudo que é igual nos dois
   (bola, bandeiras, checkpoints, espinhos, plataformas repetidas); o que é novo do Mundo 2 usa a textura dele.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
@@ -55,7 +56,7 @@ Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o con
 | Direcional / analógico | escolher o jogo | mover a bola (cima também pula, se ligado nas configurações; no Red Ball 2, baixo freia) |
 | A | jogar / continuar | pular (o botão de pular pode ser trocado nas configurações); nos quadrinhos, virar a página |
 | X | configurações (no aviso de continuar: novo jogo) | reiniciar a fase (do último checkpoint) |
-| Y | no aviso de continuar: escolher fase (as não alcançadas ficam com cadeado) | – |
+| Y | no card do Red Ball: trocar entre Mundo 1 e Mundo 2 (depois de zerar o Mundo 1); no aviso de continuar: escolher fase (as não alcançadas ficam com cadeado) | – |
 | START | jogar | pausa (continuar, reiniciar, configurações, sair) |
 | BACK / B | voltar | sair para o launcher (pede confirmação) |
 
@@ -141,7 +142,10 @@ python3 tools/launcher/make_launcher_sounds.py data/launcher/sounds
 O Mundo 2 do Red Ball 1 sai do APK da versão Unity (pasta `assets/bin/Data`): `tools/rb1w2/extract.py` (UnityPy e
 TypeTreeGeneratorAPI) tira as cenas, prefabs, sprites e materiais para `source/rb1w2`, e `tools/rb1w2/convert.py
 source/rb1w2 data/rb1w2` monta o atlas e as fases. As fases ficam a 0,88 da escala da bola, para o pulo e o controle
-no ar da bola do port alcançarem o que a bola original alcançava.
+no ar da bola do port alcançarem o que a bola original alcançava. O `convert.py` compara cada sprite com os símbolos
+do Mundo 1 (`data/rb1`) e, quando o desenho é o mesmo, usa a imagem do Mundo 1; os sprites novos ficam com a textura
+do Unity. Cada objeto sólido do cenário vira um corpo próprio no Box2D, para uma peça apoiada em outra não apagar a
+borda de cima dela.
 
 O Red Ball 2 sai do SWF dele (`source/rb2/`) com `tools/assets/build_rb2.sh` (as músicas ficam em mono para
 tocar por streaming e as páginas dos quadrinhos numa resolução um pouco menor, para caber na memória).
