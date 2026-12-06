@@ -10,6 +10,7 @@ enum Button {
 struct Input {
 	bool down[BTN_COUNT] = {};
 	bool pressed[BTN_COUNT] = {};   // went down since the last tick
+	int pad = -1;                   // the controller (0..3) a button went down on this tick, -1: none
 	bool held(Button b) const { return down[b]; }
 	bool hit(Button b) const { return pressed[b]; }
 };

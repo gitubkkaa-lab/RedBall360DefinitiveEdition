@@ -46,8 +46,9 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
     inteiro, em vez de cada peça ficar meio transparente); elas continuam aparecendo quando o chefe é derrotado.
 - **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
-- **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar num jogo, abre a tela de login do
-  próprio Xbox 360 para escolher a conta.
+- **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar no launcher, ele vê se o controle
+  usado já tem uma conta conectada e, se tiver, carrega essa conta sozinho ("Olá, <gamertag>!"). Só quando o controle
+  não tem conta é que a tela de login do próprio Xbox 360 abre, ao entrar num jogo.
 - **3 idiomas:** português (Brasil), inglês e espanhol, no launcher e no jogo (inclusive os textos dentro das fases).
 - **Menu de configurações** no launcher e na pausa do jogo: volume da música e dos efeitos sonoros separados, idioma,
   pular apontando para cima e botão de pular.
@@ -59,7 +60,7 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 ## Rodar no Xbox 360 (RGH/JTAG)
 
 Copie a pasta `release/RedBall360/` inteira (`default.xex` + `data/`) para o console (HDD ou USB) e abra
-`default.xex` pelo seu dashboard/explorador. O progresso fica salvo por conta (gamertag): ao entrar num jogo, o launcher abre a tela de login do próprio Xbox, e o save fica no conteúdo dessa conta no HD (aparece em Armazenamento como "Red Ball 360 - progresso"). Um save antigo da pasta `saves/` é copiado para a primeira conta escolhida que ainda não tem save.
+`default.xex` pelo seu dashboard/explorador. O progresso fica salvo por conta (gamertag): a conta já conectada no controle usado no launcher é carregada sozinha (sem ela, ao entrar num jogo, abre a tela de login do próprio Xbox), e o save fica no conteúdo dessa conta no HD (aparece em Armazenamento como "Red Ball 360 - progresso"). Um save antigo da pasta `saves/` é copiado para a primeira conta escolhida que ainda não tem save.
 
 | Controle | No launcher | No jogo |
 |---|---|---|

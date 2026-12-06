@@ -160,6 +160,8 @@ static int login_next = -1;      // the game to go on to once the profile's save
 static int sign_in_ticks = 0;    // since the dialog was asked for
 static bool sign_in_seen = false; // the dialog was seen open
 static std::string signed_before[4]; // who was signed in on each slot before it
+static int pad_tried = -1;       // the controller whose signed-in profile was last looked for
+static bool greet = false;       // a profile taken from the controller is loading: "Hi" once it's ready
 static ui::Tex sky, card_rb1, card_rb2[3], card_rb3, card_locked; // card_rb2: pt, en, es (its balloon translated)
 static const int kCountdown = 60 * 10; // ten seconds at 60 ticks/s
 
@@ -341,10 +343,31 @@ static void after_sign_in() {
 	state = LOGIN_LOADING;
 }
 
-// A on a game's card: its saves are the player's, so a profile comes first
-static void enter_game(int i) {
-	if (kGames[i].make && plat::profile_state() != plat::PROFILE_READY) open_login(i);
-	else select(i);
+// The profile signed in on this controller, if there is one: chosen without the sign-in dialog
+static bool profile_of_pad(int pad) {
+	if (pad < 0) return false;
+	for (const plat::Profile &p : plat::profiles())
+		if (p.slot == pad) {
+			plat::choose_profile(pad);
+			return true;
+		}
+	return false;
+}
+
+// A on a game's card: its saves are the player's, so a profile comes first (the one on the controller pressing A,
+// or the one already loading, or else the sign-in dialog)
+static void enter_game(int i, int pad) {
+	plat::ProfileState ps = plat::profile_state();
+	if (greet && ps == plat::PROFILE_READY) flash(T("Ol\xC3\xA1, ", "Hi, ", "\xC2\xA1Hola, ") + plat::profile_name() + "!");
+	greet = false;
+	if (!kGames[i].make || ps == plat::PROFILE_READY) {
+		select(i);
+	} else if (ps == plat::PROFILE_LOADING || profile_of_pad(pad)) {
+		login_next = i;
+		state = LOGIN_LOADING;
+	} else {
+		open_login(i);
+	}
 }
 
 static void end_game() {
@@ -375,6 +398,20 @@ void tick(const Input &in) {
 		}
 		return;
 	}
+	// Coming into the launcher: the controller used already has a profile signed in? Then it's the player's, with
+	// no sign-in dialog (each controller looked at once, while no profile is chosen)
+	if ((state == SPLASH || state == LAUNCHER) && in.pad >= 0 && in.pad != pad_tried && profile == plat::PROFILE_NONE) {
+		pad_tried = in.pad;
+		if (profile_of_pad(in.pad)) greet = true;
+	}
+	if (greet && state == LAUNCHER) {
+		if (profile == plat::PROFILE_READY) {
+			flash(T("Ol\xC3\xA1, ", "Hi, ", "\xC2\xA1Hola, ") + plat::profile_name() + "!");
+			greet = false;
+		} else if (profile != plat::PROFILE_LOADING) {
+			greet = false;
+		}
+	}
 	switch (state) {
 	case SPLASH:
 		splash_t++;
@@ -396,7 +433,7 @@ void tick(const Input &in) {
 		else if (in.hit(BTN_RB)) sel = (sel + 1) % kCount;
 		else sel = row * 3 + col;
 		if (sel != before) sfx(snd.move);
-		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel);
+		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel, in.pad);
 		else if (in.hit(BTN_Y) && sel == 0) {
 			// World 2 opens once World 1 is won (the player's save says so)
 			if (rb1_world == 1 && (plat::profile_state() != plat::PROFILE_READY || !rb1::W2Game::world1_finished())) {
