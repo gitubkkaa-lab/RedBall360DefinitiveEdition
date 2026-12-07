@@ -29,6 +29,11 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   liberada, cinza com cadeado: bloqueada, laranja: selecionada), a bandeira na próxima fase e a coroa quando as 20
   estão vencidas. As fases bônus ficam numa coluna na margem esquerda. LB/RB andam pelo caminho.
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
+- **Red Ball 1 – física da versão de celular:** nos dois mundos, a bola vermelha anda, pula e cai como no Red Ball 1
+  de celular (Unity): o controle é o `RedBallController` original (aceleração no chão e no ar, impulso e espera do
+  pulo, detecção de chão por 7 raios), com a gravidade dele (9,81) e o material da bola (atrito 1, sem quique). As
+  fases do Mundo 1 do celular são as mesmas do Flash, na escala da bola (10,5 px = 0,208 unidade), e é nessa escala
+  que a física roda nos dois mundos (`src/rb1/mobile_ball.h`).
 - **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a
   mesma bola e a mesma física do Mundo 1 deste port. Depois de zerar o Mundo 1, aperte (Y) no card do Red Ball no
   launcher para trocar entre Mundo 1 e Mundo 2 (o card mostra o mundo escolhido; antes de zerar o Mundo 1 o (Y)

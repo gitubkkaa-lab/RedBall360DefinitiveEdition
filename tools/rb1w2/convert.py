@@ -7,10 +7,9 @@ anims.json). Output, in data/rb1w2:
                          the flag and the saw's animations symbols of several frames)
   levelN.txt             each level's objects: their sprites, bodies, shapes, joints and scripts (see below)
 
-Units: a Unity unit is S stage pixels. World 2 plays with World 1's ball and physics (Box2D 2.0 at 30 px a metre,
-gravity 10), whose jump and air control are a little weaker for the ball's size than the Unity edition's: the
-levels are drawn at WORLD (0.88) of the ball's scale (the Unity ball, radius 0.208, would be 10.5 px), so the
-port's ball jumps as high and flies as far, measured in the levels, as the original one. y points down.
+Units: a Unity unit is S stage pixels. The port's ball plays as the Unity one (src/rb1/mobile_ball.h: its controller,
+gravity 9.81 units a second², radius 0.208) in both worlds, World 1's levels at 10.5 px / 0.208 a unit as the mobile
+edition's: World 2's at the same, the ball's 10.5 px its 0.208. y points down.
 
 What World 1 already has is World 1's: a sprite whose picture is one of World 1's symbols (the ball, its burst
 pieces, the checkpoints and flags, the spikes, and the shapes the Unity edition took from World 1's levels) is drawn
@@ -23,7 +22,7 @@ from PIL import Image
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 W1 = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(OUT)), 'rb1')
-WORLD = float(os.environ.get('RB1W2_WORLD', '0.88'))
+WORLD = float(os.environ.get('RB1W2_WORLD', '1'))
 S = 10.5 / 0.208 * WORLD  # stage px per Unity unit (src/rb1/w2_level.h: the same)
 R = 100.0                 # image px per Unity unit (tk2d's texel size, 0.01)
 ZOOM = R / S              # image px per stage px

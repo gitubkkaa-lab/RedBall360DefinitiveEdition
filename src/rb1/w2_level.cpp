@@ -200,7 +200,8 @@ W2Level::W2Level(Library *lib, int id) : id_(id), lib_(lib) {
 	b2AABB aabb;
 	aabb.lowerBound.Set(-1000, -1000);
 	aabb.upperBound.Set(1000, 1000);
-	world_ = new b2World(aabb, b2Vec2(0, 10), true); // Level.as's world
+	world_ = new b2World(aabb, b2Vec2(0, MobileBall::kGravity * K), true); // Physics2D.gravity
+	mobileBall_.km = K;
 	b2_flashPrismatic = false;
 	world_->SetContactListener(this);
 	b2BodyDef gd;
@@ -274,18 +275,19 @@ void W2Level::create(W2Object &o) {
 	bd.fixedRotation = (o.constraints & 4) != 0;
 	if (o.kinematic) bd.allowSleep = false;
 	if (o.idx == ballObj_) {
-		// PlayerBox: the port's ball, whatever the Unity one was
-		bd.linearDamping = bd.angularDamping = 0;
+		// the Unity ball's drag (mobile_ball.h)
+		bd.linearDamping = 0;
+		bd.angularDamping = MobileBall::kAngularDrag;
 		bd.fixedRotation = false;
 	}
 	o.body = world_->CreateBody(&bd);
 	o.created = true;
 	if (o.idx == ballObj_) {
 		b2CircleDef cd;
-		cd.radius = 10.5f / kPhys;
+		cd.radius = MobileBall::kRadius * K;
 		cd.density = 1;
-		cd.friction = 0.4f;
-		cd.restitution = 0.2f;
+		cd.friction = MobileBall::kFriction;
+		cd.restitution = MobileBall::kBounce;
 		cd.filter.categoryBits = CAT_DYN;
 		cd.userData = (void *)(intptr_t)(o.idx + 1);
 		o.body->SetBullet(true);
@@ -857,7 +859,9 @@ void W2Level::onCollisionEnter(int self, int other) {
 				// barely left the ground: a ball landing on top is sent to that same height, whatever its speed
 				if (ball_ && objs[self].body && uy(objs[ballObj_]) > uy(objs[self])) {
 					const float h = 7.8f * 7.8f / (2 * 9.81f) + 1.08f; // Unity units, from where the ball is hit
-					float up = sqrtf(2 * 10 * h * K);                   // World 1's gravity, 10 m/s²
+					// in metres a second; 5% over, as at 30 steps a second a ball falls back a little sooner than at 50
+					// (level 6: short of the next trampoline without it)
+					float up = K * sqrtf(2 * MobileBall::kGravity * h) * 1.05f;
 					b2Vec2 v = ball_->GetLinearVelocity();
 					if (v.y > -up) ball_->SetLinearVelocity(b2Vec2(v.x, -up));
 				}
@@ -931,7 +935,7 @@ void W2Level::Update() {
 		}
 	for (W2Object &o : objs)
 		if (o.body && !o.kinematic && o.gravityScale != 1 && o.idx != ballObj_)
-			o.body->ApplyForce(b2Vec2(0, o.body->GetMass() * 10 * (o.gravityScale - 1)), o.body->GetWorldCenter());
+			o.body->ApplyForce(b2Vec2(0, o.body->GetMass() * MobileBall::kGravity * K * (o.gravityScale - 1)), o.body->GetWorldCenter());
 	hits_.clear();
 	world_->Step(kStep, kIterations, kIterations);
 	// kinematic bodies go exactly where their velocity takes them, whatever pushed them in the step
@@ -992,37 +996,13 @@ void W2Level::Update() {
 	}
 	runScripts(kStep);
 
-	// the ball: Level.as's controls (World 1's)
+	// the ball: the mobile Red Ball's controller (RedBallController.FixedUpdate)
 	if (ball_ && !redBallDied) {
 		b2Body *pb = ball_;
 		b2Vec2 pp = pb->GetPosition();
-		bool g0 = GetBodyAtPoint(pp.x, pp.y + 0.4f) != nullptr;
-		bool g1 = GetBodyAtPoint(pp.x - 0.2f, pp.y + 0.38f) != nullptr;
-		bool g2 = GetBodyAtPoint(pp.x + 0.2f, pp.y + 0.38f) != nullptr;
-		b2Vec2 v = pb->GetLinearVelocity();
-		if (Left || aVariable) {
-			pb->WakeUp();
-			if (g0 || g1 || g2) {
-				if (pb->m_linearVelocity.x > -5) pb->SetLinearVelocity(b2Vec2(v.x - 0.5f, v.y));
-			} else if (pb->m_linearVelocity.x > -2.5f)
-				pb->SetLinearVelocity(b2Vec2(v.x - 0.25f, v.y));
-		}
-		v = pb->GetLinearVelocity();
-		if (Right || dVariable) {
-			pb->WakeUp();
-			if (g0 || g1 || g2) {
-				if (pb->m_linearVelocity.x < 5) pb->SetLinearVelocity(b2Vec2(v.x + 0.5f, v.y));
-			} else if (pb->m_linearVelocity.x < 2.5f)
-				pb->SetLinearVelocity(b2Vec2(v.x + 0.25f, v.y));
-		}
-		if (Up || wVariable) {
-			pb->WakeUp();
-			if (!playerContactBodies.empty() && (g0 || g1 || g2)) {
-				pb->ApplyForce(b2Vec2(0, -65), pb->GetWorldCenter());
-				if (soundIs && !jumpChannel_) jumpChannel_.play(snd.ballJump);
-			} else if (pb->m_linearVelocity.y < 0)
-				pb->ApplyForce(b2Vec2(0, -1), pb->GetWorldCenter());
-		}
+		auto solidAt = [&](float x, float y) { return GetBodyAtPoint(x, y) != nullptr; };
+		if (mobileBall_.frame(pb, Left || aVariable, Right || dVariable, Up || wVariable, solidAt))
+			if (soundIs && !jumpChannel_) jumpChannel_.play(snd.ballJump);
 		// RedBallController: below y = -7 the ball is lost
 		if (uy(objs[ballObj_]) < -7) redBallDie = true;
 		// World 1's camera (Level.Update): a fifth of the way to the ball each frame (Tweener's easeOutExpo)

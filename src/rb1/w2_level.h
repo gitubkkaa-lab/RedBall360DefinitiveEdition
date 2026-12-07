@@ -7,6 +7,7 @@
 #include "../engine/display.h"
 #include "Box2D.h"
 #include "level.h"
+#include "mobile_ball.h"
 #include <map>
 #include <set>
 #include <string>
@@ -90,9 +91,9 @@ struct W2Joint {
 
 class W2Level : public b2ContactListener {
 public:
-	// stage px per Unity unit: the levels at kWorld of the balls' scale, so World 1's ball (its jump, its air
-	// control) crosses them as the Unity one did (tools/rb1w2/convert.py: the same)
-	static constexpr float kWorld = 0.88f;
+	// stage px per Unity unit: the ball's 10.5 px its 0.208, as World 1's levels (tools/rb1w2/convert.py: the same);
+	// kWorld scales the levels from that, 1: the mobile ball (mobile_ball.h) plays them at their own size
+	static constexpr float kWorld = 1;
 	static constexpr float S = 10.5f / 0.208f * kWorld;
 	static constexpr float kPhys = 30;           // Level.m_physScale
 	static constexpr float K = S / kPhys;        // metres per Unity unit
@@ -169,6 +170,7 @@ private:
 	int ballObj_ = -1;
 	std::vector<b2Body *> playerContactBodies;
 	bool Left = false, Right = false, Up = false, aVariable = false, dVariable = false, wVariable = false;
+	MobileBall mobileBall_;           // the mobile Red Ball's controller (mobile_ball.h)
 	bool controlled = true;
 	// contacts this frame: (shape owner object, shape owner object, sensor)
 	struct Hit { int a, b; bool sensor; };

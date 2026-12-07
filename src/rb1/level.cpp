@@ -112,9 +112,10 @@ PlayerBox::PlayerBox(Level *level, float px, float py) : level_(level) {
 	cd.radius = width / Level::m_physScale / 2;
 	cd.localPosition.Set(0, 0);
 	cd.density = 1;
-	cd.friction = 0.4f;
-	cd.restitution = 0.2f;
+	cd.friction = MobileBall::kFriction; // the mobile ball's material (the Flash one's: 0.4, 0.2)
+	cd.restitution = MobileBall::kBounce;
 	b2BodyDef bd;
+	bd.angularDamping = MobileBall::kAngularDrag;
 	bd.position.Set(px / Level::m_physScale, py / Level::m_physScale);
 	bd.userData = clip;
 	body = level->m_world->CreateBody(&bd);
@@ -159,7 +160,9 @@ Level::Level(Library *lib, const char *cls, int id_) : id(id_) {
 	b2AABB aabb;
 	aabb.lowerBound.Set(-1000, -1000);
 	aabb.upperBound.Set(1000, 1000);
-	m_world = new b2World(aabb, b2Vec2(0, 10), true);
+	// the mobile game's gravity, 9.81 Unity units a second², for its ball (the Flash game's was 10 m/s²)
+	m_world = new b2World(aabb, b2Vec2(0, MobileBall::kGravity * kUnit), true);
+	mobileBall_.km = kUnit;
 	b2_flashPrismatic = false;   // (Red Ball 2 turns it on for its own levels; Red Ball 1 keeps the joints it always had)
 	m_ground = m_world->GetGroundBody();
 	myContactListener = new MyContactListener();
@@ -414,35 +417,14 @@ void Level::Update() {
 		}
 	}
 	if (playerBox->body) {
-		b2Vec2 pp = playerBox->body->GetPosition();
-		bool g0 = GetBodyAtPoint(pp.x, pp.y + 0.4f, true) != nullptr;
-		bool g1 = GetBodyAtPoint(pp.x - 0.2f, pp.y + 0.38f, true) != nullptr;
-		bool g2 = GetBodyAtPoint(pp.x + 0.2f, pp.y + 0.38f, true) != nullptr;
+		// the mobile Red Ball's controller (RedBallController.FixedUpdate)
 		b2Body *pb = playerBox->body;
-		b2Vec2 v = pb->GetLinearVelocity();
-		if (Left || aVariable) {
-			pb->WakeUp();
-			if (g0 || g1 || g2) {
-				if (pb->m_linearVelocity.x > -5) pb->SetLinearVelocity(b2Vec2(v.x - 0.5f, v.y));
-			} else if (pb->m_linearVelocity.x > -2.5f)
-				pb->SetLinearVelocity(b2Vec2(v.x - 0.25f, v.y));
-		}
-		v = pb->GetLinearVelocity();
-		if (Right || dVariable) {
-			pb->WakeUp();
-			if (g0 || g1 || g2) {
-				if (pb->m_linearVelocity.x < 5) pb->SetLinearVelocity(b2Vec2(v.x + 0.5f, v.y));
-			} else if (pb->m_linearVelocity.x < 2.5f)
-				pb->SetLinearVelocity(b2Vec2(v.x + 0.25f, v.y));
-		}
-		if (Up || wVariable) {
-			pb->WakeUp();
-			if (!myContactListener->playerContactBodies.empty() && (g0 || g1 || g2)) {
-				pb->ApplyForce(b2Vec2(0, -65), pb->GetWorldCenter());
-				if (soundIs && !ballJumpSoundChannel) ballJumpSoundChannel.play(snd.ballJump);
-			} else if (pb->m_linearVelocity.y < 0)
-				pb->ApplyForce(b2Vec2(0, -1), pb->GetWorldCenter());
-		}
+		auto solidAt = [&](float x, float y) {
+			b2Body *b = GetBodyAtPoint(x, y, true);
+			return b && b != pb;
+		};
+		if (mobileBall_.frame(pb, Left || aVariable, Right || dVariable, Up || wVariable, solidAt))
+			if (soundIs && !ballJumpSoundChannel) ballJumpSoundChannel.play(snd.ballJump);
 	}
 	aVariable = dVariable = wVariable = false;
 	// Tweener: easeOutExpo over 31 frames, restarted every frame, so one frame of it moves a
