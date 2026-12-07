@@ -708,18 +708,26 @@ void W2Level::runScripts(float dt) {
 				if (ly >= s.f("endY") && v > 0) s.speed = -s.speed, setKinVel(me, 0, s.speed);
 				else if (ly <= s.f("startY") && v < 0) s.speed = -s.speed, setKinVel(me, 0, s.speed);
 			} else if (s.type == "SawBladePlat") {
-				// it moves velX a FixedUpdate (50 a second); at an end, back to the end and the other way
-				float lx = ux(me) - me.parentX;
+				// it moves velX a FixedUpdate (50 a second) along its parent (level 11's moving platform: its
+				// localPosition is from where the platform is now); at an end, back to the end and the other way
+				float px = me.parentX, pvx = 0, pvy = 0;
+				if (me.parent >= 0 && objs[me.parent].body) {
+					W2Object &P = objs[me.parent];
+					px = ux(P);
+					pvx = P.kinematic ? P.kvx : P.body->GetLinearVelocity().x;
+					pvy = P.kinematic ? P.kvy : P.body->GetLinearVelocity().y;
+				}
+				float lx = ux(me) - px;
 				if (lx >= s.f("endX") && s.speed > 0) {
 					s.speed = -s.speed;
-					me.bx = (s.f("endX") + me.parentX) * S;
+					me.bx = (s.f("endX") + px) * S;
 				} else if (lx <= s.f("startX") && s.speed < 0) {
 					s.speed = -s.speed;
-					me.bx = (s.f("startX") + me.parentX) * S;
+					me.bx = (s.f("startX") + px) * S;
 				}
 				if (me.body) me.body->SetXForm(b2Vec2(me.bx / kPhys, me.body->GetPosition().y), me.body->GetAngle());
-				me.kvx = s.speed * 50 * K;
-				me.kvy = 0;
+				me.kvx = s.speed * 50 * K + pvx;
+				me.kvy = pvy;
 			} else if (s.type == "RollingBallWrap") {
 				float v = s.f("angVel");
 				setKinVel(me, v, 0);
