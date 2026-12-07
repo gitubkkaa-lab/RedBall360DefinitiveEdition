@@ -96,7 +96,7 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 			std::string kind;
 			int ccd;
 			ls >> i;
-			W2Object &o = into[i + (prefab ? 0 : 0)];
+			W2Object &o = into[i + base];
 			ls >> kind >> o.bx >> o.by >> o.bangle >> o.mass >> o.gravityScale >> o.linDrag >> o.angDrag >> ccd >> o.constraints;
 			o.hasBody = true;
 			o.kinematic = kind == "kin";
@@ -121,14 +121,14 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 					}
 				}
 			}
-			into[i].owner = d.owner;
-			into[i].shapeDefs.push_back(d);
+			into[i + base].owner = d.owner;
+			into[i + base].shapeDefs.push_back(d);
 		} else if (kw == "SPRITE") {
 			int owner, i, play, on;
 			float negz, order;
 			std::string col;
 			ls >> owner >> i;
-			W2Object &o = into[i];
+			W2Object &o = into[i + base];
 			o.owner = owner >= 0 ? owner + base : -1;
 			ls >> o.sym >> negz >> order >> play >> col >> on >> o.rel.a >> o.rel.b >> o.rel.c >> o.rel.d >> o.rel.tx >> o.rel.ty;
 			o.z = -negz;
@@ -140,7 +140,7 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 			int owner, i, on;
 			std::string col, text;
 			ls >> owner >> i;
-			W2Object &o = into[i];
+			W2Object &o = into[i + base];
 			ls >> o.textX >> o.textY >> o.textSize >> col >> on;
 			std::getline(ls, text);
 			while (!text.empty() && text[0] == ' ') text.erase(0, 1);
@@ -160,7 +160,7 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 				if (!v.empty() && v[0] == '@') v = "@" + std::to_string(atoi(v.c_str() + 1) + (atoi(v.c_str() + 1) >= 0 ? base : 0));
 				sc.args[k] = v;
 			}
-			into[i].scripts.push_back(sc);
+			into[i + base].scripts.push_back(sc);
 		} else if (kw == "JOINT") {
 			W2Joint j;
 			int collide;
@@ -172,17 +172,27 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 			while (ls >> v) j.extra.push_back(v);
 			joints.push_back(j);
 		} else if (kw == "LINE") {
-			int i;
-			ls >> i;
-			ls >> into[i].lineWidth;
+			int owner, i, n = 0;
+			std::string rgb;
+			ls >> owner >> i;
+			W2Object &o = into[i + base];
+			ls >> o.lineWidth >> rgb >> n;
+			o.lineRgb = (uint32_t)strtoul(rgb.c_str(), nullptr, 16);
+			o.lineOwner = n > 0 && owner >= 0 ? owner + base : -1;
+			for (int k = 0; k < n; k++) {
+				float x, y;
+				char comma;
+				if (ls >> x >> comma >> y) o.linePts.push_back(x), o.linePts.push_back(y);
+			}
 		} else if (kw == "BACKGROUND") {
 			ls >> background_;
 		} else if (kw == "BALL") {
 			ls >> ballObj_;
 		}
 	}
-	for (W2Object &o : into)
-		if (o.parent >= 0) into[o.parent].children.push_back(o.idx);
+	// (a prefab's lines number its own objects: they go after the level's, from base on)
+	for (size_t k = base; k < into.size(); k++)
+		if (into[k].parent >= 0) into[into[k].parent].children.push_back(into[k].idx);
 	return true;
 }
 
@@ -443,24 +453,48 @@ void W2Level::makeJoint(W2Joint &j) {
 		d.collideConnected = j.collide;
 		if (j.extra.size() >= 6) {
 			d.enableLimit = j.extra[0] != 0;
-			// y down: the angles turn the other way
-			d.lowerAngle = -j.extra[2] * kDeg;
-			d.upperAngle = -j.extra[1] * kDeg;
+			// Unity's hinge angle is the connected body's less the joint's own (a positive motor speed turns the
+			// own body clockwise on screen); here, with y down, own less connected turns clockwise as it grows:
+			// the same numbers
+			d.lowerAngle = j.extra[1] * kDeg;
+			d.upperAngle = j.extra[2] * kDeg;
 			d.enableMotor = j.extra[3] != 0;
-			d.motorSpeed = -j.extra[4] * kDeg;
+			d.motorSpeed = j.extra[4] * kDeg;
 			d.maxMotorTorque = j.extra[5] * kMass * K * K;
+		}
+		// a plank hinged at its middle on the world (level 4's) has its collider a fraction of a pixel off centre:
+		// the hinge would tip it round slowly before the ball touched it. Its weight goes on the hinge, so it stays
+		// level until something pushes it, as in the Unity game.
+		if (j.b < 0 && (a->GetWorldCenter() - pa).Length() * kPhys < 1) {
+			b2MassData md;
+			md.mass = a->GetMass();
+			md.center = a->GetLocalPoint(pa);
+			md.I = a->GetInertia();
+			a->SetMass(&md);
 		}
 		j.joint = world_->CreateJoint(&d);
 	} else if (j.type == "SliderJoint2D") {
+		// a slider holds its body's angle rigidly in Unity (the trampolines); Box2D 2.0's gives a little, and a ball
+		// landing on an end shook the platform: on the world's slider it turns a thousand times harder (not "not at
+		// all": the joint's angular part needs a body that can turn, or it divides by zero)
+		if (j.b < 0 && a->GetInertia() > 0) {
+			b2MassData md;
+			md.mass = a->GetMass();
+			md.center = a->GetLocalCenter();
+			md.I = a->GetInertia() * 1000;
+			a->SetMass(&md);
+		}
 		b2PrismaticJointDef d;
 		float ang = j.extra.size() > 0 ? j.extra[0] * kDeg : 0;
 		b2Vec2 axis(cosf(ang), -sinf(ang));
 		d.Initialize(b, a, pa, axis);
 		d.collideConnected = j.collide;
 		if (j.extra.size() >= 4) {
+			// Unity measures the translation from its own body to the connected one (the reverse of Box2D's body1 to
+			// body2, as the hinge's motor): the trampolines' [-1.08, 0] lets them rise 1.08 from where they stand
 			d.enableLimit = j.extra[1] != 0;
-			d.lowerTranslation = j.extra[2] / kPhys;
-			d.upperTranslation = j.extra[3] / kPhys;
+			d.lowerTranslation = -j.extra[3] / kPhys;
+			d.upperTranslation = -j.extra[2] / kPhys;
 		}
 		j.joint = world_->CreateJoint(&d);
 	} else if (j.type == "SpringJoint2D" || j.type == "DistanceJoint2D") {
@@ -674,18 +708,26 @@ void W2Level::runScripts(float dt) {
 				if (ly >= s.f("endY") && v > 0) s.speed = -s.speed, setKinVel(me, 0, s.speed);
 				else if (ly <= s.f("startY") && v < 0) s.speed = -s.speed, setKinVel(me, 0, s.speed);
 			} else if (s.type == "SawBladePlat") {
-				// it moves velX a FixedUpdate (50 a second); at an end, back to the end and the other way
-				float lx = ux(me) - me.parentX;
+				// it moves velX a FixedUpdate (50 a second) along its parent (level 11's moving platform: its
+				// localPosition is from where the platform is now); at an end, back to the end and the other way
+				float px = me.parentX, pvx = 0, pvy = 0;
+				if (me.parent >= 0 && objs[me.parent].body) {
+					W2Object &P = objs[me.parent];
+					px = ux(P);
+					pvx = P.kinematic ? P.kvx : P.body->GetLinearVelocity().x;
+					pvy = P.kinematic ? P.kvy : P.body->GetLinearVelocity().y;
+				}
+				float lx = ux(me) - px;
 				if (lx >= s.f("endX") && s.speed > 0) {
 					s.speed = -s.speed;
-					me.bx = (s.f("endX") + me.parentX) * S;
+					me.bx = (s.f("endX") + px) * S;
 				} else if (lx <= s.f("startX") && s.speed < 0) {
 					s.speed = -s.speed;
-					me.bx = (s.f("startX") + me.parentX) * S;
+					me.bx = (s.f("startX") + px) * S;
 				}
 				if (me.body) me.body->SetXForm(b2Vec2(me.bx / kPhys, me.body->GetPosition().y), me.body->GetAngle());
-				me.kvx = s.speed * 50 * K;
-				me.kvy = 0;
+				me.kvx = s.speed * 50 * K + pvx;
+				me.kvy = pvy;
 			} else if (s.type == "RollingBallWrap") {
 				float v = s.f("angVel");
 				setKinVel(me, v, 0);
@@ -805,6 +847,16 @@ void W2Level::onCollisionEnter(int self, int other) {
 				for (auto &jf : jumpForces_)
 					if (jf.first == self) jf.second = 6, found = true;
 				if (!found) jumpForces_.push_back({self, 6});
+				// In Unity the ball rides the platform up its 1.08 and leaves the top at 7.8 units/s (10 FixedUpdates
+				// of 100 on the two bodies, then gravity): 3.1 above the top. Box2D 2.0 at 30 steps a second lets a
+				// ball coming fast off a slope (level 6) roll off the edge before the platform has risen, and it
+				// barely left the ground: a ball landing on top is sent to that same height, whatever its speed
+				if (ball_ && objs[self].body && uy(objs[ballObj_]) > uy(objs[self])) {
+					const float h = 7.8f * 7.8f / (2 * 9.81f) + 1.08f; // Unity units, from where the ball is hit
+					float up = sqrtf(2 * 10 * h * K);                   // World 1's gravity, 10 m/s²
+					b2Vec2 v = ball_->GetLinearVelocity();
+					if (v.y > -up) ball_->SetLinearVelocity(b2Vec2(v.x, -up));
+				}
 			}
 		}
 }
@@ -845,8 +897,11 @@ void W2Level::killBall() {
 	destroy(ballObj_);
 	ball_ = nullptr;
 	if (soundIs) audio::play(snd.ballDie, 0.4f);
+	// World 1's pieces: its PlayerDiePart (the ball's size is World 1's, the level's is kWorld of it), each a few
+	// pixels off the ball's centre
 	for (int i = 0; i < 8; i++) {
-		int k = instantiate("prefab:sharedassets6.assets:9", x, y, 1);
+		float jx = (-4 + 5 * frand(0, 1) - 5 * frand(0, 1)) * kWorld / S, jy = (-4 + 5 * frand(0, 1) - 5 * frand(0, 1)) * kWorld / S;
+		int k = instantiate("prefab:sharedassets6.assets:9", x + jx, y - jy, 1 / kWorld);
 		if (k < 0) break;
 		W2Script s;
 		s.type = "DieBall";
@@ -885,6 +940,39 @@ void W2Level::Update() {
 			o.body->SetLinearVelocity(b2Vec2(o.kvx, o.kvy));
 			o.body->SetAngularVelocity(o.kw);
 		}
+	// a kinematic child that moves by none of its own goes where its parent's body takes it, as a Unity transform's
+	// child does (level 7's spikes on the turning balls)
+	for (W2Object &o : objs) {
+		if (!o.kinematic || !o.body) continue;
+		if (o.follow == -2) {
+			o.follow = -1;
+			if (o.scripts.empty())
+				for (int p = o.parent; p >= 0; p = objs[p].parent)
+					if (objs[p].body) {
+						o.follow = p;
+						const b2XForm &px = objs[p].body->GetXForm();
+						o.followP = b2MulT(px, o.body->GetPosition());
+						o.followA = o.body->GetAngle() - objs[p].body->GetAngle();
+						break;
+					}
+		}
+		if (o.follow < 0) continue;
+		W2Object &P = objs[o.follow];
+		if (P.destroyed || !P.body) continue;
+		b2Vec2 at = b2Mul(P.body->GetXForm(), o.followP);
+		float ang = P.body->GetAngle() + o.followA;
+		o.bx = at.x * kPhys;
+		o.by = at.y * kPhys;
+		o.bangle = ang / kDeg;
+		o.body->SetXForm(at, ang);
+		float w = P.body->GetAngularVelocity();
+		b2Vec2 r = at - P.body->GetWorldCenter();
+		o.kvx = P.body->GetLinearVelocity().x - w * r.y;
+		o.kvy = P.body->GetLinearVelocity().y + w * r.x;
+		o.kw = w;
+		o.body->SetLinearVelocity(b2Vec2(o.kvx, o.kvy));
+		o.body->SetAngularVelocity(w);
+	}
 	// OnTriggerEnter2D / OnCollisionEnter2D, both ways
 	std::vector<Hit> hits = hits_;
 	for (const Hit &h : hits) {
@@ -1033,7 +1121,23 @@ void W2Level::render(const Matrix &screen) const {
 	for (int i : drawOrder_) {
 		W2Object &o = self->objs[i];
 		if (o.destroyed || !o.inHierarchy(this) || !o.rendererOn) continue;
-		if (o.lineWidth > 0) {
+		if (o.lineWidth > 0 && o.linePts.size() >= 4) {
+			// a rope in its body's frame (level 7's platforms, 8's steel ball, 9's wooden balls)
+			const W2Object &b = o.lineOwner >= 0 ? objs[o.lineOwner] : o;
+			float c = 1, sn = 0, tx = 0, ty = 0;
+			if (b.body) {
+				b2Vec2 p = b.body->GetPosition();
+				float a = b.body->GetAngle();
+				c = cosf(a), sn = sinf(a), tx = p.x * kPhys, ty = p.y * kPhys;
+			}
+			lines.lines.clear();
+			for (size_t k = 0; k + 3 < o.linePts.size(); k += 2) {
+				float x0 = o.linePts[k], y0 = o.linePts[k + 1], x1 = o.linePts[k + 2], y1 = o.linePts[k + 3];
+				lines.lines.push_back({c * x0 - sn * y0 + tx, sn * x0 + c * y0 + ty, c * x1 - sn * y1 + tx, sn * x1 + c * y1 + ty,
+				                       o.lineRgb, o.lineWidth});
+			}
+			lines.render(view, 1, nullptr);
+		} else if (o.lineWidth > 0) {
 			// Star: from the object to linePos
 			for (const W2Script &s : o.scripts)
 				if (s.type == "Star") {

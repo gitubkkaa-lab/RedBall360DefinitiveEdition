@@ -420,12 +420,15 @@ static uint32_t feed(void *) {
 }
 
 // ---- input ----
-static void read_pad(bool down[BTN_COUNT]) {
+// (each controller's buttons in held[]: the one a button went down on is the one that played)
+static void read_pad(bool down[BTN_COUNT], uint32_t held[4]) {
 	for (int i = 0; i < BTN_COUNT; i++) down[i] = false;
 	for (uint32_t user = 0; user < 4; user++) {
 		INPUT_STATE st = {};
+		held[user] = 0;
 		if (XamInputGetState(user, 0, &st) != ERROR_SUCCESS) continue;
 		const INPUT_GAMEPAD &p = st.gamepad;
+		held[user] = p.buttons & 0xF3FF;
 		const int dz = 12000;
 		down[BTN_LEFT] |= (p.buttons & INPUT_GAMEPAD_DPAD_LEFT) || p.thumb_lx < -dz;
 		down[BTN_RIGHT] |= (p.buttons & INPUT_GAMEPAD_DPAD_RIGHT) || p.thumb_lx > dz;
@@ -465,11 +468,17 @@ int main() {
 	}
 	(void)plat::system_ui_open(); // starts listening for the Guide and XAM's dialogs
 	bool prev[BTN_COUNT] = {};
+	uint32_t held[4] = {}, held_before[4] = {};
 	auto last = std::chrono::steady_clock::now();
 	double acc = 0;
 	for (;;) {
 		bool down[BTN_COUNT];
-		read_pad(down);
+		read_pad(down, held);
+		int pad = -1;
+		for (int u = 0; u < 4; u++) {
+			if (pad < 0 && (held[u] & ~held_before[u])) pad = u;
+			held_before[u] = held[u];
+		}
 		auto now = std::chrono::steady_clock::now();
 		acc += std::chrono::duration<double>(now - last).count();
 		last = now;
@@ -482,6 +491,7 @@ int main() {
 				in.down[i] = down[i];
 				in.pressed[i] = first && down[i] && !prev[i];
 			}
+			if (first) in.pad = pad;
 			if (first)
 				for (int i = 0; i < BTN_COUNT; i++) prev[i] = down[i];
 			first = false;

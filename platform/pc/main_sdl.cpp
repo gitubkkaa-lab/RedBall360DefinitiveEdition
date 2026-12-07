@@ -383,6 +383,7 @@ int main(int argc, char **argv) {
 				in.down[i] = down[i] || pad[i];
 				in.pressed[i] = in.down[i] && !prev[i];
 				prev[i] = in.down[i];
+				if (in.pressed[i]) in.pad = 0; // the keyboard and the controllers: player 1's
 			}
 			app::tick(in);
 			tick_no++;

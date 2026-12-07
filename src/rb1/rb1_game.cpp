@@ -277,10 +277,10 @@ void Rb1Game::render() {
 	draw_rect(20, 18, ui::mono.measure(clockDisp.text, 30) + 28, 46, 0x90FFFFFF);
 	ui::mono.draw(clockDisp.text, 34, 24, 30, 0xFF000000);
 	char buf[64];
-	// as Red Ball 2's board: "Fase 05", and the last five as "Bônus 1/5"
+	// the level counter as all the port's: "Fase 05/12", and the last five as "Bônus 01/05"
 	int id = m_currId > kLevels ? kLevels : m_currId, main = kLevels - bonus_count();
-	if (id > main) snprintf(buf, sizeof buf, "%s %d/%d", T("B\xC3\xB4nus", "Bonus", "Extra"), id - main, bonus_count());
-	else snprintf(buf, sizeof buf, "%s %02d", T("Fase", "Level", "Nivel"), id);
+	if (id > main) snprintf(buf, sizeof buf, "%s %02d/%02d", T("B\xC3\xB4nus", "Bonus", "Extra"), id - main, bonus_count());
+	else snprintf(buf, sizeof buf, "%s %02d/%02d", T("Fase", "Level", "Nivel"), id, main);
 	float bw = ui::font.measure(buf, 30) + 28;
 	draw_rect(1260 - bw, 18, bw, 44, 0x90FFFFFF);
 	ui::font.draw(buf, 1260 - bw + 14, 22, 30, 0xFF000000);

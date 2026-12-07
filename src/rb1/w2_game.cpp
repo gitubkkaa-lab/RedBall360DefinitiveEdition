@@ -226,7 +226,8 @@ void W2Game::render() {
 	}
 	if (pause_ || quit_) draw_rect(0, 0, 1280, 720, 0x80000000);
 	char buf[64];
-	snprintf(buf, sizeof buf, "%s 2  -  %s %02d/%d", T("Mundo", "World", "Mundo"), T("Fase", "Level", "Nivel"), m_currId, kLevels);
+	// the level counter as all the port's: "Fase 03/16"
+	snprintf(buf, sizeof buf, "%s %02d/%02d", T("Fase", "Level", "Nivel"), m_currId, kLevels);
 	float bw = ui::font.measure(buf, 30) + 28;
 	draw_rect(1260 - bw, 18, bw, 44, 0x90FFFFFF);
 	ui::font.draw(buf, 1260 - bw + 14, 22, 30, 0xFF000000);

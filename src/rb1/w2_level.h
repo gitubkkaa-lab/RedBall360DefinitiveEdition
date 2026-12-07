@@ -52,6 +52,9 @@ struct W2Object {
 	float bx = 0, by = 0, bangle = 0, mass = 1, gravityScale = 1, linDrag = 0, angDrag = 0;
 	int constraints = 0;
 	float kvx = 0, kvy = 0, kw = 0;  // a kinematic body's velocity (m/s, rad/s)
+	int follow = -2;                 // a kinematic child's moving parent (-1: none; -2: not looked for yet)
+	b2Vec2 followP;                  // its place in that parent's frame (m), and its angle there
+	float followA = 0;
 	int owner = -1;                  // the object whose body carries it (-1: the ground)
 	std::vector<W2ShapeDef> shapeDefs;
 	std::vector<b2Shape *> shapes;
@@ -69,6 +72,9 @@ struct W2Object {
 	uint32_t textRgba = 0;
 	// a line to a point (LineRenderer, Star)
 	float lineWidth = 0;
+	uint32_t lineRgb = 0x202020;
+	int lineOwner = -1;              // the body its points are in (its own frame's): -1, a Star's, in the world
+	std::vector<float> linePts;      // x, y pairs (stage px)
 	std::vector<W2Script> scripts;
 	bool inHierarchy(const W2Level *l) const;
 };

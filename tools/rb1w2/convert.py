@@ -413,7 +413,7 @@ def write_objects(gos, lines, prefix=''):
         # joints: anchors in the body's own space (its scale included), the connected one in the other body's or the
         # world's
         for c in g['comps']:
-            if 'Joint2D' not in c['type']: continue
+            if 'Joint2D' not in c['type'] or not c.get('m_Enabled', 1): continue  # (the trampolines' springs are off)
             cb = c.get('m_ConnectedRigidBody')
             ci = -1
             if cb:
@@ -445,13 +445,20 @@ def write_objects(gos, lines, prefix=''):
                 extra = '%s %d' % (fmt(c['m_Distance'] * S), c['m_MaxDistanceOnly'])
             lines.append('JOINT %s %d %d %s %s %s %s %d %s' % (t, i, ci, fmt(ax * S), fmt(-ay * S), fmt(cx * S), fmt(-cy * S),
                                                              c['m_EnableCollision'], extra))
-        # a line from a "Star" to its point (the rope of a swinging spike ball)
+        # a LineRenderer: a "Star"'s rope to its point (in the world, set by the script), or a rope drawn in its own
+        # space (level 7's platforms, level 8's steel ball, level 9's wooden balls): its points in its body's frame
         lr = comp(g, 'LineRenderer')
         if lr:
             pars = lr.get('m_Parameters') or {}
             w = pars.get('startWidth', 0.05)
-            col = pars.get('m_StartColor') or pars.get('startColor')
-            lines.append('LINE %d %s' % (i, fmt(w * S)))
+            col = (pars.get('m_StartColor') or {}).get('rgba', 0xff000000)
+            rgb = '%02x%02x%02x' % (col & 255, (col >> 8) & 255, (col >> 16) & 255)
+            pts = []
+            if not lr.get('m_UseWorldSpace', True):
+                for q in lr.get('m_Positions', []):
+                    v = mul(rel, [1, 0, 0, 1, q['x'], q['y']])
+                    pts.append('%s,%s' % (fmt(v[4] * S), fmt(-v[5] * S)))
+            lines.append('LINE %d %d %s %s %d %s' % (oi, i, fmt(w * S), rgb, len(pts), ' '.join(pts)))
     return keep, index
 
 
