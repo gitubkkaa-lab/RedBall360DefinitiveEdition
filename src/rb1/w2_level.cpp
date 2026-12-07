@@ -172,9 +172,18 @@ bool W2Level::load(const std::string &file, bool prefab, std::vector<W2Object> &
 			while (ls >> v) j.extra.push_back(v);
 			joints.push_back(j);
 		} else if (kw == "LINE") {
-			int i;
-			ls >> i;
-			ls >> into[i + base].lineWidth;
+			int owner, i, n = 0;
+			std::string rgb;
+			ls >> owner >> i;
+			W2Object &o = into[i + base];
+			ls >> o.lineWidth >> rgb >> n;
+			o.lineRgb = (uint32_t)strtoul(rgb.c_str(), nullptr, 16);
+			o.lineOwner = n > 0 && owner >= 0 ? owner + base : -1;
+			for (int k = 0; k < n; k++) {
+				float x, y;
+				char comma;
+				if (ls >> x >> comma >> y) o.linePts.push_back(x), o.linePts.push_back(y);
+			}
 		} else if (kw == "BACKGROUND") {
 			ls >> background_;
 		} else if (kw == "BALL") {
@@ -923,6 +932,39 @@ void W2Level::Update() {
 			o.body->SetLinearVelocity(b2Vec2(o.kvx, o.kvy));
 			o.body->SetAngularVelocity(o.kw);
 		}
+	// a kinematic child that moves by none of its own goes where its parent's body takes it, as a Unity transform's
+	// child does (level 7's spikes on the turning balls)
+	for (W2Object &o : objs) {
+		if (!o.kinematic || !o.body) continue;
+		if (o.follow == -2) {
+			o.follow = -1;
+			if (o.scripts.empty())
+				for (int p = o.parent; p >= 0; p = objs[p].parent)
+					if (objs[p].body) {
+						o.follow = p;
+						const b2XForm &px = objs[p].body->GetXForm();
+						o.followP = b2MulT(px, o.body->GetPosition());
+						o.followA = o.body->GetAngle() - objs[p].body->GetAngle();
+						break;
+					}
+		}
+		if (o.follow < 0) continue;
+		W2Object &P = objs[o.follow];
+		if (P.destroyed || !P.body) continue;
+		b2Vec2 at = b2Mul(P.body->GetXForm(), o.followP);
+		float ang = P.body->GetAngle() + o.followA;
+		o.bx = at.x * kPhys;
+		o.by = at.y * kPhys;
+		o.bangle = ang / kDeg;
+		o.body->SetXForm(at, ang);
+		float w = P.body->GetAngularVelocity();
+		b2Vec2 r = at - P.body->GetWorldCenter();
+		o.kvx = P.body->GetLinearVelocity().x - w * r.y;
+		o.kvy = P.body->GetLinearVelocity().y + w * r.x;
+		o.kw = w;
+		o.body->SetLinearVelocity(b2Vec2(o.kvx, o.kvy));
+		o.body->SetAngularVelocity(w);
+	}
 	// OnTriggerEnter2D / OnCollisionEnter2D, both ways
 	std::vector<Hit> hits = hits_;
 	for (const Hit &h : hits) {
@@ -1071,7 +1113,23 @@ void W2Level::render(const Matrix &screen) const {
 	for (int i : drawOrder_) {
 		W2Object &o = self->objs[i];
 		if (o.destroyed || !o.inHierarchy(this) || !o.rendererOn) continue;
-		if (o.lineWidth > 0) {
+		if (o.lineWidth > 0 && o.linePts.size() >= 4) {
+			// a rope in its body's frame (level 7's platforms, 8's steel ball, 9's wooden balls)
+			const W2Object &b = o.lineOwner >= 0 ? objs[o.lineOwner] : o;
+			float c = 1, sn = 0, tx = 0, ty = 0;
+			if (b.body) {
+				b2Vec2 p = b.body->GetPosition();
+				float a = b.body->GetAngle();
+				c = cosf(a), sn = sinf(a), tx = p.x * kPhys, ty = p.y * kPhys;
+			}
+			lines.lines.clear();
+			for (size_t k = 0; k + 3 < o.linePts.size(); k += 2) {
+				float x0 = o.linePts[k], y0 = o.linePts[k + 1], x1 = o.linePts[k + 2], y1 = o.linePts[k + 3];
+				lines.lines.push_back({c * x0 - sn * y0 + tx, sn * x0 + c * y0 + ty, c * x1 - sn * y1 + tx, sn * x1 + c * y1 + ty,
+				                       o.lineRgb, o.lineWidth});
+			}
+			lines.render(view, 1, nullptr);
+		} else if (o.lineWidth > 0) {
 			// Star: from the object to linePos
 			for (const W2Script &s : o.scripts)
 				if (s.type == "Star") {
