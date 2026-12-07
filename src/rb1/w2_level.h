@@ -134,7 +134,6 @@ private:
 	void runScripts(float dt);
 	void syncClip(W2Object &o);
 	// Unity-side helpers: positions in Unity units, y up
-	bool touches(b2Body *body, const b2Vec2 &at);
 	float ux(const W2Object &o) const;
 	float uy(const W2Object &o) const;
 	void setKinVel(W2Object &o, float vx, float vy);   // Unity units/s
