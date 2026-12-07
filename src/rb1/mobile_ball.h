@@ -15,6 +15,17 @@ struct MobileBall {
 	static constexpr float kBounce = 0;
 	static constexpr float kAngularDrag = 0.05f;
 
+	// Running, and steering in the air (Unity units a second, gained each FixedUpdate up to the most): as fast as the
+	// Red Ball of the Flash game, the first port's, not the mobile one's (0.5 a FixedUpdate up to 3.5 on the ground,
+	// 0.25 up to 2 in the air), which runs away; the jump stays the mobile one. The Flash controller: 0.5 m/s more
+	// each frame up to 5 m/s on the ground, 0.25 up to 2.5 in the air, at 30 frames a second and 30 px a metre; here
+	// in Unity units (the ball's 10.5 px are 0.208) and at 50 FixedUpdates a second.
+	static constexpr float kFlashUnit = 10.5f / 0.208f / 30; // Flash metres a Unity unit
+	static constexpr float kGroundStep = 0.5f * 30 / 50 / kFlashUnit;
+	static constexpr float kGroundMax = 5 / kFlashUnit;
+	static constexpr float kAirStep = 0.25f * 30 / 50 / kFlashUnit;
+	static constexpr float kAirMax = 2.5f / kFlashUnit;
+
 	float km = 1;          // metres a Unity unit
 	int jumpCoolDown = -1;
 	float ticks = 0;       // FixedUpdates owed
@@ -49,14 +60,14 @@ struct MobileBall {
 		if (left) {
 			body->WakeUp();
 			if (!inAir) {
-				if (vx > -3.5f) vx -= 0.5f;
-			} else if (vx > -2) vx -= 0.25f;
+				if (vx > -kGroundMax) vx -= kGroundStep;
+			} else if (vx > -kAirMax) vx -= kAirStep;
 		}
 		if (right) {
 			body->WakeUp();
 			if (!inAir) {
-				if (vx < 3.5f) vx += 0.5f;
-			} else if (vx < 2) vx += 0.25f;
+				if (vx < kGroundMax) vx += kGroundStep;
+			} else if (vx < kAirMax) vx += kAirStep;
 		}
 		bool jumped = false;
 		if (jump && jumpOk && jumpCoolDown == -1) {
