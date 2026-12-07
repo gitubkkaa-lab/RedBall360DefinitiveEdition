@@ -362,7 +362,8 @@ static void set_mass(W2Object &o) {
 		md.mass = target;
 		md.I = target * 0.05f;
 	}
-	if (o.constraints & 4) md.I = 0;
+	// (a kinematic body turns only as its script says: a ball landing on an end doesn't tip it)
+	if ((o.constraints & 4) || o.kinematic) md.I = 0;
 	o.body->SetMass(&md);
 }
 
@@ -465,6 +466,15 @@ void W2Level::makeJoint(W2Joint &j) {
 		}
 		j.joint = world_->CreateJoint(&d);
 	} else if (j.type == "SliderJoint2D") {
+		// a slider holds its body's angle rigidly in Unity (the trampolines); Box2D 2.0's gives a little, and a ball
+		// landing on an end shook the platform: on the world's slider, it doesn't turn at all
+		if (j.b < 0) {
+			b2MassData md;
+			md.mass = a->GetMass();
+			md.center = a->GetLocalCenter();
+			md.I = 0;
+			a->SetMass(&md);
+		}
 		b2PrismaticJointDef d;
 		float ang = j.extra.size() > 0 ? j.extra[0] * kDeg : 0;
 		b2Vec2 axis(cosf(ang), -sinf(ang));
