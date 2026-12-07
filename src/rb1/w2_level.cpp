@@ -733,7 +733,11 @@ void W2Level::runScripts(float dt) {
 				setKinVel(me, v, 0);
 				float x = ux(me);
 				float to = x > s.f("endX") ? s.f("startX") : x < s.f("startX") ? s.f("endX") : x;
-				if (to != x && me.body) me.body->SetXForm(b2Vec2(to * K, me.body->GetPosition().y), me.body->GetAngle());
+				if (to != x && me.body) {
+					// a kinematic body is where bx says after the step: the wrap goes there too, or it is undone
+					if (me.kinematic) me.bx = to * S;
+					me.body->SetXForm(b2Vec2(to * K, me.body->GetPosition().y), me.body->GetAngle());
+				}
 			} else if (s.type == "RockGenerator") {
 				s.timer -= dt;
 				if (s.timer <= 0) {
