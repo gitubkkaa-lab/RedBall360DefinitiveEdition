@@ -362,8 +362,7 @@ static void set_mass(W2Object &o) {
 		md.mass = target;
 		md.I = target * 0.05f;
 	}
-	// (a kinematic body turns only as its script says: a ball landing on an end doesn't tip it)
-	if ((o.constraints & 4) || o.kinematic) md.I = 0;
+	if (o.constraints & 4) md.I = 0;
 	o.body->SetMass(&md);
 }
 
@@ -428,6 +427,25 @@ void W2Level::destroy(int i) {
 	orderDirty_ = true;
 }
 
+// Would this body, at that position, touch another body's solid shape (the ball's aside)?
+bool W2Level::touches(b2Body *body, const b2Vec2 &at) {
+	b2XForm xf(at, body->GetXForm().R);
+	for (b2Shape *s = body->GetShapeList(); s; s = s->GetNext()) {
+		if (s->IsSensor()) continue;
+		b2AABB box;
+		s->ComputeAABB(&box, xf);
+		b2Shape *found[64];
+		int n = world_->Query(box, found, 64);
+		for (int i = 0; i < n; i++) {
+			b2Body *other = found[i]->GetBody();
+			if (other == body || other == ball_ || found[i]->IsSensor()) continue;
+			b2Vec2 x1, x2;
+			if (b2Distance(&x1, &x2, s, xf, found[i], other->GetXForm()) < 0.01f) return true;
+		}
+	}
+	return false;
+}
+
 void W2Level::makeJoint(W2Joint &j) {
 	if (j.joint || j.a < 0) return;
 	W2Object &A = objs[j.a];
@@ -467,12 +485,13 @@ void W2Level::makeJoint(W2Joint &j) {
 		j.joint = world_->CreateJoint(&d);
 	} else if (j.type == "SliderJoint2D") {
 		// a slider holds its body's angle rigidly in Unity (the trampolines); Box2D 2.0's gives a little, and a ball
-		// landing on an end shook the platform: on the world's slider, it doesn't turn at all
-		if (j.b < 0) {
+		// landing on an end shook the platform: on the world's slider it turns a thousand times harder (not "not at
+		// all": the joint's angular part needs a body that can turn, or it divides by zero)
+		if (j.b < 0 && a->GetInertia() > 0) {
 			b2MassData md;
 			md.mass = a->GetMass();
 			md.center = a->GetLocalCenter();
-			md.I = 0;
+			md.I = a->GetInertia() * 1000;
 			a->SetMass(&md);
 		}
 		b2PrismaticJointDef d;
@@ -486,6 +505,17 @@ void W2Level::makeJoint(W2Joint &j) {
 			d.upperTranslation = j.extra[3] / kPhys;
 		}
 		j.joint = world_->CreateJoint(&d);
+		// a trampoline (its spring is off in Unity) falls to the bottom of its slider as soon as the level starts:
+		// it starts there, at rest, rather than seen dropping each time the level begins
+		bool jump = false;
+		for (const W2Script &s : A.scripts) jump |= s.type == "JumpPlatform";
+		if (jump && j.joint && d.enableLimit && j.b < 0) {
+			// down the slider a pixel at a time, to its end or until it rests on something (level 5's slope)
+			b2Vec2 p0 = a->GetPosition();
+			float t = 0, step = -1 / kPhys;
+			while (t + step >= d.lowerTranslation && !touches(a, p0 + (t + step) * axis)) t += step;
+			a->SetXForm(p0 + t * axis, a->GetAngle());
+		}
 	} else if (j.type == "SpringJoint2D" || j.type == "DistanceJoint2D") {
 		b2DistanceJointDef d;
 		d.body1 = b;
