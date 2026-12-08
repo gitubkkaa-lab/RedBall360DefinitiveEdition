@@ -421,7 +421,7 @@ void Level::Update() {
 		b2Body *pb = playerBox->body;
 		auto solidAt = [&](float x, float y) {
 			b2Body *b = GetBodyAtPoint(x, y, true);
-			return b && b != pb;
+			return b != pb ? b : nullptr;
 		};
 		if (mobileBall_.frame(pb, Left || aVariable, Right || dVariable, Up || wVariable, solidAt))
 			if (soundIs && !ballJumpSoundChannel) ballJumpSoundChannel.play(snd.ballJump);

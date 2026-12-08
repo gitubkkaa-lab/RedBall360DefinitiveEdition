@@ -32,7 +32,8 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 - **Red Ball 1 – física da versão de celular:** nos dois mundos, a bola vermelha anda, pula e cai como no Red Ball 1
   de celular (Unity): o pulo é o do `RedBallController` original (impulso e espera do pulo, detecção de chão por 7
   raios), com a gravidade dele (9,81) e o material da bola (atrito 1, sem quique); a velocidade ao rolar e o
-  controle no ar são os do Red Ball 1 em Flash, mais calmos que os do celular. As
+  controle no ar ficam entre os do celular e os do Red Ball 1 em Flash, e em cima de algo que se move (uma
+  plataforma, as bolas de ferro do Mundo 2) a bola corre em relação a ele, sem ficar para trás. As
   fases do Mundo 1 do celular são as mesmas do Flash, na escala da bola (10,5 px = 0,208 unidade), e é nessa escala
   que a física roda nos dois mundos (`src/rb1/mobile_ball.h`).
 - **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a

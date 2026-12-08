@@ -1000,7 +1000,7 @@ void W2Level::Update() {
 	if (ball_ && !redBallDied) {
 		b2Body *pb = ball_;
 		b2Vec2 pp = pb->GetPosition();
-		auto solidAt = [&](float x, float y) { return GetBodyAtPoint(x, y) != nullptr; };
+		auto solidAt = [&](float x, float y) { return GetBodyAtPoint(x, y); };
 		if (mobileBall_.frame(pb, Left || aVariable, Right || dVariable, Up || wVariable, solidAt))
 			if (soundIs && !jumpChannel_) jumpChannel_.play(snd.ballJump);
 		// RedBallController: below y = -7 the ball is lost

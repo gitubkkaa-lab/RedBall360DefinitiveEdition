@@ -15,23 +15,19 @@ struct MobileBall {
 	static constexpr float kBounce = 0;
 	static constexpr float kAngularDrag = 0.05f;
 
-	// Running, and steering in the air (Unity units a second, gained each FixedUpdate up to the most): as fast as the
-	// Red Ball of the Flash game, the first port's, not the mobile one's (0.5 a FixedUpdate up to 3.5 on the ground,
-	// 0.25 up to 2 in the air), which runs away; the jump stays the mobile one. The Flash controller: 0.5 m/s more
-	// each frame up to 5 m/s on the ground, 0.25 up to 2.5 in the air, at 30 frames a second and 30 px a metre; here
-	// in Unity units (the ball's 10.5 px are 0.208) and at 50 FixedUpdates a second.
-	static constexpr float kFlashUnit = 10.5f / 0.208f / 30; // Flash metres a Unity unit
-	static constexpr float kGroundStep = 0.5f * 30 / 50 / kFlashUnit;
-	static constexpr float kGroundMax = 5 / kFlashUnit;
-	static constexpr float kAirStep = 0.25f * 30 / 50 / kFlashUnit;
-	static constexpr float kAirMax = 2.5f / kFlashUnit;
+	// Running, and steering in the air (Unity units a second, gained each FixedUpdate up to the most): between the
+	// mobile controller's (0.5 a FixedUpdate up to 3.5 on the ground, 0.25 up to 2 in the air), which runs away, and
+	// the Flash game's of the first port (the same as 0.18 up to 2.97, 0.09 up to 1.49), too slow to keep on top of
+	// World 2's rolling steel balls; the jump stays the mobile one
+	static constexpr float kGroundStep = 0.35f, kGroundMax = 3.3f;
+	static constexpr float kAirStep = 0.18f, kAirMax = 1.8f;
 
 	float km = 1;          // metres a Unity unit
 	int jumpCoolDown = -1;
 	float ticks = 0;       // FixedUpdates owed
 
-	// One frame of the port (1/30 s) of the controller. solidAt(x, y): is there a solid shape (not the ball) at that
-	// point (metres). Returns true when the ball jumped.
+	// One frame of the port (1/30 s) of the controller. solidAt(x, y): the body of a solid shape (not the ball) at
+	// that point (metres), or null. Returns true when the ball jumped.
 	template <class SolidAt> bool frame(b2Body *body, bool left, bool right, bool jump, SolidAt solidAt) {
 		bool jumped = false;
 		ticks += 50.0f / 30;
@@ -49,25 +45,37 @@ struct MobileBall {
 		// it rests on: the 0.21 is not asked)
 		bool jumpOk = false;
 		b2Vec2 c = body->GetPosition();
-		for (int i = 0; i < 7 && !jumpOk; i++) {
+		float gx = 0; // how fast what the ball stands on moves under it, Unity units a second
+		static const int kRays[7] = {3, 2, 4, 1, 5, 0, 6}; // straight down first
+		for (int i : kRays) {
 			float a = (-22.5f - 22.5f * i) * 3.14159265f / 180;
 			// Unity's y is up, Box2D's down here
-			if (solidAt(c.x + cosf(a) * 0.22f * km, c.y - sinf(a) * 0.22f * km)) jumpOk = true;
+			b2Vec2 p(c.x + cosf(a) * 0.22f * km, c.y - sinf(a) * 0.22f * km);
+			if (b2Body *g = solidAt(p.x, p.y)) {
+				jumpOk = true;
+				b2Vec2 gc = g->GetWorldCenter();
+				gx = (g->GetLinearVelocity().x - g->GetAngularVelocity() * (p.y - gc.y)) / km;
+				break;
+			}
 		}
 		bool inAir = !jumpOk;
 		b2Vec2 v = body->GetLinearVelocity();
 		float vx = v.x / km, vy = -v.y / km; // Unity units, y up
+		// the most is how fast the ball runs on what it stands on: the same on the ground, and on a moving platform
+		// or a rolling steel ball it keeps up with it (level 15 of World 2: the big steel ball rolls downhill faster
+		// than the ball runs, and it was left behind)
+		float rx = inAir ? vx : vx - gx;
 		if (left) {
 			body->WakeUp();
 			if (!inAir) {
-				if (vx > -kGroundMax) vx -= kGroundStep;
-			} else if (vx > -kAirMax) vx -= kAirStep;
+				if (rx > -kGroundMax) vx -= kGroundStep;
+			} else if (rx > -kAirMax) vx -= kAirStep;
 		}
 		if (right) {
 			body->WakeUp();
 			if (!inAir) {
-				if (vx < kGroundMax) vx += kGroundStep;
-			} else if (vx < kAirMax) vx += kAirStep;
+				if (rx < kGroundMax) vx += kGroundStep;
+			} else if (rx < kAirMax) vx += kAirStep;
 		}
 		bool jumped = false;
 		if (jump && jumpOk && jumpCoolDown == -1) {
