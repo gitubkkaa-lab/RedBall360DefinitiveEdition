@@ -29,19 +29,37 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   liberada, cinza com cadeado: bloqueada, laranja: selecionada), a bandeira na próxima fase e a coroa quando as 20
   estão vencidas. As fases bônus ficam numa coluna na margem esquerda. LB/RB andam pelo caminho.
 - **Red Ball 1:** as fases 13 a 17 aparecem como as 5 fases bônus, como no menu do jogo original.
-- **Red Ball 1 – física da versão de celular:** nos dois mundos, a bola vermelha anda, pula e cai como no Red Ball 1
-  de celular (Unity): o pulo é o do `RedBallController` original (impulso e espera do pulo, detecção de chão por 7
-  raios), com a gravidade dele (9,81) e o material da bola (atrito 1, sem quique); a velocidade ao rolar e o
-  controle no ar ficam entre os do celular e os do Red Ball 1 em Flash, e em cima de algo que se move (uma
-  plataforma, as bolas de ferro do Mundo 2) a bola corre em relação a ele, sem ficar para trás. As
-  fases do Mundo 1 do celular são as mesmas do Flash, na escala da bola (10,5 px = 0,208 unidade), e é nessa escala
-  que a física roda nos dois mundos (`src/rb1/mobile_ball.h`).
+- **Red Ball 1 – física nova da bola (Mundos 1 e 2):** a bola vermelha pula e cai como no Red Ball 1 de celular
+  (Unity), com o pulo do `RedBallController` original (impulso, espera entre pulos e detecção de chão por 7 raios), a
+  gravidade dele (9,81) e o material da bola (atrito 1, sem quique). A velocidade ao rolar e o controle no ar ficam
+  num meio-termo entre o celular (rápido demais) e o Red Ball 1 em Flash (lento demais):
+
+  | | Celular | Flash | **Este port** |
+  |---|---|---|---|
+  | Velocidade máxima no chão | 3,5 | 3,05 | **3,3** |
+  | Aceleração no chão | 25 /s² | 9 /s² | **17,5 /s²** |
+  | Controle no ar | 0,25 até 2 | 0,09 até 1,5 | **0,18 até 1,8** |
+
+  (em unidades do Unity: a bola tem raio 0,208). Em cima de algo que se move (plataformas móveis, gangorras, bolas
+  rolando, como a bola de ferro gigante da fase 15 do Mundo 2) o limite de velocidade conta a partir dessa
+  superfície, então a bola acompanha e consegue se equilibrar. As fases do Mundo 1 do celular são as mesmas do
+  Flash, na escala da bola (10,5 px = 0,208 unidade), e é nessa escala que a física roda nos dois mundos
+  (`src/rb1/mobile_ball.h`).
 - **Red Ball 1 – Mundo 2:** as 16 fases do segundo mundo da versão Unity (celular) do Red Ball 1, jogadas com a
   mesma bola e a mesma física do Mundo 1 deste port. Depois de zerar o Mundo 1, aperte (Y) no card do Red Ball no
   launcher para trocar entre Mundo 1 e Mundo 2 (o card mostra o mundo escolhido; antes de zerar o Mundo 1 o (Y)
   avisa que ele ainda está bloqueado). O Mundo 2 tem save, seletor de fases e títulos traduzidos, a
   câmera do Mundo 1 (mesmo zoom e mesmo acompanhamento suave) e as imagens do Mundo 1 em tudo que é igual nos dois
   (bola, bandeiras, checkpoints, espinhos, plataformas repetidas); o que é novo do Mundo 2 usa a textura dele.
+- **Red Ball 1 – Mundo 2, correções:**
+  - fase 6: os trampolins ficam onde o Unity os coloca e lançam a bola até a altura original (não há mais softlock
+    na diagonal);
+  - fases 7, 8 e 9: as cordas que seguram a plataforma, a bola e as bolas de madeira aparecem de novo;
+  - fase 7: os espinhos das bolas giram junto com elas;
+  - fase 11: a serra que anda sobre a plataforma móvel não para mais depois do primeiro ciclo, e as serras que
+    rolam voltam ao começo do caminho;
+  - fase 15: a bola consegue ficar em cima da bola de ferro gigante até a bandeira;
+  - motores das dobradiças giram para o mesmo lado do Unity, e plataformas que mantêm o ângulo não tombam com a bola.
 - **Red Ball 3 completo:** as 20 fases da Tournament Edition com todas as mecânicas (helicóptero, molas,
   plataformas de mão única e que quebram, ímã, serras, água), os quadrinhos do começo e do fim, o seletor de fases
   próprio e a luta contra o chefe na fase 20, com as barras de vida.
@@ -130,7 +148,8 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
 - `src/rb1/` – Red Ball 1: `level.cpp` é a classe `Level` do jogo; `levels.cpp` são as 17 fases, convertidas do
   ActionScript 3 pelo `tools/as3conv/` e corrigidas à mão onde precisava; `rb1_game.cpp` é o `Game` (troca de fases,
   checkpoints, pausa, relógio). `w2_level.cpp` e `w2_game.cpp` são o Mundo 2: os scripts da versão Unity
-  (LevelController, CheckPoint, plataformas, serras, pedras...) sobre o Box2D e a bola do Mundo 1.
+  (LevelController, CheckPoint, plataformas, serras, pedras...) sobre o Box2D. `mobile_ball.h` é a bola dos dois
+  mundos (o controle do `RedBallController` do celular).
 - `src/rb2/` – Red Ball 2: `level.cpp` traz `Level`, `Player`, `GameObject`, os contatos e a flutuação na água;
   `levels.cpp` tem as 25 fases (os corpos, juntas e controladores vêm de `levels_gen.inc`, gerado do ActionScript
   pelo `tools/rb2/convert_levels.py`; a lógica própria de cada fase foi portada à mão); `fx.cpp` imita o Tweener e as
@@ -163,8 +182,7 @@ python3 tools/launcher/make_launcher_sounds.py data/launcher/sounds
 
 O Mundo 2 do Red Ball 1 sai do APK da versão Unity (pasta `assets/bin/Data`): `tools/rb1w2/extract.py` (UnityPy e
 TypeTreeGeneratorAPI) tira as cenas, prefabs, sprites e materiais para `source/rb1w2`, e `tools/rb1w2/convert.py
-source/rb1w2 data/rb1w2` monta o atlas e as fases. As fases ficam a 0,88 da escala da bola, para o pulo e o controle
-no ar da bola do port alcançarem o que a bola original alcançava. O `convert.py` compara cada sprite com os símbolos
+source/rb1w2 data/rb1w2` monta o atlas e as fases, na mesma escala do Mundo 1 (a bola com raio 0,208). O `convert.py` compara cada sprite com os símbolos
 do Mundo 1 (`data/rb1`) e, quando o desenho é o mesmo, usa a imagem do Mundo 1; os sprites novos ficam com a textura
 do Unity. Cada objeto sólido do cenário vira um corpo próprio no Box2D, para uma peça apoiada em outra não apagar a
 borda de cima dela.
