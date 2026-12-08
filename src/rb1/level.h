@@ -3,6 +3,7 @@
 #pragma once
 #include "../engine/display.h"
 #include "Box2D.h"
+#include "mobile_ball.h"
 #include <string>
 #include <vector>
 
@@ -126,6 +127,9 @@ private:
 	Channel ballDieSoundChannel, ballJumpSoundChannel, levelSoundChannel;
 	DisplayObject dummy_;
 	bool nan_logged_ = false;
+	// the mobile Red Ball's controller and gravity (mobile_ball.h): its levels are these at 10.5 px / 0.208 a unit
+	static constexpr float kUnit = 10.5f / 0.208f / m_physScale; // metres a Unity unit
+	MobileBall mobileBall_;
 };
 
 // ClockDisp: the speedrun clock; counts frames and delivers the win and death delays.

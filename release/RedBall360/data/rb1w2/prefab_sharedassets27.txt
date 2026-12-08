@@ -1,8 +1,8 @@
 PREFAB sharedassets27
 GO 0 -1 1 AngrySteelBall AngrySteelBall 0 0 10.8 23.64
 GO 1 -1 1 - Level5World2SpriteCollection 0 0 0 0
-BODY 0 dyn 479.769 -1050.162 -0 1 1 0 0.05 0 0
-SHAPE 0 0 0 1 0.4 0 1 circle 0.089 -0 14.482
+BODY 0 dyn 545.192 -1193.365 -0 1 1 0 0.05 0 0
+SHAPE 0 0 0 1 0.4 0 1 circle 0.101 -0 16.457
 SPRITE 0 0 84 -0 0 0 ffffffff 1 0.4 -0 -0 0.4 0 -0
 ROOT 4 0
 ROOT 5 1
