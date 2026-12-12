@@ -41,7 +41,7 @@ static void release_rb1() {
 }
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 static GameModule *make_rb3() { return new rb3::Rb3Game(); }
-// Red Ball 4: a card a volume, 15 levels each (src/rb4)
+// Red Ball 4: a card a volume, 15 levels each (src/rb4); Volumes 2-5 not converted yet
 template <int V> static GameModule *make_rb4() { return new rb4::Rb4Game(V); }
 
 // The order the games are played in.
@@ -50,10 +50,10 @@ static const GameEntry kGames[] = {
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
 	{"Red Ball 3", 0, 20, 0, make_rb3, rb3::Rb3Game::release_assets},
 	{"Red Ball 4", 1, 15, 0, make_rb4<1>, rb4::Rb4Game::release_assets},
-	{"Red Ball 4", 2, 15, 0, make_rb4<2>, rb4::Rb4Game::release_assets},
-	{"Red Ball 4", 3, 15, 0, make_rb4<3>, rb4::Rb4Game::release_assets},
-	{"Red Ball 4", 4, 15, 0, make_rb4<4>, rb4::Rb4Game::release_assets},
-	{"Red Ball 4", 5, 15, 0, make_rb4<5>, rb4::Rb4Game::release_assets},
+	{"Red Ball 4", 2, 15, 0, nullptr, nullptr},
+	{"Red Ball 4", 3, 15, 0, nullptr, nullptr},
+	{"Red Ball 4", 4, 15, 0, nullptr, nullptr},
+	{"Red Ball 4", 5, 15, 0, nullptr, nullptr},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 static const int kCols = 4; // the launcher's cards: 4 a row
@@ -683,8 +683,12 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 	ui::draw_tex(!g.make ? card_locked : i == 1 ? card_rb2[settings().lang] : i == 2 && card_rb3.id ? card_rb3 : g.volume && card_rb4.id ? card_rb4 : card_rb1, x, y, w, h);
 	// title strip; the volume at its right, the levels in a badge at the top right
 	draw_rect(x, y + h - 62, w, 62, 0xC0101830);
-	ui::font.draw(g.title, x + 16, y + h - 58, 34, 0xFFFFFFFF);
-	if (g.volume || i == 0) ui::font.draw(subtitle(i), x + w - 16, y + h - 50, 26, 0xFFFFD27A, 2);
+	// (smaller when the title and its subtitle don't fit side by side)
+	bool sub = g.volume || i == 0;
+	float ts = 34, ss = 26;
+	if (sub && ui::font.measure(g.title, ts) + ui::font.measure(subtitle(i), ss) + 44 > w) ts = 28, ss = 22;
+	ui::font.draw(g.title, x + 16, y + h - 58 + (34 - ts) * 0.6f, ts, 0xFFFFFFFF);
+	if (sub) ui::font.draw(subtitle(i), x + w - 16, y + h - 50 + (26 - ss) * 0.6f, ss, 0xFFFFD27A, 2);
 	if (i == 0 && focused) {
 		const char *m = T("(Y) Trocar mundo", "(Y) Switch world", "(Y) Cambiar mundo");
 		float mw = ui::font.measure(m, 22) + 16;

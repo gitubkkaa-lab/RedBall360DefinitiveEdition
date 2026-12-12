@@ -7,9 +7,11 @@ Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência
 | 1 | Red Ball – Mundo 1 (12 fases + 5 bônus) e Mundo 2 (16 fases) | **jogável** |
 | 2 | Red Ball 2 (20 fases + 5 bônus) | **jogável** |
 | 3 | Red Ball 3 (20 fases) | **jogável** |
-| 4 | Red Ball 4 – Volume 1 | EM BREVE |
+| 4 | Red Ball 4 – Volume 1 (15 fases) | **jogável** |
 | 5 | Red Ball 4 – Volume 2 | EM BREVE |
 | 6 | Red Ball 4 – Volume 3 | EM BREVE |
+| 7 | Red Ball 4 – Volume 4 | EM BREVE |
+| 8 | Red Ball 4 – Volume 5 | EM BREVE |
 
 Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 10 segundos para o próximo da lista
 (A começa na hora, B volta ao launcher). Enquanto o próximo ainda estiver "em breve", a contagem termina com o aviso
@@ -69,6 +71,11 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   - na fase 20, depois de derrotar o chefe, a gaiola da namorada não fica mais presa no alçapão;
   - na pausa, as serras e a plataforma de saída da namorada não aparecem mais através do chão (o jogo é escurecido
     inteiro, em vez de cada peça ficar meio transparente); elas continuam aparecendo quando o chefe é derrotado.
+- **Red Ball 4 – Volume 1:** as 15 fases da versão Android (Unity), com a física do jogo (o Unity usa Box2D; o port
+  usa o Box2D 2.4), a bola com pulo e rolagem do original, estrelas, água, checkpoints com bandeira, câmera e fundo
+  com parallax, as caixas inimigas (a que rola, a que avança com capacete) e o chefe na fase 15 (simplificado: rola de
+  um lado ao outro, cansa nas pontas e pode ser pisado; seis vidas). Corações da bola e do chefe na tela. Cada volume
+  do Red Ball 4 tem o próprio card no launcher; os Volumes 2 a 5 ainda estão "em breve".
 - **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar no launcher, ele vê se o controle
@@ -158,6 +165,11 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
   ímã, serras...); `levels.cpp` tem as 20 fases portadas do ActionScript, com a geometria em `level_geometry.inc`;
   `rb3_game.cpp` é o `Game` (fases, pontuação, pausa, quadrinhos, música, save). Usa o Box2D 2.1
   (`third_party/box2d21/`), com os contatos atualizados como no Box2DFlash 2.1a.
+- `src/rb4/` – Red Ball 4: `scene.cpp` é um pequeno Unity (GameObjects, transformações, SpriteRenderer,
+  Rigidbody2D/Collider2D/juntas sobre o Box2D 2.4 em `third_party/box2d24/`, PlayMaker FSM, sons por grupo);
+  `behaviours.cpp`, `player.cpp`, `level.cpp` e `enemies.cpp` são os scripts do jogo portados do código
+  decompilado (Il2CppDumper + Ghidra do `libil2cpp.so`); `rb4_game.cpp` é o módulo (um por volume: fases, pausa,
+  HUD, save).
 - `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
 - `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
   alimentadora, controles pelo XAM.
@@ -201,8 +213,13 @@ Duas variáveis de ambiente do renderizador (`tools/assets/Render.java`) corrige
 `build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048
 (`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
 
+O Red Ball 4 sai do APK Android (Unity 6, IL2CPP): `tools/rb4/convert.py` (UnityPy) lê as cenas `levelN`, os prefabs e
+os dados do jogo e grava em `data/rb4/levelN/level.json` os GameObjects com seus componentes, um atlas por fase
+(`atlasN.png` + `scene.txt`, as bordas de cada sprite estendidas em 1 pixel para o filtro não deixar emendas) e os sons
+em WAV (as músicas em 32 kHz, tocadas por streaming). `data/rb4/common` tem a bola, o HUD e os dados compartilhados.
+
 ## Próximos jogos
 
-Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar o Red Ball 4: gerar os dados dele com o mesmo
-pipeline, portar as fases para uma pasta própria em `src/` e trocar `nullptr` pela fábrica dele em `kGames`
-(`src/launcher/app.cpp`), junto com o número de fases e de fases bônus; o card perde o "EM BREVE" sozinho.
+Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar um volume do Red Ball 4: converter as fases dele
+(`levelN` de 15·(V−1)+1 a 15·V) com `tools/rb4/convert.py`, portar os scripts novos que elas usam para `src/rb4/` e
+trocar `nullptr` por `make_rb4<V>` em `kGames` (`src/launcher/app.cpp`); o card perde o "EM BREVE" sozinho.

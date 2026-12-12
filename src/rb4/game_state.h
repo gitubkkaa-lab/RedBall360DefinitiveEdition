@@ -24,7 +24,9 @@ struct Game {
 	Vec2 camera, cameraTarget;
 	float shake = 0;
 	GameObject *player = nullptr; // the player's ball (PlayerBall)
-	bool sad = false;             // it can't go on (PlayerSadBoundaries): the hint to restart shows
+	bool sad = false;
+	GameObject *boss = nullptr;   // the volume's boss, when the level has it (its hearts show)
+	bool bossDefeated = false;             // it can't go on (PlayerSadBoundaries): the hint to restart shows
 };
 Game &game();
 

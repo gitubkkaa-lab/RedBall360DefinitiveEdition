@@ -182,7 +182,10 @@ void BodyCollision::SetCollisions(GameObject *o, const Vec2 &n, bool solved) {
 void BodyMove::Awake() {
 	body = go->rb;
 	bodyCollision = go->get<BodyCollision>();
-	if (!data) data = &named_data("BodyMoveData/PlayerBall");
+	if (!data) {
+		const Json &a = scene()->asset(field("bodyMoveData"));
+		data = a.has("f") ? &a["f"] : &named_data("BodyMoveData/PlayerBall");
+	}
 	const Json &d = *data;
 	landedAcceleration = d["landedAcceleration"].f();
 	landedCurve = Curve::from(d["landedAccelerationCurve"]);
@@ -230,7 +233,10 @@ void BodyJump::Awake() {
 	body = go->rb;
 	bodyCollision = go->get<BodyCollision>();
 	jumpMode = field("jumpMode").i();
-	if (!data) data = &named_data("BodyJumpData/PlayerBall");
+	if (!data) {
+		const Json &a = scene()->asset(field("bodyJumpData"));
+		data = a.has("f") ? &a["f"] : &named_data("BodyJumpData/PlayerBall");
+	}
 	jumpVelocity = (*data)["jumpVelocity"].f();
 	jumpCooldownTime = (*data)["jumpCooldownTime"].f();
 	impulseCurve = Curve::from((*data)["impulseCurve"]);

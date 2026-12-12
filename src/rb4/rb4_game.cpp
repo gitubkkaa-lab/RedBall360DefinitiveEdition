@@ -1,5 +1,6 @@
 #include "rb4_game.h"
 #include "game_state.h"
+#include "behaviours.h"
 #include "../engine/audio.h"
 #include "../engine/gfx.h"
 #include "../engine/platform.h"
@@ -69,6 +70,7 @@ bool Rb4Game::start(bool continue_progress) {
 	cur_ = continue_progress && saved_level() ? saved_level() : 1;
 	if (!continue_progress && chosen_level_ >= 1 && chosen_level_ <= kLevels) cur_ = chosen_level_;
 	chosen_level_ = 0;
+	if (plat::dev_mode && getenv("RB_LEVEL")) cur_ = std::max(1, std::min(kLevels, atoi(getenv("RB_LEVEL"))));
 	game().checkpoint = 0;
 	if (plat::dev_mode && getenv("RB_CHECKPOINT")) game().checkpoint = atoi(getenv("RB_CHECKPOINT"));
 	SetLevel(cur_);
@@ -248,6 +250,21 @@ void Rb4Game::render() {
 		float sw = ui::font.measure(buf, 30) + 28;
 		draw_rect(20, 18, sw, 44, 0x90FFFFFF);
 		ui::font.draw(buf, 34, 22, 30, 0xFF000000);
+	}
+	// the ball's hearts, and the boss's when there's one
+	auto hearts = [](GameObject *o, int full, int empty, float x, float y, int dirx) {
+		CharacterHealth *h = o && !o->destroyed ? o->get<CharacterHealth>() : nullptr;
+		if (!h) return;
+		const float ppu = 100, col[4] = {1, 1, 1, 1};
+		for (int i = 0; i < h->maxHealth; i++) {
+			float px = x + dirx * i * 52;
+			Affine m = Affine::trs((px - 640) / ppu, (360 - y) / ppu, 0, 0.75f, 0.75f);
+			draw_sprite(&Scene::common_lib(), i < h->health ? full : empty, 0, m, col, 0, 0, ppu);
+		}
+	};
+	if (scene_) {
+		hearts(g.player, 86, 87, 40 + (g.starsTotal > 0 ? 0 : 0), 100, 1);
+		hearts(g.boss, 84, 85, 1240, 100, -1);
 	}
 	std::string hint = T("Pular: ", "Jump: ", "Saltar: ") + jump_keys() +
 		T("    X: reiniciar    START: pausa    BACK: sair", "    X: restart    START: pause    BACK: quit",

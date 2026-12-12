@@ -148,5 +148,6 @@ void on_object_score(GameObject *g);
 
 Behaviour *make_player_behaviour(const std::string &cls);
 Behaviour *make_level_behaviour(const std::string &cls);
+Behaviour *make_enemy_behaviour(const std::string &cls);
 
 } // namespace rb4

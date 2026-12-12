@@ -533,6 +533,7 @@ Behaviour *make_behaviour(const std::string &c) {
 	if (c == "BodyMove") return new BodyMove;
 	if (c == "BodyJump") return new BodyJump;
 	if (Behaviour *b = make_player_behaviour(c)) return b;
+	if (Behaviour *b = make_enemy_behaviour(c)) return b;
 	return make_level_behaviour(c);
 }
 
