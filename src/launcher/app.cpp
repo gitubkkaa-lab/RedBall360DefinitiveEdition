@@ -11,6 +11,7 @@
 #include "../rb1/w2_game.h"
 #include "../rb2/rb2_game.h"
 #include "../rb3/rb3_game.h"
+#include "../rb4/rb4_game.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -40,17 +41,22 @@ static void release_rb1() {
 }
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 static GameModule *make_rb3() { return new rb3::Rb3Game(); }
+// Red Ball 4: a card a volume, 15 levels each (src/rb4)
+template <int V> static GameModule *make_rb4() { return new rb4::Rb4Game(V); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
 	{"Red Ball", 0, 12, 5, make_rb1, release_rb1},
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
 	{"Red Ball 3", 0, 20, 0, make_rb3, rb3::Rb3Game::release_assets},
-	{"Red Ball 4", 1, 0, 0, nullptr, nullptr},
-	{"Red Ball 4", 2, 0, 0, nullptr, nullptr},
-	{"Red Ball 4", 3, 0, 0, nullptr, nullptr},
+	{"Red Ball 4", 1, 15, 0, make_rb4<1>, rb4::Rb4Game::release_assets},
+	{"Red Ball 4", 2, 15, 0, make_rb4<2>, rb4::Rb4Game::release_assets},
+	{"Red Ball 4", 3, 15, 0, make_rb4<3>, rb4::Rb4Game::release_assets},
+	{"Red Ball 4", 4, 15, 0, make_rb4<4>, rb4::Rb4Game::release_assets},
+	{"Red Ball 4", 5, 15, 0, make_rb4<5>, rb4::Rb4Game::release_assets},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
+static const int kCols = 4; // the launcher's cards: 4 a row
 
 enum State { SPLASH, LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
@@ -162,7 +168,7 @@ static bool sign_in_seen = false; // the dialog was seen open
 static std::string signed_before[4]; // who was signed in on each slot before it
 static int pad_tried = -1;       // the controller whose signed-in profile was last looked for
 static bool greet = false;       // a profile taken from the controller is loading: "Hi" once it's ready
-static ui::Tex sky, card_rb1, card_rb2[3], card_rb3, card_locked; // card_rb2: pt, en, es (its balloon translated)
+static ui::Tex sky, card_rb1, card_rb2[3], card_rb3, card_rb4, card_locked; // card_rb2: pt, en, es (its balloon translated)
 static const int kCountdown = 60 * 10; // ten seconds at 60 ticks/s
 
 // Sounds (tools/launcher/make_launcher_sounds.py): a calm music loop while the launcher is up, and menu effects.
@@ -206,6 +212,7 @@ bool init() {
 	ui::load_texture("launcher/card_rb2.png", card_rb2[1]);
 	ui::load_texture("launcher/card_rb2_es.png", card_rb2[2]);
 	ui::load_texture("launcher/card_rb3.png", card_rb3);
+	ui::load_texture("launcher/card_rb4.png", card_rb4);
 	ui::load_texture("launcher/card_locked.png", card_locked);
 	ui::load_texture("launcher/rb2_select.png", rb2_map);
 	for (int i = 0; i < 4; i++) ui::load_texture("launcher/rb2_btn" + std::to_string(i + 1) + ".png", rb2_btn[i]);
@@ -425,13 +432,15 @@ void tick(const Input &in) {
 		if (game->wants_exit()) end_game();
 		break;
 	case LAUNCHER: {
-		int col = sel % 3, row = sel / 3, before = sel;
-		if (in.hit(BTN_LEFT)) col = (col + 2) % 3;
-		if (in.hit(BTN_RIGHT)) col = (col + 1) % 3;
-		if (in.hit(BTN_UP) || in.hit(BTN_DOWN)) row = 1 - row;
+		int col = sel % kCols, row = sel / kCols, before = sel;
+		const int rows = (kCount + kCols - 1) / kCols;
+		if (in.hit(BTN_LEFT)) col = (col + kCols - 1) % kCols;
+		if (in.hit(BTN_RIGHT)) col = (col + 1) % kCols;
+		if (in.hit(BTN_UP)) row = (row + rows - 1) % rows;
+		if (in.hit(BTN_DOWN)) row = (row + 1) % rows;
 		if (in.hit(BTN_LB)) sel = (sel + kCount - 1) % kCount;
 		else if (in.hit(BTN_RB)) sel = (sel + 1) % kCount;
-		else sel = row * 3 + col;
+		else sel = std::min(kCount - 1, row * kCols + col);
 		if (sel != before) sfx(snd.move);
 		if (in.hit(BTN_A) || in.hit(BTN_START)) enter_game(sel, in.pad);
 		else if (in.hit(BTN_Y) && sel == 0) {
@@ -671,7 +680,7 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 		draw_rect(x - 8, y - 8, w + 16, h + 16, 0xFFFFD000 | (unsigned)(155 + 100 * pulse) << 24);
 	}
 	draw_rect(x + 6, y + 8, w, h, 0x60000000);
-	ui::draw_tex(!g.make ? card_locked : i == 1 ? card_rb2[settings().lang] : i == 2 && card_rb3.id ? card_rb3 : card_rb1, x, y, w, h);
+	ui::draw_tex(!g.make ? card_locked : i == 1 ? card_rb2[settings().lang] : i == 2 && card_rb3.id ? card_rb3 : g.volume && card_rb4.id ? card_rb4 : card_rb1, x, y, w, h);
 	// title strip; the volume at its right, the levels in a badge at the top right
 	draw_rect(x, y + h - 62, w, 62, 0xC0101830);
 	ui::font.draw(g.title, x + 16, y + h - 58, 34, 0xFFFFFFFF);
@@ -712,9 +721,9 @@ static void launcher_screen() {
 	} else {
 		ui::font.draw(T("Nenhuma conta", "No profile", "Ning\xC3\xBAn perfil"), 1250, 18, 30, 0xFF1A2A55, 2);
 	}
-	const float w = 352, h = 220, gap = 42, x0 = (1280 - 3 * w - 2 * gap) / 2;
+	const float w = 284, h = 210, gap = 26, x0 = (1280 - kCols * w - (kCols - 1) * gap) / 2;
 	for (int i = 0; i < kCount; i++) {
-		float x = x0 + (i % 3) * (w + gap), y = 140 + (i / 3) * (h + 36);
+		float x = x0 + (i % kCols) * (w + gap), y = 140 + (i / kCols) * (h + 40);
 		card(i, x, y, w, h, i == sel && state == LAUNCHER);
 	}
 	ui::font.draw(T("Os jogos seguem em ordem: ao terminar um, o pr\xC3\xB3ximo come\xC3\xA7" "a.",
