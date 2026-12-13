@@ -22,6 +22,15 @@ Game &game() {
 	return g;
 }
 
+bool Rb4Game::volume_finished(int volume) {
+	char name[16];
+	snprintf(name, sizeof name, "rb4v%d", volume);
+	std::string s;
+	if (!plat::load_save(name, s)) return false;
+	const char *d = strstr(s.c_str(), "done=");
+	return d && atoi(d + 5) > 0;
+}
+
 std::string Rb4Game::save_name() const {
 	char buf[16];
 	snprintf(buf, sizeof buf, "rb4v%d", volume_);

@@ -7,11 +7,10 @@ Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência
 | 1 | Red Ball – Mundo 1 (12 fases + 5 bônus) e Mundo 2 (16 fases) | **jogável** |
 | 2 | Red Ball 2 (20 fases + 5 bônus) | **jogável** |
 | 3 | Red Ball 3 (20 fases) | **jogável** |
-| 4 | Red Ball 4 – Volume 1 (15 fases) | **jogável** |
-| 5 | Red Ball 4 – Volume 2 | EM BREVE |
-| 6 | Red Ball 4 – Volume 3 | EM BREVE |
-| 7 | Red Ball 4 – Volume 4 | EM BREVE |
-| 8 | Red Ball 4 – Volume 5 | EM BREVE |
+| 4 | Red Ball 4 – Volume 1 (15 fases); Volumes 2 a 5 | **jogável** (Volume 1); demais EM BREVE |
+
+No card do Red Ball 1, **(Y)** troca entre o Mundo 1 e o Mundo 2; no do Red Ball 4, **(Y)** passa para o próximo
+volume. Cada mundo/volume abre quando o anterior é terminado.
 
 Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 10 segundos para o próximo da lista
 (A começa na hora, B volta ao launcher). Enquanto o próximo ainda estiver "em breve", a contagem termina com o aviso
@@ -74,8 +73,9 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
 - **Red Ball 4 – Volume 1:** as 15 fases da versão Android (Unity), com a física do jogo (o Unity usa Box2D; o port
   usa o Box2D 2.4), a bola com pulo e rolagem do original, estrelas, água, checkpoints com bandeira, câmera e fundo
   com parallax, as caixas inimigas (a que rola, a que avança com capacete) e o chefe na fase 15 (simplificado: rola de
-  um lado ao outro, cansa nas pontas e pode ser pisado; seis vidas). Corações da bola e do chefe na tela. Cada volume
-  do Red Ball 4 tem o próprio card no launcher; os Volumes 2 a 5 ainda estão "em breve".
+  um lado ao outro, cansa nas pontas e pode ser pisado; seis vidas). Corações da bola e do chefe na tela. Os cinco
+  volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 2 a 5 ainda
+  estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
 - **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar no launcher, ele vê se o controle
@@ -222,4 +222,4 @@ em WAV (as músicas em 32 kHz, tocadas por streaming). `data/rb4/common` tem a b
 
 Cada jogo é um `GameModule` (`src/engine/module.h`). Para liberar um volume do Red Ball 4: converter as fases dele
 (`levelN` de 15·(V−1)+1 a 15·V) com `tools/rb4/convert.py`, portar os scripts novos que elas usam para `src/rb4/` e
-trocar `nullptr` por `make_rb4<V>` em `kGames` (`src/launcher/app.cpp`); o card perde o "EM BREVE" sozinho.
+aumentar `Rb4Game::kVolumesPorted` (`src/rb4/rb4_game.h`); o (Y) do card passa a abrir esse volume.

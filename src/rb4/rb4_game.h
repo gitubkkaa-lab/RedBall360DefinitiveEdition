@@ -25,6 +25,10 @@ public:
 	int levels_unlocked() const override;
 	void choose_level(int level) override { chosen_level_ = level; }
 	static void release_assets();
+	// a volume won (its save says so): the next one opens
+	static bool volume_finished(int volume);
+	static constexpr int kVolumes = 5;   // the game's
+	static constexpr int kVolumesPorted = 1; // the ones whose levels are converted (data/rb4)
 	static constexpr int kLevels = 15;
 
 private:

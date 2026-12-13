@@ -41,22 +41,21 @@ static void release_rb1() {
 }
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 static GameModule *make_rb3() { return new rb3::Rb3Game(); }
-// Red Ball 4: a card a volume, 15 levels each (src/rb4); Volumes 2-5 not converted yet
-template <int V> static GameModule *make_rb4() { return new rb4::Rb4Game(V); }
+// Red Ball 4's card plays one of its five volumes (15 levels each, src/rb4); Y on the card goes to the next one,
+// open once the one before it is won
+static int rb4_volume = 1;
+static GameModule *make_rb4() { return new rb4::Rb4Game(rb4_volume); }
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
 	{"Red Ball", 0, 12, 5, make_rb1, release_rb1},
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
 	{"Red Ball 3", 0, 20, 0, make_rb3, rb3::Rb3Game::release_assets},
-	{"Red Ball 4", 1, 15, 0, make_rb4<1>, rb4::Rb4Game::release_assets},
-	{"Red Ball 4", 2, 15, 0, nullptr, nullptr},
-	{"Red Ball 4", 3, 15, 0, nullptr, nullptr},
-	{"Red Ball 4", 4, 15, 0, nullptr, nullptr},
-	{"Red Ball 4", 5, 15, 0, nullptr, nullptr},
+	{"Red Ball 4", 1, 15, 0, make_rb4, rb4::Rb4Game::release_assets},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
-static const int kCols = 4; // the launcher's cards: 4 a row
+static const int kRb4 = 3;  // Red Ball 4's card
+static const int kCols = 2; // the launcher's cards: 2 a row
 
 enum State { SPLASH, LAUNCHER, LOADING, SETTINGS, SIGN_IN, LOGIN_LOADING, CONTINUE_PROMPT, LEVEL_SELECT, PLAYING, COUNTDOWN };
 
@@ -237,7 +236,7 @@ static std::string subtitle(int i) {
 	char buf[48];
 	buf[0] = 0;
 	if (i == 0) snprintf(buf, sizeof buf, "%s %d", T("Mundo", "World", "Mundo"), rb1_world);
-	if (kGames[i].volume) snprintf(buf, sizeof buf, "%s %d", T("Volume", "Volume", "Volumen"), kGames[i].volume);
+	if (kGames[i].volume) snprintf(buf, sizeof buf, "%s %d", T("Volume", "Volume", "Volumen"), rb4_volume);
 	return buf;
 }
 
@@ -383,7 +382,20 @@ static void end_game() {
 	game.reset();
 	audio::stop_all();
 	load_sounds();
-	if (done && current + 1 < kCount) {
+	if (done && current == kRb4 && rb4_volume < rb4::Rb4Game::kVolumes) {
+		// a volume won: the next one, when it's here
+		if (rb4_volume < rb4::Rb4Game::kVolumesPorted) {
+			rb4_volume++;
+			next_game = kRb4;
+			countdown_ticks = kCountdown;
+			state = COUNTDOWN;
+		} else {
+			char buf[96];
+			snprintf(buf, sizeof buf, T("Red Ball 4 - Volume %d chega em breve!", "Red Ball 4 - Volume %d is coming soon!", "Red Ball 4 - Volumen %d llega pronto!"), rb4_volume + 1);
+			flash(buf);
+			state = LAUNCHER;
+		}
+	} else if (done && current + 1 < kCount) {
 		next_game = current + 1;
 		countdown_ticks = kCountdown;
 		state = COUNTDOWN;
@@ -451,6 +463,25 @@ void tick(const Input &in) {
 			} else {
 				rb1_world = 3 - rb1_world;
 				sfx(snd.move); // the card itself shows the world: no message
+			}
+		} else if (in.hit(BTN_Y) && sel == kRb4) {
+			// the next volume opens once the one before is won; past the last one open, back to Volume 1
+			int next = rb4_volume % rb4::Rb4Game::kVolumes + 1;
+			bool open = plat::profile_state() == plat::PROFILE_READY && rb4::Rb4Game::volume_finished(next - 1);
+			char buf[128];
+			if (next != 1 && !open && rb4_volume == 1) {
+				sfx(snd.denied);
+				snprintf(buf, sizeof buf, T("Termine o Volume %d para liberar o Volume %d", "Finish Volume %d to unlock Volume %d",
+					"Termina el Volumen %d para desbloquear el Volumen %d"), next - 1, next);
+				flash(buf);
+			} else if (next != 1 && open && next > rb4::Rb4Game::kVolumesPorted) {
+				sfx(snd.denied);
+				snprintf(buf, sizeof buf, T("Red Ball 4 - Volume %d chega em breve!", "Red Ball 4 - Volume %d is coming soon!", "Red Ball 4 - Volumen %d llega pronto!"), next);
+				flash(buf);
+				if (rb4_volume != 1) rb4_volume = 1, sfx(snd.move);
+			} else {
+				rb4_volume = open || next == 1 ? next : 1;
+				sfx(snd.move);
 			}
 		} else if (in.hit(BTN_X)) {
 			sfx(snd.open);
@@ -689,8 +720,8 @@ static void card(int i, float x, float y, float w, float h, bool focused) {
 	if (sub && ui::font.measure(g.title, ts) + ui::font.measure(subtitle(i), ss) + 44 > w) ts = 28, ss = 22;
 	ui::font.draw(g.title, x + 16, y + h - 58 + (34 - ts) * 0.6f, ts, 0xFFFFFFFF);
 	if (sub) ui::font.draw(subtitle(i), x + w - 16, y + h - 50 + (26 - ss) * 0.6f, ss, 0xFFFFD27A, 2);
-	if (i == 0 && focused) {
-		const char *m = T("(Y) Trocar mundo", "(Y) Switch world", "(Y) Cambiar mundo");
+	if ((i == 0 || i == kRb4) && focused) {
+		const char *m = i == 0 ? T("(Y) Trocar mundo", "(Y) Switch world", "(Y) Cambiar mundo") : T("(Y) Trocar volume", "(Y) Switch volume", "(Y) Cambiar volumen");
 		float mw = ui::font.measure(m, 22) + 16;
 		draw_rect(x + w - mw, y + 40, mw, 30, 0xE0101830);
 		ui::font.draw(m, x + w - 8, y + 43, 22, 0xFFFFFFFF, 2);
@@ -725,9 +756,9 @@ static void launcher_screen() {
 	} else {
 		ui::font.draw(T("Nenhuma conta", "No profile", "Ning\xC3\xBAn perfil"), 1250, 18, 30, 0xFF1A2A55, 2);
 	}
-	const float w = 284, h = 210, gap = 26, x0 = (1280 - kCols * w - (kCols - 1) * gap) / 2;
+	const float w = 352, h = 220, gap = 42, x0 = (1280 - kCols * w - (kCols - 1) * gap) / 2;
 	for (int i = 0; i < kCount; i++) {
-		float x = x0 + (i % kCols) * (w + gap), y = 140 + (i / kCols) * (h + 40);
+		float x = x0 + (i % kCols) * (w + gap), y = 136 + (i / kCols) * (h + 32);
 		card(i, x, y, w, h, i == sel && state == LAUNCHER);
 	}
 	ui::font.draw(T("Os jogos seguem em ordem: ao terminar um, o pr\xC3\xB3ximo come\xC3\xA7" "a.",
