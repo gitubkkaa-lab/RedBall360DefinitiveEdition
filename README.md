@@ -7,7 +7,7 @@ Um launcher para Xbox 360 (homebrew, `.xex`) com os jogos Red Ball em sequência
 | 1 | Red Ball – Mundo 1 (12 fases + 5 bônus) e Mundo 2 (16 fases) | **jogável** |
 | 2 | Red Ball 2 (20 fases + 5 bônus) | **jogável** |
 | 3 | Red Ball 3 (20 fases) | **jogável** |
-| 4 | Red Ball 4 – Volume 1 (15 fases); Volumes 2 a 5 | **jogável** (Volume 1); demais EM BREVE |
+| 4 | Red Ball 4 – Volumes 1 e 2 (15 fases cada); Volumes 3 a 5 | **jogável** (Volumes 1 e 2); demais EM BREVE |
 
 No card do Red Ball 1, **(Y)** troca entre o Mundo 1 e o Mundo 2; no do Red Ball 4, **(Y)** passa para o próximo
 volume. Cada mundo/volume abre quando o anterior é terminado.
@@ -80,8 +80,16 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   O card do launcher usa a arte do menu do jogo (o logo, a bola, o quadrado preto e o cenário) e o seletor de fases é
   o do próprio jogo (SelectLevel): botões vermelhos numerados, a medalha de ouro, prata ou bronze de cada fase pela
   melhor pontuação, as fases ainda fechadas em cinza com cadeado.
-  Os cinco volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 2 a 5,
-  da versão Android, ainda estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
+  Os cinco volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 3 a 5
+  ainda estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
+- **Red Ball 4 – Volume 2:** as 15 fases do Volume 2 em Flash (Tournament Edition), portadas do ActionScript do
+  mesmo jeito, com as peças novas dele: troncos com bordas que a bola atravessa por baixo e pisa por cima, botões
+  (que voltam ao soltar) e interruptores (que ficam apertados), portas e plataformas deslizantes ligadas a eles, com
+  a luz piscando cada vez mais rápido antes de fechar, serras que rolam no trilho e cortam toras, a caixa ninja que
+  pula sem parar e devolve o chute, e o chefe da fase 15 com as etapas dele (serras dos lados, caixas ninja caindo do
+  céu e pulos que tremem a tela). As 16 conquistas do Volume 2, a música dele, as animações de abertura e final com
+  as músicas delas e o seletor de fases do próprio jogo (o cenário da floresta, botões vermelhos, medalhas, cadeados).
+  Save próprio (`rb4v2`), que abre o Volume 3 quando ele existir.
 - **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar no launcher, ele vê se o controle
@@ -176,9 +184,11 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
   `behaviours.cpp`, `player.cpp`, `level.cpp` e `enemies.cpp` são os scripts do jogo portados do código
   decompilado (Il2CppDumper + Ghidra do `libil2cpp.so`); `rb4_game.cpp` é o módulo (um por volume: fases, pausa,
   HUD, save).
-- `src/rb4f/` – Red Ball 4 Volume 1 (Flash): `level.cpp` traz `Level`, a bola, as caixas, o chefe, a água, as
-  estrelas e os buracos; `levels.cpp` tem as 15 fases portadas do ActionScript (nomes ofuscados do SWF anotados);
-  `rb4f_game.cpp` é o `Game` (fases em sequência, reinício no checkpoint, HUD, conquistas, pausa, save `rb4v1`).
+- `src/rb4f/` – Red Ball 4 Volumes 1 e 2 (Flash): `level.cpp` traz `Level`, a bola, as caixas, o chefe, a água, as
+  estrelas e os buracos (o que muda no Volume 2 vem marcado por `VOLUME`); `objects2.cpp` tem as peças do Volume 2
+  (botão, porta, plataforma, serra, caixa ninja, o chefe); `levels.cpp` e `levels2.cpp` têm as 15 fases de cada
+  volume portadas do ActionScript (nomes ofuscados do SWF anotados); `rb4f_game.cpp` é o `Game` dos dois volumes
+  (fases em sequência, reinício no checkpoint, HUD, conquistas, pausa, saves `rb4v1` e `rb4v2`).
 - `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
 - `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
   alimentadora, controles pelo XAM.
@@ -224,9 +234,11 @@ Duas variáveis de ambiente do renderizador (`tools/assets/Render.java`) corrige
 
 O Volume 1 do Red Ball 4 sai do SWF em Flash (`source/rb4/`) com `tools/assets/build_rb4f.sh`: `data/rb4f` (o HUD
 e os sons), uma biblioteca por fase (`data/rb4f_l01` a `data/rb4f_l15`), para o Xbox ter na memória só a fase em uso, e
-as animações de abertura e final (`data/rb4f_intro`, `data/rb4f_end`).
+as animações de abertura e final (`data/rb4f_intro`, `data/rb4f_end`). O Volume 2 sai do SWF dele com
+`tools/assets/build_rb4f2.sh`, do mesmo jeito, em `data/rb4f2*`; o seletor de fases de cada volume sai de
+`tools/launcher/make_rb4_select.py` e `make_rb4_select2.py`.
 
-Os Volumes 2 a 5 do Red Ball 4 saem do APK Android (Unity 6, IL2CPP): `tools/rb4/convert.py` (UnityPy) lê as cenas `levelN`, os prefabs e
+Os Volumes 3 a 5 do Red Ball 4 sairiam do APK Android (Unity 6, IL2CPP): `tools/rb4/convert.py` (UnityPy) lê as cenas `levelN`, os prefabs e
 os dados do jogo e grava em `data/rb4/levelN/level.json` os GameObjects com seus componentes, um atlas por fase
 (`atlasN.png` + `scene.txt`, as bordas de cada sprite estendidas em 1 pixel para o filtro não deixar emendas) e os sons
 em WAV (as músicas em 32 kHz, tocadas por streaming). `data/rb4/common` tem a bola, o HUD e os dados compartilhados.

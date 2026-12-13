@@ -111,6 +111,7 @@ def size(cid):
 roots = set()
 for name, cid in symbols.items():
     if (name.startswith('Levels.') and not args.no_levels) or name in args.roots.split(','): roots.add(cid)
+roots |= {int(r[1:]) for r in args.roots.split(',') if r[1:].isdigit() and r[0] == '#'} # #cid: a root by its id (a name with a comma)
 FORCE_CONTAINER = set(roots) | {int(c) for c in args.containers.split(',') if c}
 
 baked = {}      # cid -> [ (frame, ratio) ]
@@ -335,13 +336,14 @@ L = []
 L.append('PAGES %d %d' % (len(pages), P))
 for (cid, f), (pg, x, y, w, h, ox, oy, z) in sorted(placed.items()):
     L.append('IMG %d %d %d %d %d %d %d %.3f %.3f %.4f' % (cid, f, pg, x, y, w, h, ox, oy, z))
+def nm(n): return n.replace(' ', '_') # (a scene line is split at its spaces: an obfuscated name may have one)
 def fmt_m(m): return ' '.join('%.5f' % v for v in (m or [1, 0, 0, 1, 0, 0]))
 for cid in sorted(set(list(containers) + list(baked))):
     ch = chars[cid]
     b = plain.get(cid, rects.get(cid, [0, 0, 0, 0]))
     nf = len(ch['frames']) if ch['kind'] == 'sprite' else 1
     kind = 'C' if cid in containers else 'B'
-    L.append('SYM %d %s %d %.2f %.2f %.2f %.2f %s' % (cid, kind, nf, b[0], b[1], b[2], b[3], classes.get(cid, '-')))
+    L.append('SYM %d %s %d %.2f %.2f %.2f %.2f %s' % (cid, kind, nf, b[0], b[1], b[2], b[3], nm(classes.get(cid, '-'))))
     if cid not in containers and ch['kind'] == 'sprite' and any(fr['label'] for fr in ch['frames']):
         for fi, fr in enumerate(ch['frames']):
             if fr['label']: L.append('FRAME %d %s' % (fi, fr['label']))
@@ -357,7 +359,7 @@ for cid in sorted(set(list(containers) + list(baked))):
                     mul = [cx.get(k, 256) if cx['hasMult'] else 256 for k in ('redMultTerm', 'greenMultTerm', 'blueMultTerm', 'alphaMultTerm')]
                     add = [cx.get(k, 0) if cx['hasAdd'] else 0 for k in ('redAddTerm', 'greenAddTerm', 'blueAddTerm', 'alphaAddTerm')]
                     cxs = ','.join(str(v) for v in mul + add)
-                L.append('CHILD %d %d %d %s %s %s' % (d, e['char'], e.get('ratio', 0), fmt_m(e.get('m')), e.get('name') or '-', cxs))
+                L.append('CHILD %d %d %d %s %s %s' % (d, e['char'], e.get('ratio', 0), fmt_m(e.get('m')), nm(e.get('name') or '-'), cxs))
 # a split page: its image (without the texts) as a symbol of its own, under the texts
 for cid in sorted(SPLIT):
     S = 100000 + cid
@@ -371,10 +373,10 @@ for cid in sorted(SPLIT):
     while j < len(L) and L[j].startswith('FRAME'): del L[j]   # (labels of a baked symbol)
     kids = ['FRAME 0 -', 'CHILD 0 %d 0 %s - -' % (S, fmt_m(None))]
     for d, e in split_texts[cid]:
-        kids.append('CHILD %d %d 0 %s %s -' % (d + 1, e['char'], fmt_m(e.get('m')), e.get('name') or '-'))
+        kids.append('CHILD %d %d 0 %s %s -' % (d + 1, e['char'], fmt_m(e.get('m')), nm(e.get('name') or '-')))
     L[j:j] = kids
 for name, cid in sorted(symbols.items()):
-    L.append('CLASS %s %d' % (name, cid))
+    L.append('CLASS %s %d' % (nm(name), cid))
 open(os.path.join(out, 'scene.txt'), 'w').write('\n'.join(L) + '\n')
 
 # --- 7. sounds -> 16-bit PCM wav (mono for effects, keeps native rate)

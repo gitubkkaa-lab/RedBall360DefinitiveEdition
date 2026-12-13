@@ -28,7 +28,7 @@ public:
 	// a volume won (its save says so): the next one opens
 	static bool volume_finished(int volume);
 	static constexpr int kVolumes = 5;   // the game's
-	static constexpr int kVolumesPorted = 1; // the ones whose levels are converted (data/rb4)
+	static constexpr int kVolumesPorted = 2; // the ones playable: 1 and 2 (the Flash games', src/rb4f)
 	static constexpr int kLevels = 15;
 
 private:

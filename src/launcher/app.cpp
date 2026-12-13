@@ -43,10 +43,10 @@ static void release_rb1() {
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 static GameModule *make_rb3() { return new rb3::Rb3Game(); }
 // Red Ball 4's card plays one of its five volumes (15 levels each, src/rb4); Y on the card goes to the next one,
-// open once the one before it is won. Volume 1 is the Flash game's (src/rb4f), the others the phone game's
+// open once the one before it is won. Volumes 1 and 2 are the Flash games' (src/rb4f), the others the phone game's
 static int rb4_volume = 1;
 static GameModule *make_rb4() {
-	if (rb4_volume == 1) return new rb4f::Rb4fGame();
+	if (rb4_volume <= 2) return new rb4f::Rb4fGame(rb4_volume);
 	return new rb4::Rb4Game(rb4_volume);
 }
 static void release_rb4() {
@@ -86,9 +86,9 @@ static bool prompt_select = false;
 static ui::Tex rb2_map, rb2_btn[4], rb2_flag, rb2_crown;
 // Red Ball 3's own (tools/launcher/make_rb3_select.py): selectlevel's scenery, LevelNum's frames, the glowing one
 static ui::Tex rb3_map, rb3_btn[4], rb3_cur;
-// Red Ball 4 Volume 1's (tools/launcher/make_rb4_select.py): the SelectLevel frame's scenery, the button (red, green,
-// grey), the cups
-static ui::Tex rb4_map, rb4_btn[3], rb4_medal[3];
+// Red Ball 4 Volumes 1 and 2's (tools/launcher/make_rb4_select.py, make_rb4_select2.py): the SelectLevel frame's
+// scenery, the button (red, green, grey), the cups; [0] Volume 1's, [1] Volume 2's
+static ui::Tex rb4_map[2], rb4_btn[2][3], rb4_medal[2][3];
 
 // The level select's grid: the levels in rows, then the bonus levels in a row of their own under a "Bonus" label.
 static const float kCellH = 84, kCellGapY = 22, kGridY = 215;
@@ -170,9 +170,9 @@ static void rb3_pos(int i, float &x, float &y) {
 	x = 100 + (-0.8f + 22.85f + 60 * (i % 10)) * kRb3Scale;
 	y = (-7.8f + (i < 10 ? 102.1f : 165.6f)) * kRb3Scale;
 }
-// Red Ball 4 Volume 1's (the Flash game's): three rows of five buttons where SelectLevel placed them, the stage
-// 640x480 at 1.5 times, centred. Positions are the button's registration point.
-static bool rb4_select() { return sel == kRb4 && rb4_volume == 1 && rb4_map.id; }
+// Red Ball 4 Volumes 1 and 2's (the Flash games'): three rows of five buttons where SelectLevel placed them (the same
+// in both), the stage 640x480 at 1.5 times, centred. Positions are the button's registration point.
+static bool rb4_select() { return sel == kRb4 && rb4_volume <= 2 && rb4_map[rb4_volume - 1].id; }
 static void rb4_pos(int i, float &x, float &y) {
 	static const float kX[5] = {141.3f, 230.6f, 319.9f, 409.2f, 498.65f}, kY[3] = {139, 220.5f, 300.35f};
 	x = 160 + kX[i % 5] * 1.5f;
@@ -239,9 +239,12 @@ bool init() {
 	ui::load_texture("launcher/rb3_select.png", rb3_map);
 	for (int i = 0; i < 4; i++) ui::load_texture("launcher/rb3_btn" + std::to_string(i + 1) + ".png", rb3_btn[i]);
 	ui::load_texture("launcher/rb3_btn_cur.png", rb3_cur);
-	ui::load_texture("launcher/rb4_select.png", rb4_map);
-	for (int i = 0; i < 3; i++) ui::load_texture("launcher/rb4_btn" + std::to_string(i + 1) + ".png", rb4_btn[i]);
-	for (int i = 0; i < 3; i++) ui::load_texture("launcher/rb4_medal" + std::to_string(i + 1) + ".png", rb4_medal[i]);
+	for (int v = 0; v < 2; v++) {
+		std::string pre = v ? "launcher/rb4v2_" : "launcher/rb4_";
+		ui::load_texture(pre + "select.png", rb4_map[v]);
+		for (int i = 0; i < 3; i++) ui::load_texture(pre + "btn" + std::to_string(i + 1) + ".png", rb4_btn[v][i]);
+		for (int i = 0; i < 3; i++) ui::load_texture(pre + "medal" + std::to_string(i + 1) + ".png", rb4_medal[v][i]);
+	}
 	ui::load_texture("launcher/splash_ball.png", splash_ball);
 	if (plat::dev_mode && getenv("RB_NO_SPLASH")) state = LAUNCHER; // (the test scripts)
 	load_sounds();
@@ -631,11 +634,12 @@ static void padlock(float cx, float cy, float k = 1) {
 	r(-1.5f, 3, 3, 9, dark);
 }
 
-// Red Ball 4 Volume 1's level select, as the Flash game drew it (SelectLevel): red buttons with their number in white,
+// Red Ball 4 Volumes 1 and 2's level select, as the Flash games drew it (SelectLevel): red buttons with their number in white,
 // the cup a level won shows (gold: all its score, silver: three quarters, bronze: half); the levels not reached grey;
 // the pointed-at one green (its rollover), a size bigger. Its title on the orange ribbon, translated.
 static void rb4_select_screen() {
-	ui::draw_tex(rb4_map, 0, 0, 1280, 720);
+	const int v = rb4_volume - 1;
+	ui::draw_tex(rb4_map[v], 0, 0, 1280, 720);
 	const char *title = T("ESCOLHA A FASE", "SELECT LEVEL", "ELIGE EL NIVEL");
 	const float tsz = std::min(50.0f, 50 * 300 / ui::font.measure(title, 50)); // within the ribbon
 	ui::font.draw(title, 192, 84 - tsz * 0.56f + 3, tsz, 0x60000000, 0);
@@ -644,7 +648,7 @@ static void rb4_select_screen() {
 		float x, y;
 		rb4_pos(i, x, y);
 		bool open = i < prompt_unlocked, f = i == level_sel;
-		const ui::Tex &b = f ? rb4_btn[1] : open ? rb4_btn[0] : rb4_btn[2];
+		const ui::Tex &b = f ? rb4_btn[v][1] : open ? rb4_btn[v][0] : rb4_btn[v][2];
 		float s = f ? 1.12f + 0.04f * (0.5f + 0.5f * sinf(t * 0.12f)) : 1;
 		ui::draw_tex(b, x - 80 * s, y - 75 * s, b.w * s, b.h * s);
 		char n[8];
@@ -653,8 +657,8 @@ static void rb4_select_screen() {
 		ui::font.draw(n, x + 2, cy + 3, sz, 0x50000000, 1);
 		ui::font.draw(n, x, cy, sz, open || f ? 0xFFFFFFFF : 0xFFE0E0E0, 1);
 		if (!open) padlock(x + 30 * s, y + 30 * s, 0.7f);
-		int m = open ? rb4f::Rb4fGame::medal(i + 1) : 0;
-		if (m) ui::draw_tex(rb4_medal[m - 1], x - 80 * s, y - 75 * s, 160 * s, 150 * s);
+		int m = open ? rb4f::Rb4fGame::medal(i + 1, rb4_volume) : 0;
+		if (m) ui::draw_tex(rb4_medal[v][m - 1], x - 80 * s, y - 75 * s, 160 * s, 150 * s);
 	}
 	const char *help = T("(A) Jogar     (B) Voltar     LB / RB: primeira / \xC3\xBAltima",
 		"(A) Play     (B) Back     LB / RB: first / last", "(A) Jugar     (B) Volver     LB / RB: primero / \xC3\xBAltimo");

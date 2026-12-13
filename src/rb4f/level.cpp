@@ -18,11 +18,13 @@ static float rnd() { return (float)rand() / ((float)RAND_MAX + 1); }
 // ------------------------------------------------------------------------------------------------ sounds
 Sounds SOUND;
 Keys KEYS;
+int VOLUME = 1;
+const char *LibName() { return VOLUME == 2 ? "rb4f2" : "rb4f"; }
 
 int Sounds::Load(const std::string &id) {
 	for (auto &p : sounds_)
 		if (p.first == id) return p.second;
-	int s = audio::load("rb4f/sounds/" + id + ".wav");
+	int s = audio::load(std::string(LibName()) + "/sounds/" + id + ".wav");
 	if (s) sounds_.push_back({id, s});
 	return s;
 }
@@ -41,7 +43,22 @@ void Sounds::Music(const std::string &id, bool loop) {
 	loop_ = loop;
 	volume_ = 0.8f;
 	fade_ = 0;
-	audio::stream_play("rb4f/sounds/" + id + ".wav", volume_, loop);
+	audio::stream_play(std::string(LibName()) + "/sounds/" + id + ".wav", volume_, loop);
+}
+
+int Sounds::PlayAt(const std::string &id, float ms, bool loop) {
+	if (!ON) return 0;
+	int s = Load(id);
+	return s ? audio::play(s, 1, loop ? 0 : 1, (int)(std::max(0.0f, ms) * 48)) : 0;
+}
+
+void Sounds::Stop(int &channel) {
+	if (channel) audio::stop(channel);
+	channel = 0;
+}
+
+void Sounds::Volume(int channel, float v) {
+	if (channel) audio::set_volume(channel, v);
 }
 
 void Sounds::StopMusic() {
@@ -75,7 +92,8 @@ void Sounds::Update() {
 		music_.clear();
 		if (id.compare(0, 6, "InGame") == 0) {
 			int n = id[6] - '0';
-			Music("InGame" + std::to_string(n + 1 <= 3 ? n + 1 : 1), false);
+			// (Volume 2 has one: InGame4, again)
+			Music(VOLUME == 2 ? id : "InGame" + std::to_string(n + 1 <= 3 ? n + 1 : 1), false);
 		} else if (id == "Boss") {
 			Music("Boss", true); // (the original: again from 32.4 s, its loop)
 		}
@@ -280,6 +298,8 @@ void Character::Update() {
 		for (b2ContactEdge *e = body->GetContactList(); e; e = e->next) {
 			b2Contact *c = e->contact;
 			if (!touching(c) || sensor(c) || object_of<Player>(e->other)) continue;
+			// (Volume 2: the player stands on no button and no box)
+			if (VOLUME == 2 && dynamic_cast<Player *>(this) && (object_of<Button>(e->other) || object_of<Enemy>(e->other))) continue;
 			b2WorldManifold wm;
 			c->GetWorldManifold(&wm);
 			b2Vec2 n = wm.normal;
@@ -352,8 +372,20 @@ void Character::Jump() {
 		float vy = body->GetLinearVelocity().y, k = 1;
 		if (vy < jumpVy0) k = 1 - 0.5f * (vy - jumpVy0) / (jumpVy1 - jumpVy0);
 		if (k < 0.5f) k = 0.5f;
-		ApplyImpulse(b2Vec2(0, -jumpImpulse * k));
-		jumpTimer = 0.1f;
+		if (VOLUME == 2) {
+			// LiveObject.§"2§: the player by an impulse (but in three places: a speed, as the others)
+			body->SetAwake(true);
+			bool impulse = dynamic_cast<Player *>(this) != nullptr;
+			float x = sprite->x();
+			if ((level->id == 4 && x > -1050 && x < -550) || (level->id == 9 && x > 400 && x < 900) || (level->id == 13 && x > -600 && x < -200))
+				impulse = false;
+			if (impulse) ApplyImpulse(b2Vec2(0, -jumpImpulse * k));
+			else body->SetLinearVelocity(b2Vec2(body->GetLinearVelocity().x, -jumpImpulse * k));
+			jumpTimer = jumpWait;
+		} else {
+			ApplyImpulse(b2Vec2(0, -jumpImpulse * k));
+			jumpTimer = 0.1f;
+		}
 		jumped = true;
 	}
 }
@@ -379,11 +411,12 @@ void Character::Crush() { Kill(); }
 void Character::Drawn() {
 	if (alive) {
 		sprite->goto_and_play("water");
-		bubble = DisplayObject::create_class(level->lib, "_-FM");
+		bubble = DisplayObject::create_class(level->lib, VOLUME == 2 ? "Bubbles" : "_-FM");
 		if (bubble) {
 			bubble->set_x(sprite->x());
 			bubble->set_y(sprite->y());
-			level->sprite->add_child(bubble);
+			if (VOLUME == 2) level->sprite->add_child_at(bubble, level->sprite->child_index(level->player->sprite) + 1);
+			else level->sprite->add_child(bubble);
 		}
 	}
 	Die();
@@ -394,8 +427,7 @@ void Character::Fall() { Die(); }
 void Character::Kick() { kickTimer = KICK_TIME; }
 
 void Character::WasKicked() {
-	Boss *boss = dynamic_cast<Boss *>(this);
-	if (!boss || boss->mood == Boss::TIRED) health -= 10;
+	if (Hurt()) health -= 10;
 	if (health <= 0) {
 		Kill();
 	} else {
@@ -434,7 +466,7 @@ void Player::Update() {
 	if (!alive) return;
 	if (sprite->current_label() == "base") {
 		if (rnd() < 1.0f / 5 / FPS) sprite->goto_and_play("blink");
-		if (!left && !right && !up && sprite->current_label() == "base" && body->GetLinearVelocity().Length() < 2)
+		if (VOLUME == 1 && !left && !right && !up && sprite->current_label() == "base" && body->GetLinearVelocity().Length() < 2)
 			if (rnd() < 1.0f / 5 / FPS) sprite->goto_and_play("look_around");
 	}
 	if (condition == AIR && cond0 == LAND && !up0) coyote_ = 0.2f;
@@ -454,11 +486,15 @@ void Player::Update() {
 		if (!en || !en->alive || en->kickTimer > 0) continue;
 		kickDirection = body->GetPosition().x > en->body->GetPosition().x ? 1 : -1;
 		Boss *boss = dynamic_cast<Boss *>(en);
-		if ((!boss && body->GetPosition().y > en->body->GetPosition().y - DIAMETER / 2 / SCALE) || (boss && boss->mood == Boss::FURIOUS)) {
+		BossBox *bb = dynamic_cast<BossBox *>(en);
+		bool hurts = VOLUME == 2 ? (!bb && body->GetPosition().y > en->body->GetPosition().y - DIAMETER / 3 / SCALE) || (bb && bb->mood == BossBox::FURIOUS)
+		                         : (!boss && body->GetPosition().y > en->body->GetPosition().y - DIAMETER / 2 / SCALE) || (boss && boss->mood == Boss::FURIOUS);
+		if (hurts) {
 			WasKicked();
 			en->Kick();
 			TaranBox *t = dynamic_cast<TaranBox *>(en);
-			if (!alive && t && t->angry()) Achievement(level, 10);
+			if (!alive && t && t->angry() && VOLUME == 1) Achievement(level, 10);
+			if (!alive && dynamic_cast<Ninja *>(en) && VOLUME == 2) Achievement(level, 10);
 		} else {
 			Kick();
 			en->WasKicked();
@@ -510,9 +546,15 @@ void Player::Fall() {
 		sprite->goto_and_play("screw");
 		level->delay = 0.9f;
 		level->Lose();
-		if (++fallen == 5) Achievement(level, 12);
+		if (VOLUME == 1 && ++fallen == 5) Achievement(level, 12);
 	}
 	Character::Fall();
+}
+
+// §5A§: cut by a saw; the fifth time, the achievement
+void Player::Sawn() {
+	if (alive && ++fallen == 5) Achievement(level, 12);
+	Crush();
 }
 
 // ------------------------------------------------------------------------------------------------ Enemy
@@ -531,6 +573,14 @@ void Enemy::ChangeDirection() {
 }
 
 void Enemy::Kick() {
+	if (VOLUME == 2) {
+		// (§6O§.§;D§: the boss pushed less; turned away from the ball)
+		float k = dynamic_cast<BossBox *>(this) ? 0.3f : 1;
+		body->SetLinearVelocity(b2Vec2(-level->player->kickDirection * 7.0f * k, body->GetLinearVelocity().y));
+		if ((level->player->sprite->x() > sprite->x() ? 1 : -1) * runPhase > 0) runPhase *= -1;
+		Character::Kick();
+		return;
+	}
 	body->SetLinearVelocity(b2Vec2(-level->player->kickDirection * 7.0f, body->GetLinearVelocity().y));
 	Character::Kick();
 }
@@ -553,12 +603,17 @@ RollBox::RollBox(Level *l, DisplayObject *s, float a, float b, int phase) : Enem
 	crushImpulse = 5;
 	if (DisplayObject *h = sprite->child("helmet")) h->visible = false;
 	SetBody(level->CreateSpriteBody(sprite, b2_dynamicBody, {density, friction, restitution}, false, Shape::POLYGON, kRollBoxShape));
+	if (VOLUME == 2) body->SetSleepingAllowed(false);
 }
 
 void RollBox::Update() {
 	Enemy::Update();
 	if (!alive) return;
-	if ((runPhase == -1 && (sprite->x() < x1 || wallLeft || steepLeft)) || (runPhase == 1 && (sprite->x() > x2 || wallRight || steepRight)))
+	if (VOLUME == 2) {
+		// (§[O§: the walls only when on the ground)
+		if ((runPhase == -1 && sprite->x() < x1) || (runPhase == 1 && sprite->x() > x2)) ChangeDirection();
+		else if (condition == LAND && ((runPhase == -1 && (wallLeft || steepLeft)) || (runPhase == 1 && (wallRight || steepRight)))) ChangeDirection();
+	} else if ((runPhase == -1 && (sprite->x() < x1 || wallLeft || steepLeft)) || (runPhase == 1 && (sprite->x() > x2 || wallRight || steepRight)))
 		ChangeDirection();
 	if (lookTimer_ > 0) lookTimer_ -= DT;
 	if (runPhase == 0) {
@@ -586,7 +641,7 @@ void RollBox::Crush() {
 
 void RollBox::Die() {
 	if (alive) {
-		level->EarnScore(200);
+		level->EarnScore(score);
 		if (sprite->name == "ach2" && sprite->x() > 1965 && sprite->x() < 2085) Achievement(level, 2);
 	}
 	Enemy::Die();
@@ -598,8 +653,14 @@ void RollBox::Drawn() {
 }
 
 void RollBox::Kill() {
-	if (alive) SOUND.Play("BoxBoom");
+	bool was = alive;
+	if (alive) SOUND.Play(dynamic_cast<Ninja *>(this) ? "NinjaKill" : "BoxBoom");
 	Enemy::Kill();
+	if (was && VOLUME == 2) {
+		// (§6O§.§2!§: the first box beaten, and the ball smiles)
+		Achievement(level, 1);
+		if (level->player->sprite->current_label() != "smile") level->player->sprite->goto_and_play("smile");
+	}
 }
 
 // ---- TaranBox
@@ -918,6 +979,7 @@ void Water::Update() {
 	Object::Update();
 	for (b2ContactEdge *e = body->GetContactList(); e; e = e->next) {
 		if (!touching(e->contact) || e->other->GetType() != b2_dynamicBody) continue;
+		if (VOLUME == 2 && e->other->GetFixtureList()->IsSensor()) continue; // (Water: not the ropes, not the saws)
 		b2Body *o = e->other;
 		Character *ch = object_of<Character>(o);
 		if (!bc->Has(o)) {
@@ -965,8 +1027,8 @@ void Star::Update() {
 		if (touching(e->contact) && object_of<Player>(e->other)) {
 			SOUND.Play("StarTake");
 			taken = true;
-			if (sprite->name == "ach1") Achievement(level, 1);
-			if (sprite->name == "ach5") Achievement(level, 5);
+			if (sprite->name == "ach1" && VOLUME == 1) Achievement(level, 1);
+			if (sprite->name == "ach5" && VOLUME == 1) Achievement(level, 5);
 			if (sprite->name == "ach6") Achievement(level, 6);
 			break;
 		}
@@ -1003,6 +1065,7 @@ Level::~Level() {
 	if (current == this) current = nullptr;
 	for (Object *o : objects_) delete o;
 	delete world;
+	delete listener_;
 	for (BodyData *d : datas_) delete d;
 	for (BuoyancyController *c : controllers_) delete c;
 	for (DisplayObject *o : removed_) delete o;
@@ -1042,8 +1105,41 @@ Rect Level::Bounds(DisplayObject *o, DisplayObject *space) const {
 	return r;
 }
 
+// Volume 2's ContactListener: the ledges and the sliding platforms hold what is above them (the player: when not going
+// up; the boxes: a little above), and let through the rest
+struct OneWay : b2ContactListener {
+	void PreSolve(b2Contact *c, const b2Manifold *) override {
+		b2Body *a = c->GetFixtureA()->GetBody(), *b = c->GetFixtureB()->GetBody(), *plat = nullptr;
+		auto oneway = [](b2Body *x) {
+			BodyData *d = UD(x);
+			return d && d->object && (dynamic_cast<Ledge *>(d->object) || dynamic_cast<Slider *>(d->object));
+		};
+		if (oneway(a)) plat = a;
+		if (oneway(b)) plat = b;
+		if (!plat) return;
+		b2Body *o = plat == a ? b : a;
+		BodyData *d = UD(o);
+		Object *obj = d ? d->object : nullptr;
+		bool on;
+		if (dynamic_cast<Player *>(obj)) {
+			float x = o->GetPosition().x * SCALE;
+			if (Level::current && Level::current->id == 12 && x > 976 && x < 1071) on = false;
+			else on = o->GetPosition().y + 18 / SCALE < plat->GetPosition().y && o->GetLinearVelocity().y > -0.1f;
+		} else if (dynamic_cast<RollBox *>(obj)) {
+			on = o->GetPosition().y + 15 / SCALE < plat->GetPosition().y;
+		} else {
+			on = o->GetPosition().y < plat->GetPosition().y;
+		}
+		c->SetEnabled(on);
+	}
+};
+
 void Level::Init() {
 	world = new b2World(b2Vec2(0, GRAVITY), true);
+	if (VOLUME == 2) {
+		listener_ = new OneWay();
+		world->SetContactListener(listener_);
+	}
 	b2BodyDef gd;
 	ground = world->CreateBody(&gd);
 	DisplayObject *mf = C("mainFrame");
@@ -1153,6 +1249,7 @@ b2Body *Level::CreateSpriteBody(DisplayObject *s, b2BodyType type, std::initiali
 		s = new DisplayObject();
 		removed_.push_back(s);
 	}
+	if (VOLUME == 2) s->set_x(std::floor(s->x())), s->set_y(std::floor(s->y())); // (Volume 2's §#K§)
 	b2Body *b = CreateBody(Point(s->x(), s->y()), s->rotation(), type, m.data(), sens, shape, geom);
 	UD(b)->clip = s;
 	return b;
@@ -1329,7 +1426,7 @@ void Level::Checkpoint(Point p) {
 	checkpoints.push_back(p);
 	int i = (int)checkpoints.size() - 1;
 	if (i > 0) {
-		if (DisplayObject *flag = DisplayObject::create_class(lib, "_-Ap")) {
+		if (DisplayObject *flag = DisplayObject::create_class(lib, VOLUME == 2 ? "CheckFlag" : "_-Ap")) {
 			flag->name = "checkFlag" + std::to_string(i);
 			flag->set_x(p.x);
 			flag->set_y(p.y + 17.5f);
@@ -1354,7 +1451,7 @@ void Level::FirstPoint() {
 }
 
 void Level::Stars() {
-	Symbol *star = lib->by_class("_-EY");
+	Symbol *star = lib->by_class(VOLUME == 2 ? "GoldStar" : "_-EY");
 	if (!star) return;
 	for (int i = 0; i < sprite->num_children(); i++) {
 		DisplayObject *c = sprite->child_at(i);
@@ -1389,7 +1486,8 @@ void Level::NeedReset() {
 	if (status == Status::PLAY) {
 		delay = 1.5f;
 		SOUND.Play("NeedReset");
-		player->sprite->goto_and_play("sad");
+		if (VOLUME == 2) player->sprite->goto_and_play(118);
+		else player->sprite->goto_and_play("sad");
 		Lose();
 	}
 }
@@ -1461,15 +1559,36 @@ void Level::Update() {
 	for (b2Joint *j = world->GetJointList(); j; j = j->GetNext())
 		if (drawn_.count(j) && (j->GetType() == e_distanceJoint || j->GetType() == e_ropeJoint)) DrawRope(j->GetAnchorA(), j->GetAnchorB());
 	if (id != 15) Camera();
-	float k = (camera_x - frame.x0) / (frame.x1 - frame.x0);
+	if (VOLUME == 2) {
+		// the camera's shake (a tween of its x: out in 0.1 s, back elastic in 0.5 s), the level at whole pixels
+		if (shakeT < 0.6f) {
+			shakeT += DT;
+			float off = 0;
+			if (shakeT < 0.1f) off = shake * shakeT / 0.1f;
+			else {
+				float t = std::min(1.0f, (shakeT - 0.1f) / 0.5f); // easeOutElastic, from shake to 0
+				off = t >= 1 ? 0 : shake * std::pow(2.0f, -10 * t) * std::cos(t * 2 * PI / 0.3f);
+			}
+			sprite->set_x(sprite->x() - off);
+		}
+		sprite->set_x(std::floor(sprite->x()));
+		sprite->set_y(std::floor(sprite->y()));
+	}
+	// (Volume 2: from the view's left side, a background 100 px wider)
+	float k = VOLUME == 2 ? (camera_x - frame.x0 - (id != 15 ? WIDTH * focusX : 0)) / (frame.x1 - frame.x0) : (camera_x - frame.x0) / (frame.x1 - frame.x0);
+	float extra = VOLUME == 2 ? 100 : 0;
 	float sx = -sprite->x(), sy = -sprite->y();
 	if (back1) {
-		back1->set_x(sx - (back1->width() - WIDTH) * k);
+		back1->set_x(sx - (back1->width() - extra - WIDTH) * k);
 		back1->set_y(sy);
 	}
 	if (back2) {
-		back2->set_x(sx - (back2->width() - WIDTH) * k);
+		back2->set_x(sx - (back2->width() - extra - WIDTH) * k);
 		back2->set_y(sy + HEIGHT);
+	}
+	if (VOLUME == 2) {
+		if (back1) back1->set_x(std::floor(back1->x())), back1->set_y(std::floor(back1->y()));
+		if (back2) back2->set_x(std::floor(back2->x())), back2->set_y(std::floor(back2->y()));
 	}
 	if (player->alive) {
 		if (player->sprite->x() > exitX && id != 15) Win();
@@ -1479,7 +1598,7 @@ void Level::Update() {
 				if (DisplayObject *f = C("checkFlag" + std::to_string(i))) f->play();
 				SOUND.Play("CheckPoint");
 				PutIntoLevelScore();
-				player->sprite->goto_and_play("wink");
+				player->sprite->goto_and_play(VOLUME == 2 ? "smile" : "wink");
 			}
 		}
 	}

@@ -25,12 +25,29 @@ static Matrix view() {
 	return m;
 }
 
-// Game's tables: the most score of each level's stars and boxes (§_-Id§), the achievements (§_-65§, §_-71§)
-static const int kMaxScore[Rb4fGame::kLevels] = {500, 800, 1100, 900, 1100, 1600, 1500, 1600, 1300, 1200, 1300, 1400, 1400, 1200, 1400};
-static const char *kAchNames[Rb4fGame::kAchievements] = {"Running jump star", "Pitfall", "Laid out!", "Hammer of justice", "Risky star",
-	"Dead loop", "At a blow!", "Clever player", "Boss loss", "Gored to death!", "Scuba ball", "Hold on!", "Bronze cup", "Silver cup",
-	"Gold cup", "Diamond cup"};
-static const int kAchScore[Rb4fGame::kAchievements] = {500, 500, 500, 500, 500, 500, 500, 500, 1000, 500, 500, 500, 1000, 2000, 3000, 5000};
+// Game's tables: the most score of each level's stars and boxes (§_-Id§; Volume 2's §#E§), the achievements (§_-65§,
+// §_-71§); and where the volumes differ: their libraries, their saves, their board's clips, their animations
+struct Volume {
+	const char *save;
+	int maxScore[Rb4fGame::kLevels];
+	const char *achNames[Rb4fGame::kAchievements];
+	int achScore[Rb4fGame::kAchievements];
+	const char *hud, *pause, *hide[5]; // the board's clips: hearts and score; the pause; the mouse's buttons
+	const char *intro, *end;          // the animations' classes
+};
+static const Volume kVolumes[2] = {
+	{"rb4v1", {500, 800, 1100, 900, 1100, 1600, 1500, 1600, 1300, 1200, 1300, 1400, 1400, 1200, 1400},
+		{"Running jump star", "Pitfall", "Laid out!", "Hammer of justice", "Risky star", "Dead loop", "At a blow!", "Clever player", "Boss loss",
+			"Gored to death!", "Scuba ball", "Hold on!", "Bronze cup", "Silver cup", "Gold cup", "Diamond cup"},
+		{500, 500, 500, 500, 500, 500, 500, 500, 1000, 500, 500, 500, 1000, 2000, 3000, 5000}, "_-3w", "_-CK",
+		{"scoreField", "_-Ar", "_-HV", "_-8I", "_-NJ"}, "_-Ju._-AZ", "_-Ju._-Ce"},
+	{"rb4v2", {600, 1200, 1500, 2000, 1600, 2200, 1400, 1800, 3000, 1500, 1700, 2200, 1800, 1800, 1400},
+		{"First blood", "Takeoff!", "The Karate Kid", "Giant slalom", "Megamind!", "Swing star", "Easy rider", "Thanks box!", "Boss loss",
+			"Naughty ninja!", "Scuba ball", "Half-and-half!", "Bronze cup", "Silver cup", "Gold cup", "Diamond cup"},
+		{500, 500, 500, 500, 500, 500, 500, 500, 1000, 500, 500, 500, 1000, 2000, 3000, 5000}, "=J", "`>",
+		{"scoreField", "-A", "7$", "reset", ";L"}, "`G.=-", "`G.+,"},
+};
+static const Volume &V(int volume) { return kVolumes[volume == 2 ? 1 : 0]; }
 
 // two libraries: the board's (data/rb4f) and the level's (data/rb4f_lNN)
 static Library &common_lib() {
@@ -45,7 +62,7 @@ static Library &anim_lib() {
 	static Library lib;
 	return lib;
 }
-static bool common_loaded_ = false;
+static int common_loaded_ = 0; // the volume whose board is loaded
 static std::string anim_loaded_;
 static int level_loaded_ = 0;
 static Rb4fGame *game_ = nullptr;
@@ -62,18 +79,18 @@ void Rb4fGame::release_assets() {
 	if (!anim_loaded_.empty()) anim_lib().unload();
 	anim_loaded_.clear();
 	level_loaded_ = 0;
-	common_loaded_ = false;
+	common_loaded_ = 0;
 }
 
 // ------------------------------------------------------------------------------------------------ save
-// rb4v1, as Red Ball 4's volumes: level (where "continue" starts), done (the volume won), max (the furthest
+// rb4v1 (rb4v2), as Red Ball 4's volumes: level (where "continue" starts), done (the volume won), max (the furthest
 // level reached); s1..s15: the best score of each level; ach: the achievements won, a bit each
-static void read_save(int &level, bool &done, int &max, int *scores, bool *ach) {
+static void read_save(int volume, int &level, bool &done, int &max, int *scores, bool *ach) {
 	level = 1, done = false, max = 1;
 	for (int i = 0; i < Rb4fGame::kLevels; i++) scores[i] = 0;
 	for (int i = 0; i < Rb4fGame::kAchievements; i++) ach[i] = false;
 	std::string s;
-	if (!plat::load_save("rb4v1", s)) return;
+	if (!plat::load_save(V(volume).save, s)) return;
 	const char *p;
 	if ((p = strstr(s.c_str(), "level="))) level = atoi(p + 6);
 	if ((p = strstr(s.c_str(), "done="))) done = atoi(p + 5) > 0;
@@ -94,29 +111,29 @@ static void read_save(int &level, bool &done, int &max, int *scores, bool *ach) 
 int Rb4fGame::saved_level() const {
 	int level, max, sc[kLevels];
 	bool done, ach[kAchievements];
-	read_save(level, done, max, sc, ach);
+	read_save(vol_, level, done, max, sc, ach);
 	return level > 1 ? level : 0;
 }
 
 int Rb4fGame::levels_unlocked() const {
 	int level, max, sc[kLevels];
 	bool done, ach[kAchievements];
-	read_save(level, done, max, sc, ach);
+	read_save(vol_, level, done, max, sc, ach);
 	return done ? kLevels : max;
 }
 
-int Rb4fGame::medal(int level) {
+int Rb4fGame::medal(int level, int volume) {
 	int lv, max, sc[kLevels];
 	bool done, ach[kAchievements];
-	read_save(lv, done, max, sc, ach);
+	read_save(volume, lv, done, max, sc, ach);
 	if (level < 1 || level > kLevels) return 0;
-	float k = (float)sc[level - 1] / kMaxScore[level - 1];
+	float k = (float)sc[level - 1] / V(volume).maxScore[level - 1];
 	return k >= 1 ? 1 : k >= 0.75f ? 2 : k >= 0.5f ? 3 : 0;
 }
 
 void Rb4fGame::load_save() {
 	int level;
-	read_save(level, done_, max_, scores_, achievements_);
+	read_save(vol_, level, done_, max_, scores_, achievements_);
 	current_ = level;
 }
 
@@ -127,7 +144,7 @@ void Rb4fGame::save_progress() {
 	std::string s = "level=" + std::to_string(current_) + "\ndone=" + std::to_string(done_ ? 1 : 0) + "\nmax=" + std::to_string(max_) + "\n";
 	for (int i = 0; i < kLevels; i++) s += "s" + std::to_string(i + 1) + "=" + std::to_string(scores_[i]) + "\n";
 	s += "ach=" + std::to_string(bits) + "\n";
-	plat::store_save("rb4v1", s);
+	plat::store_save(V(vol_).save, s);
 }
 
 // ------------------------------------------------------------------------------------------------ game
@@ -136,23 +153,27 @@ Rb4fGame::~Rb4fGame() {
 	if (game_ == this) game_ = nullptr;
 }
 
+// the game's tunes, one after another from one of them (§_-3z§; Volume 2 has one)
+static std::string InGame(int volume) { return volume == 2 ? "InGame4" : "InGame" + std::to_string(1 + rand() % 3); }
+
 bool Rb4fGame::start(bool continue_progress) {
+	if (common_loaded_ != vol_) release_assets(); // (the other volume's: its board, its sounds)
+	VOLUME = vol_;
 	if (!common_loaded_) {
-		if (!common_lib().load("rb4f")) return false;
-		common_loaded_ = true;
+		if (!common_lib().load(LibName())) return false;
+		common_loaded_ = vol_;
 	}
 	game_ = this;
 	load_save();
 	completed_ = exit_ = pause_ = quit_ = false;
 	end_t_ = 0;
 	board_ = DisplayObject::create_class(&common_lib(), "Game");
-	hud_ = board_ ? board_->child("_-3w") : nullptr;
+	hud_ = board_ ? board_->child(V(vol_).hud) : nullptr;
 	if (board_)
-		if (DisplayObject *p = board_->child("_-CK")) p->visible = false; // (the pause: the console's own)
+		if (DisplayObject *p = board_->child(V(vol_).pause)) p->visible = false; // (the pause: the console's own)
 	if (hud_) {
 		// the score's field is drawn over it; the mouse's buttons (sound, music, pause) aren't the console's
-		static const char *kHide[] = {"scoreField", "_-Ar", "_-HV", "_-8I", "_-NJ"};
-		for (const char *h : kHide)
+		for (const char *h : V(vol_).hide)
 			if (DisplayObject *c = hud_->child(h)) c->visible = false;
 		ach_ = hud_->child("achShow");
 		if (ach_) {
@@ -180,8 +201,8 @@ bool Rb4fGame::start(bool continue_progress) {
 		OpenAnim(INTRO);
 		return true;
 	}
-	// the game's tunes, one after another from one of them (§_-3z§); the boss's in level 15
-	if (id_ != 15) SOUND.Music("InGame" + std::to_string(1 + rand() % 3), false);
+	// the game's tunes; the boss's in level 15
+	if (id_ != 15) SOUND.Music(InGame(vol_), false);
 	SetLevel(id_);
 	shown_ = ShownScore();
 	jump_lock_ = true;
@@ -210,20 +231,21 @@ void Rb4fGame::SetLevel(int id) {
 	id_ = id;
 	delete level_;
 	level_ = nullptr;
-	if (level_loaded_ != id) {
+	if (level_loaded_ != id + 100 * vol_) {
 		DisplayObject::clear_frame_scripts();
 		if (level_loaded_) level_lib().unload();
 		level_loaded_ = 0;
 		char dir[16];
-		snprintf(dir, sizeof dir, "rb4f_l%02d", id);
+		snprintf(dir, sizeof dir, "%s_l%02d", LibName(), id);
 		if (!level_lib().load(dir)) {
 			plat::log("rb4f: %s didn't load", dir);
 			return;
 		}
-		level_loaded_ = id;
-		SetupFrameScripts(&level_lib());
+		level_loaded_ = id + 100 * vol_;
+		if (vol_ == 2) SetupFrameScripts2(&level_lib());
+		else SetupFrameScripts(&level_lib());
 	}
-	level_ = CreateLevel(&level_lib(), id);
+	level_ = vol_ == 2 ? CreateLevel2(&level_lib(), id) : CreateLevel(&level_lib(), id);
 }
 
 void Rb4fGame::Reset() {
@@ -236,13 +258,14 @@ void Rb4fGame::Pause(bool p) {
 	menu_sel_ = 0;
 	if (!pause_) jump_lock_ = true;
 	SOUND.Play(p ? "Pause" : "UnPause");
+	if (p && level_) level_->StopSounds(); // (Game.StopBladeSounds)
 }
 
 int Rb4fGame::TotalScore() const {
 	int s = 0;
 	for (int i = 0; i < kLevels; i++) s += scores_[i];
 	for (int i = 0; i < kAchievements; i++)
-		if (achievements_[i]) s += kAchScore[i];
+		if (achievements_[i]) s += V(vol_).achScore[i];
 	return s;
 }
 
@@ -252,7 +275,7 @@ void Rb4fGame::Achievement(int n) {
 	if (n < 1 || n > kAchievements || achievements_[n - 1]) return;
 	achievements_[n - 1] = true;
 	achShown_ = n;
-	plat::log("rb4f: achievement %d (%s)", n, kAchNames[n - 1]);
+	plat::log("rb4f: achievement %d (%s)", n, V(vol_).achNames[n - 1]);
 	if (ach_) {
 		ach_->visible = true;
 		ach_->goto_and_play(1);
@@ -271,7 +294,7 @@ void Rb4fGame::Achievement(int n) {
 void Rb4fGame::Cups() {
 	int n[3] = {0, 0, 0};
 	for (int i = 0; i < kLevels; i++) {
-		float k = (float)scores_[i] / kMaxScore[i];
+		float k = (float)scores_[i] / V(vol_).maxScore[i];
 		int cup = k >= 1 ? 1 : k >= 0.75f ? 2 : k >= 0.5f ? 3 : 0;
 		if (!cup) continue;
 		n[2]++;
@@ -329,7 +352,7 @@ void Rb4fGame::OpenAnim(Anim a) {
 	anim_ = a;
 	anim_acc_ = 0;
 	anim_t_ = anim_wait_ = 0;
-	const char *dir = a == INTRO ? "rb4f_intro" : "rb4f_end";
+	std::string dir = std::string(LibName()) + (a == INTRO ? "_intro" : "_end");
 	// the level's library out first: one big library at a time
 	DisplayObject::clear_frame_scripts();
 	if (level_loaded_) level_lib().unload();
@@ -343,7 +366,7 @@ void Rb4fGame::OpenAnim(Anim a) {
 		EndAnim();
 		return;
 	}
-	const char *cls = a == INTRO ? "_-Ju._-AZ" : "_-Ju._-Ce";
+	const char *cls = a == INTRO ? V(vol_).intro : V(vol_).end;
 	if (Symbol *s = anim_lib().by_class(cls)) {
 		if (a == INTRO)
 			DisplayObject::set_frame_script(s, [](DisplayObject *o, int f) {
@@ -384,7 +407,7 @@ void Rb4fGame::EndAnim() {
 		return;
 	}
 	SOUND.StopMusic();
-	SOUND.Music("InGame" + std::to_string(1 + rand() % 3), false);
+	SOUND.Music(InGame(vol_), false);
 	SetLevel(id_);
 	shown_ = ShownScore();
 	jump_lock_ = true;
@@ -542,7 +565,8 @@ void Rb4fGame::render() {
 	if (level_) {
 		// the board: the hearts (the ball's, the boss's in level 15)
 		if (hud_) {
-			Boss *boss = LevelBoss(level_);
+			Character *boss = LevelBoss(level_);
+			if (!boss) boss = LevelBossBox(level_);
 			for (int i = 1; i <= 3; i++)
 				if (DisplayObject *h = hud_->child("heart" + std::to_string(i))) h->goto_and_stop(level_->player->health >= i * 10 ? 1 : 2);
 			for (int i = 1; i <= 6; i++)
@@ -566,7 +590,7 @@ void Rb4fGame::render() {
 			float gx = ach_->x() + 176, gy = ach_->y() + 22;
 			if (n) n->local_to_global(0, 0, gx, gy);
 			float px = kX + gx * kScale, py = gy * kScale;
-			ui::font.draw(upper(kAchNames[achShown_ - 1]), px, py - 20, 34, 0xFFFFFFFF, 1);
+			ui::font.draw(upper(V(vol_).achNames[achShown_ - 1]), px, py - 20, 34, 0xFFFFFFFF, 1);
 		}
 	}
 	if (pause_ || quit_) draw_rect(0, 0, 1280, 720, 0x80000000);
@@ -603,7 +627,8 @@ void Rb4fGame::render() {
 	if (completed_) {
 		draw_rect(0, 0, 1280, 720, 0x80000000);
 		ui::panel(290, 200, 700, 300);
-		ui::font.draw(T("Volume 1 conclu\xC3\xAD" "do!", "Volume 1 complete!", "\xC2\xA1Volumen 1 completado!"), 640, 230, 56, 0xFFD00000, 1);
+		snprintf(buf, sizeof buf, T("Volume %d conclu\xC3\xAD" "do!", "Volume %d complete!", "\xC2\xA1Volumen %d completado!"), vol_);
+		ui::font.draw(buf, 640, 230, 56, 0xFFD00000, 1);
 		snprintf(buf, sizeof buf, "%s %05d", T("Pontos", "Score", "Puntos"), TotalScore());
 		ui::font.draw(buf, 640, 320, 40, 0xFF1A2A55, 1);
 		ui::font.draw(T("Agora voc\xC3\xAA pode escolher qualquer fase!", "Now you can choose any level!", "\xC2\xA1" "Ahora puedes elegir cualquier nivel!"), 640, 400, 30, 0xFF1A2A55, 1);

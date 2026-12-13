@@ -748,7 +748,7 @@ Level *CreateLevel(Library *lib, int id) {
 	return nullptr;
 }
 
-Boss *LevelBoss(Level *level) { return level && level->id == 15 ? ((Level_15 *)level)->boss : nullptr; }
+Boss *LevelBoss(Level *level) { return level && level->id == 15 && VOLUME == 1 ? ((Level_15 *)level)->boss : nullptr; }
 
 // the classes' addFrameScript calls (stops, and the loops by their labels)
 void SetupFrameScripts(Library *lib) {

@@ -1,8 +1,8 @@
-// Red Ball 4 Volume 1 from the Flash game (Tournament Edition) as a GameModule: Game.as (the level flow, the
+// Red Ball 4 Volumes 1 and 2 from the Flash games (Tournament Edition) as a GameModule: Game.as (the level flow, the
 // levels that follow one another without a stop, the restart at the checkpoint, the board, the achievements, the
 // best score of each level) with console controls. Its data: data/rb4f (the board, the sounds) and one library a
-// level, data/rb4f_lNN; the animations at the start and at the end, data/rb4f_intro and data/rb4f_end. It keeps
-// Red Ball 4's save of volume 1 (rb4v1), which opens volume 2 once it is won.
+// level, data/rb4f_lNN; the animations at the start and at the end, data/rb4f_intro and data/rb4f_end; Volume 2's
+// the same under rb4f2. It keeps Red Ball 4's save of each volume (rb4v1, rb4v2), which opens the next once it is won.
 #pragma once
 #include "../engine/library.h"
 #include "../engine/module.h"
@@ -15,6 +15,7 @@ class Level;
 class Rb4fGame : public GameModule {
 public:
 	static const int kLevels = 15, kAchievements = 16;
+	explicit Rb4fGame(int volume = 1) : vol_(volume == 2 ? 2 : 1) {}
 	~Rb4fGame() override;
 	bool start(bool continue_progress) override;
 	void stop() override;
@@ -28,7 +29,7 @@ public:
 	int levels_unlocked() const override;
 	void choose_level(int level) override { chosen_level_ = level; }
 	static void release_assets();
-	static int medal(int level); // the cup of a level's best score (§_-54§): 1 gold, 2 silver, 3 bronze, 0 none
+	static int medal(int level, int volume = 1); // the cup of a level's best score (§_-54§): 1 gold, 2 silver, 3 bronze, 0 none
 	void Achievement(int n); // §_-Ml§
 
 private:
@@ -48,6 +49,7 @@ private:
 	void load_save();
 	void save_progress();
 
+	int vol_;
 	Level *level_ = nullptr;
 	DisplayObject *board_ = nullptr; // Game's clip: §_-3w§ (hearts, score, achievements)
 	DisplayObject *hud_ = nullptr, *ach_ = nullptr;
