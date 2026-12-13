@@ -105,6 +105,15 @@ int Rb4fGame::levels_unlocked() const {
 	return done ? kLevels : max;
 }
 
+int Rb4fGame::medal(int level) {
+	int lv, max, sc[kLevels];
+	bool done, ach[kAchievements];
+	read_save(lv, done, max, sc, ach);
+	if (level < 1 || level > kLevels) return 0;
+	float k = (float)sc[level - 1] / kMaxScore[level - 1];
+	return k >= 1 ? 1 : k >= 0.75f ? 2 : k >= 0.5f ? 3 : 0;
+}
+
 void Rb4fGame::load_save() {
 	int level;
 	read_save(level, done_, max_, scores_, achievements_);

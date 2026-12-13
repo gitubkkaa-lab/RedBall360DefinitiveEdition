@@ -77,6 +77,9 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   chefe da fase 15 com as três etapas (corrida, caixas e pulos). Corações da bola e do chefe, pontuação com a melhor
   de cada fase, as 16 conquistas com a faixa do jogo e as três músicas que se revezam (a do chefe na fase 15).
   A animação de abertura abre o jogo novo e a animação final vem depois do chefe, com as músicas delas (B pula).
+  O card do launcher usa a arte do menu do jogo (o logo, a bola, o quadrado preto e o cenário) e o seletor de fases é
+  o do próprio jogo (SelectLevel): botões vermelhos numerados, a medalha de ouro, prata ou bronze de cada fase pela
+  melhor pontuação, as fases ainda fechadas em cinza com cadeado.
   Os cinco volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 2 a 5,
   da versão Android, ainda estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
 - **Tela de abertura** com o autor do port, BimaaDev.

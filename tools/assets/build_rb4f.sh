@@ -31,3 +31,6 @@ python3 tools/assets/build_assets.py $SWF data/rb4f_intro --zoom 1.5 --placed-sc
 python3 tools/assets/build_assets.py $SWF data/rb4f_end --zoom 1.5 --placed-scale --fit-page --morph-max 10 --no-levels --no-sounds \
 	--classes - --roots _-Ju._-Ce &
 wait
+# the launcher's card and the level select, from the main menu and the SelectLevel frame
+python3 tools/launcher/make_rb4_card.py $SWF data/rb4f/_work data/launcher
+python3 tools/launcher/make_rb4_select.py $SWF data/rb4f/_work data/launcher

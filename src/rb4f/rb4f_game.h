@@ -28,6 +28,7 @@ public:
 	int levels_unlocked() const override;
 	void choose_level(int level) override { chosen_level_ = level; }
 	static void release_assets();
+	static int medal(int level); // the cup of a level's best score (§_-54§): 1 gold, 2 silver, 3 bronze, 0 none
 	void Achievement(int n); // §_-Ml§
 
 private:
