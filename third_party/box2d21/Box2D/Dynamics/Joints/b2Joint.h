@@ -39,6 +39,7 @@ enum b2JointType
 	e_lineJoint,
     e_weldJoint,
 	e_frictionJoint,
+	e_ropeJoint, // (Box2DFlash 2.1a's, added for Red Ball 4)
 };
 
 enum b2LimitState

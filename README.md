@@ -70,12 +70,14 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   - na fase 20, depois de derrotar o chefe, a gaiola da namorada não fica mais presa no alçapão;
   - na pausa, as serras e a plataforma de saída da namorada não aparecem mais através do chão (o jogo é escurecido
     inteiro, em vez de cada peça ficar meio transparente); elas continuam aparecendo quando o chefe é derrotado.
-- **Red Ball 4 – Volume 1:** as 15 fases da versão Android (Unity), com a física do jogo (o Unity usa Box2D; o port
-  usa o Box2D 2.4), a bola com pulo e rolagem do original, estrelas, água, checkpoints com bandeira, câmera e fundo
-  com parallax, as caixas inimigas (a que rola, a que avança com capacete) e o chefe na fase 15 (simplificado: rola de
-  um lado ao outro, cansa nas pontas e pode ser pisado; seis vidas). Corações da bola e do chefe na tela. Os cinco
-  volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 2 a 5 ainda
-  estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
+- **Red Ball 4 – Volume 1:** as 15 fases do jogo em Flash (Tournament Edition), portadas do ActionScript com a
+  arte e os sons do SWF: a física do original (Box2DFlash 2.1a, aqui Box2D 2.1 com a junta de corda), as fases
+  seguidas sem parada (a bola entra na próxima com a mesma velocidade), checkpoints com bandeira, estrelas, água com
+  flutuação, cordas, pontes, engrenagens, as caixas (a que rola e a de capacete, que fica brava ao ver a bola) e o
+  chefe da fase 15 com as três etapas (corrida, caixas e pulos). Corações da bola e do chefe, pontuação com a melhor
+  de cada fase, as 16 conquistas com a faixa do jogo e as três músicas que se revezam (a do chefe na fase 15).
+  Os cinco volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 2 a 5,
+  da versão Android, ainda estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
 - **Tela de abertura** com o autor do port, BimaaDev.
 - **Memória:** só os gráficos do jogo em uso ficam carregados; a música do Red Ball 2 é lida do disco aos poucos.
 - **Saves por conta (gamertag):** cada jogador tem o próprio progresso. Ao entrar no launcher, ele vê se o controle
@@ -170,6 +172,9 @@ Isso gera `build/xbox/redball360.xex` e monta `release/RedBall360/` (o `.xex` co
   `behaviours.cpp`, `player.cpp`, `level.cpp` e `enemies.cpp` são os scripts do jogo portados do código
   decompilado (Il2CppDumper + Ghidra do `libil2cpp.so`); `rb4_game.cpp` é o módulo (um por volume: fases, pausa,
   HUD, save).
+- `src/rb4f/` – Red Ball 4 Volume 1 (Flash): `level.cpp` traz `Level`, a bola, as caixas, o chefe, a água, as
+  estrelas e os buracos; `levels.cpp` tem as 15 fases portadas do ActionScript (nomes ofuscados do SWF anotados);
+  `rb4f_game.cpp` é o `Game` (fases em sequência, reinício no checkpoint, HUD, conquistas, pausa, save `rb4v1`).
 - `src/launcher/` – o launcher, a ordem dos jogos e a contagem para o próximo.
 - `platform/xbox/` – Xbox 360 com xsdk: shaders GLSL de sprite, quads em lotes na GPU, áudio por uma thread
   alimentadora, controles pelo XAM.
@@ -213,7 +218,10 @@ Duas variáveis de ambiente do renderizador (`tools/assets/Render.java`) corrige
 `build_assets.py` renderiza cada símbolo com o renderizador do JPEXS em 2x, empacota tudo em atlas de 2048x2048
 (`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
 
-O Red Ball 4 sai do APK Android (Unity 6, IL2CPP): `tools/rb4/convert.py` (UnityPy) lê as cenas `levelN`, os prefabs e
+O Volume 1 do Red Ball 4 sai do SWF em Flash (`source/rb4/`) com `tools/assets/build_rb4f.sh`: `data/rb4f` (o HUD
+e os sons) e uma biblioteca por fase (`data/rb4f_l01` a `data/rb4f_l15`), para o Xbox ter na memória só a fase em uso.
+
+Os Volumes 2 a 5 do Red Ball 4 saem do APK Android (Unity 6, IL2CPP): `tools/rb4/convert.py` (UnityPy) lê as cenas `levelN`, os prefabs e
 os dados do jogo e grava em `data/rb4/levelN/level.json` os GameObjects com seus componentes, um atlas por fase
 (`atlasN.png` + `scene.txt`, as bordas de cada sprite estendidas em 1 pixel para o filtro não deixar emendas) e os sons
 em WAV (as músicas em 32 kHz, tocadas por streaming). `data/rb4/common` tem a bola, o HUD e os dados compartilhados.

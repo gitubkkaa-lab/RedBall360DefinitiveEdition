@@ -11,7 +11,7 @@ file(GLOB BOX2D_SOURCES third_party/box2d/*/*.cpp third_party/box2d/*/*/*.cpp)
 file(GLOB_RECURSE BOX2D21_SOURCES third_party/box2d21/Box2D/*.cpp)
 # Box2D 2.4.1 (Red Ball 4's: Unity's 2D physics), in namespace b24; included as "box2d/..."
 file(GLOB_RECURSE BOX2D24_SOURCES third_party/box2d24/src/*.cpp)
-file(GLOB GAME_SOURCES src/engine/*.cpp src/rb1/*.cpp src/rb2/*.cpp src/rb3/*.cpp src/rb4/*.cpp src/launcher/*.cpp)
+file(GLOB GAME_SOURCES src/engine/*.cpp src/rb1/*.cpp src/rb2/*.cpp src/rb3/*.cpp src/rb4/*.cpp src/rb4f/*.cpp src/launcher/*.cpp)
 
 add_library(box2d STATIC ${BOX2D_SOURCES})
 target_include_directories(box2d PUBLIC third_party/box2d)

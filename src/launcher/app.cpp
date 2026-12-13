@@ -12,6 +12,7 @@
 #include "../rb2/rb2_game.h"
 #include "../rb3/rb3_game.h"
 #include "../rb4/rb4_game.h"
+#include "../rb4f/rb4f_game.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -42,16 +43,23 @@ static void release_rb1() {
 static GameModule *make_rb2() { return new rb2::Rb2Game(); }
 static GameModule *make_rb3() { return new rb3::Rb3Game(); }
 // Red Ball 4's card plays one of its five volumes (15 levels each, src/rb4); Y on the card goes to the next one,
-// open once the one before it is won
+// open once the one before it is won. Volume 1 is the Flash game's (src/rb4f), the others the phone game's
 static int rb4_volume = 1;
-static GameModule *make_rb4() { return new rb4::Rb4Game(rb4_volume); }
+static GameModule *make_rb4() {
+	if (rb4_volume == 1) return new rb4f::Rb4fGame();
+	return new rb4::Rb4Game(rb4_volume);
+}
+static void release_rb4() {
+	rb4f::Rb4fGame::release_assets();
+	rb4::Rb4Game::release_assets();
+}
 
 // The order the games are played in.
 static const GameEntry kGames[] = {
 	{"Red Ball", 0, 12, 5, make_rb1, release_rb1},
 	{"Red Ball 2", 0, 20, 5, make_rb2, rb2::Rb2Game::release_assets},
 	{"Red Ball 3", 0, 20, 0, make_rb3, rb3::Rb3Game::release_assets},
-	{"Red Ball 4", 1, 15, 0, make_rb4, rb4::Rb4Game::release_assets},
+	{"Red Ball 4", 1, 15, 0, make_rb4, release_rb4},
 };
 static const int kCount = sizeof kGames / sizeof kGames[0];
 static const int kRb4 = 3;  // Red Ball 4's card

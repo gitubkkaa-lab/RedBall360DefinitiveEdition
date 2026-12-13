@@ -1,0 +1,60 @@
+// Red Ball 4 Volume 1 from the Flash game (Tournament Edition) as a GameModule: Game.as (the level flow, the
+// levels that follow one another without a stop, the restart at the checkpoint, the board, the achievements, the
+// best score of each level) with console controls. Its data: data/rb4f (the board, the sounds) and one library a
+// level, data/rb4f_lNN. It keeps Red Ball 4's save of volume 1 (rb4v1), which opens volume 2 once it is won.
+#pragma once
+#include "../engine/library.h"
+#include "../engine/module.h"
+#include "../engine/settings_menu.h"
+
+namespace rb4f {
+
+class Level;
+
+class Rb4fGame : public GameModule {
+public:
+	static const int kLevels = 15, kAchievements = 16;
+	~Rb4fGame() override;
+	bool start(bool continue_progress) override;
+	void stop() override;
+	void tick(const Input &in) override;
+	void render() override;
+	float frame_rate() const override { return 30; }
+	bool completed() const override { return completed_; }
+	bool wants_exit() const override { return exit_; }
+	int saved_level() const override;
+	int level_count() const override { return kLevels; }
+	int levels_unlocked() const override;
+	void choose_level(int level) override { chosen_level_ = level; }
+	static void release_assets();
+	void Achievement(int n); // §_-Ml§
+
+private:
+	void SetLevel(int id);   // §_-4J§
+	void Reset();            // the level again, from its checkpoint
+	void ResetLevelInfo();   // §_-5r§
+	void Won();
+	void Cups();             // §_-Kd§
+	void Pause(bool p);
+	void play_tick(const Input &in);
+	int TotalScore() const;  // §_-7c§
+	int ShownScore() const;  // §_-18§
+	void load_save();
+	void save_progress();
+
+	Level *level_ = nullptr;
+	DisplayObject *board_ = nullptr; // Game's clip: §_-3w§ (hearts, score, achievements)
+	DisplayObject *hud_ = nullptr, *ach_ = nullptr;
+	int id_ = 1, current_ = 1, max_ = 1;
+	bool done_ = false;
+	int scores_[kLevels] = {};
+	bool achievements_[kAchievements] = {};
+	int shown_ = 0;
+	float shownStep_ = 10;
+	int achShown_ = 0; // the achievement on the banner
+	bool pause_ = false, quit_ = false, completed_ = false, exit_ = false, jump_lock_ = false;
+	int menu_sel_ = 0, chosen_level_ = 0, end_t_ = 0;
+	SettingsMenu settings_menu_;
+};
+
+} // namespace rb4f

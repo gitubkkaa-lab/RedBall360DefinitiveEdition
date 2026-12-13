@@ -51,6 +51,7 @@ For discussion please visit http://box2d.org/forum
 
 #include "Dynamics/Joints/b2DistanceJoint.h"
 #include "Dynamics/Joints/b2FrictionJoint.h"
+#include "Dynamics/Joints/b2RopeJoint.h"
 #include "Dynamics/Joints/b2GearJoint.h"
 #include "Dynamics/Joints/b2LineJoint.h"
 #include "Dynamics/Joints/b2MouseJoint.h"
