@@ -39,12 +39,19 @@ void Sounds::Music(const std::string &id, bool loop) {
 	if (music_ == id) return;
 	music_ = id;
 	loop_ = loop;
-	audio::stream_play("rb4f/sounds/" + id + ".wav", 0.8f, loop);
+	volume_ = 0.8f;
+	fade_ = 0;
+	audio::stream_play("rb4f/sounds/" + id + ".wav", volume_, loop);
 }
 
 void Sounds::StopMusic() {
 	audio::stream_stop();
 	music_.clear();
+	fade_ = 0;
+}
+
+void Sounds::Fade(float seconds) {
+	if (!music_.empty()) fade_ = std::max(seconds, DT);
 }
 
 void Sounds::Unload() {
@@ -55,6 +62,14 @@ void Sounds::Unload() {
 
 void Sounds::Update() {
 	audio::stream_update();
+	if (fade_ > 0) {
+		volume_ -= 0.8f * DT / fade_;
+		if (volume_ <= 0) {
+			StopMusic();
+			return;
+		}
+		audio::stream_volume(volume_);
+	}
 	if (!music_.empty() && !loop_ && audio::stream_done()) {
 		std::string id = music_;
 		music_.clear();

@@ -41,7 +41,12 @@ static Library &level_lib() {
 	static Library lib;
 	return lib;
 }
+static Library &anim_lib() {
+	static Library lib;
+	return lib;
+}
 static bool common_loaded_ = false;
+static std::string anim_loaded_;
 static int level_loaded_ = 0;
 static Rb4fGame *game_ = nullptr;
 
@@ -54,6 +59,8 @@ void Rb4fGame::release_assets() {
 	DisplayObject::clear_frame_scripts();
 	if (level_loaded_) level_lib().unload();
 	if (common_loaded_) common_lib().unload();
+	if (!anim_loaded_.empty()) anim_lib().unload();
+	anim_loaded_.clear();
 	level_loaded_ = 0;
 	common_loaded_ = false;
 }
@@ -152,8 +159,19 @@ bool Rb4fGame::start(bool continue_progress) {
 	chosen_level_ = 0;
 	if (plat::dev_mode && getenv("RB_LEVEL")) id_ = std::max(1, std::min(kLevels, atoi(getenv("RB_LEVEL"))));
 	if (plat::dev_mode && getenv("RB_CHECKPOINT")) Level::checkpoint = atoi(getenv("RB_CHECKPOINT"));
-	// the game's tunes, one after another from one of them (§_-3z§); the boss's in level 15
+	shown_ = TotalScore() - scores_[id_ - 1];
+	jump_lock_ = true;
 	SOUND.ON = true;
+	// a new game from the first level: the animation before it (the main menu's "start", §_-O7§ 1)
+	if (plat::dev_mode && getenv("RB_END_ANIM")) {
+		OpenAnim(END);
+		return true;
+	}
+	if (id_ == 1 && !continue_progress && !(plat::dev_mode && getenv("RB_NO_COMICS"))) {
+		OpenAnim(INTRO);
+		return true;
+	}
+	// the game's tunes, one after another from one of them (§_-3z§); the boss's in level 15
 	if (id_ != 15) SOUND.Music("InGame" + std::to_string(1 + rand() % 3), false);
 	SetLevel(id_);
 	shown_ = ShownScore();
@@ -162,6 +180,9 @@ bool Rb4fGame::start(bool continue_progress) {
 }
 
 void Rb4fGame::stop() {
+	delete anim_clip_;
+	anim_clip_ = nullptr;
+	anim_ = NONE;
 	delete level_;
 	level_ = nullptr;
 	delete board_;
@@ -271,9 +292,7 @@ void Rb4fGame::Won() {
 		current_ = 1;
 		max_ = kLevels;
 		save_progress();
-		completed_ = true;
-		end_t_ = 0;
-		SOUND.Music("FinalAnimation", false);
+		OpenAnim(END);
 		return;
 	}
 	current_ = id_;
@@ -289,14 +308,110 @@ void Rb4fGame::Won() {
 	}
 }
 
+// ------------------------------------------------------------------------------------------------ animations
+// _-AZ: 514 frames at 24 fps, to the music PreGameAnimation, faded out at 496. _-Ce: at 30 fps, the game's music faded
+// out, FinalAnimation from frame 25; at its last (346) the music fades for 3 s, and the game goes on 3 s later.
+// Both are placed at the stage's centre; either may be skipped.
+void Rb4fGame::OpenAnim(Anim a) {
+	delete level_;
+	level_ = nullptr;
+	delete anim_clip_;
+	anim_clip_ = nullptr;
+	anim_ = a;
+	anim_acc_ = 0;
+	anim_t_ = anim_wait_ = 0;
+	const char *dir = a == INTRO ? "rb4f_intro" : "rb4f_end";
+	// the level's library out first: one big library at a time
+	DisplayObject::clear_frame_scripts();
+	if (level_loaded_) level_lib().unload();
+	level_loaded_ = 0;
+	if (anim_loaded_ != dir) {
+		if (!anim_loaded_.empty()) anim_lib().unload();
+		anim_loaded_.clear();
+		if (anim_lib().load(dir)) anim_loaded_ = dir;
+	}
+	if (anim_loaded_.empty()) {
+		EndAnim();
+		return;
+	}
+	const char *cls = a == INTRO ? "_-Ju._-AZ" : "_-Ju._-Ce";
+	if (Symbol *s = anim_lib().by_class(cls)) {
+		if (a == INTRO)
+			DisplayObject::set_frame_script(s, [](DisplayObject *o, int f) {
+				if (f == 496) SOUND.Fade(0.75f);
+				if (f == 514) o->stop();
+			});
+		else
+			DisplayObject::set_frame_script(s, [](DisplayObject *o, int f) {
+				if (f == 1) SOUND.Fade(0.8f);
+				if (f == 25) SOUND.Music("FinalAnimation", false);
+				if (f == 346) {
+					o->stop();
+					SOUND.Fade(3);
+				}
+			});
+	}
+	if (a == INTRO) SOUND.Music("PreGameAnimation", false);
+	anim_clip_ = DisplayObject::create_class(&anim_lib(), cls);
+	if (anim_clip_) {
+		anim_clip_->set_x(WIDTH / 2.0f);
+		anim_clip_->set_y(a == INTRO ? HEIGHT / 2.0f : HEIGHT / 2.0f + 1);
+		anim_clip_->goto_and_play(1);
+	}
+}
+
+void Rb4fGame::EndAnim() {
+	Anim a = anim_;
+	delete anim_clip_;
+	anim_clip_ = nullptr;
+	anim_ = NONE;
+	DisplayObject::clear_frame_scripts();
+	if (!anim_loaded_.empty()) anim_lib().unload();
+	anim_loaded_.clear();
+	if (a == END) {
+		SOUND.StopMusic();
+		completed_ = true;
+		end_t_ = 0;
+		return;
+	}
+	SOUND.StopMusic();
+	SOUND.Music("InGame" + std::to_string(1 + rand() % 3), false);
+	SetLevel(id_);
+	shown_ = ShownScore();
+	jump_lock_ = true;
+}
+
+void Rb4fGame::TickAnim(const Input &in) {
+	anim_t_++;
+	if (anim_clip_) {
+		// the intro at its 24 fps, the end at the game's 30
+		anim_acc_ += anim_ == INTRO ? 24.0f / 30 : 1;
+		while (anim_acc_ >= 1) {
+			anim_clip_->advance();
+			anim_acc_ -= 1;
+		}
+	}
+	bool over = !anim_clip_ || !anim_clip_->is_playing();
+	bool skip = anim_t_ > 10 && (in.hit(BTN_B) || in.hit(BTN_START) || in.hit(BTN_BACK) || in.hit(BTN_A));
+	if (skip) SOUND.Play("Click");
+	if (anim_ == END && over && !skip) {
+		if (++anim_wait_ < 3 * FPS) return; // (its timer: 3 s)
+	}
+	if (over || skip) EndAnim();
+}
+
 void Rb4fGame::tick(const Input &in) {
 	SOUND.Update();
-	if (!level_) {
-		if (in.hit(BTN_B) || in.hit(BTN_BACK) || in.hit(BTN_A)) exit_ = true;
+	if (anim_ != NONE) {
+		TickAnim(in);
 		return;
 	}
 	if (completed_) {
 		if (++end_t_ > 30 * 6 || (end_t_ > 15 && (in.hit(BTN_A) || in.hit(BTN_START)))) exit_ = true;
+		return;
+	}
+	if (!level_) {
+		if (in.hit(BTN_B) || in.hit(BTN_BACK) || in.hit(BTN_A)) exit_ = true;
 		return;
 	}
 	if (quit_) {
@@ -407,6 +522,14 @@ static std::string upper(const char *s) {
 void Rb4fGame::render() {
 	gfx::begin_frame(0x000000);
 	Matrix v = view();
+	if (anim_ != NONE) {
+		if (anim_clip_) anim_clip_->render(v, 1, nullptr);
+		draw_rect(0, 0, kX, 720, 0xFF000000);
+		draw_rect(1280 - kX, 0, kX, 720, 0xFF000000);
+		ui::font.draw(T("(B) Pular", "(B) Skip", "(B) Saltar"), 640, 684, 24, 0xFFFFFFFF, 1);
+		gfx::end_frame();
+		return;
+	}
 	if (level_) {
 		// the board: the hearts (the ball's, the boss's in level 15)
 		if (hud_) {
@@ -442,11 +565,11 @@ void Rb4fGame::render() {
 	draw_rect(1280 - kX, 0, kX, 720, 0xFF000000);
 	char buf[64];
 	snprintf(buf, sizeof buf, "%s %02d/%02d", T("Fase", "Level", "Nivel"), id_, kLevels);
-	hud_box(1280 - kX - 12, 60, buf, 2);
+	if (level_) hud_box(1280 - kX - 12, 60, buf, 2);
 	std::string hint = T("Pular: ", "Jump: ", "Saltar: ") + jump_keys() +
 		T("    X: reiniciar    START: pausa    BACK: sair", "    X: restart    START: pause    BACK: quit", "    X: reiniciar    START: pausa    BACK: salir");
-	ui::font.draw(hint, 640, 690, 22, 0x99FFFFFF, 1);
-	if (!level_) {
+	if (level_) ui::font.draw(hint, 640, 690, 22, 0x99FFFFFF, 1);
+	if (!level_ && !completed_) {
 		ui::panel(290, 260, 700, 200);
 		ui::font.draw(T("Fase n\xC3\xA3o encontrada", "Level not found", "Nivel no encontrado"), 640, 300, 46, 0xFF000000, 1);
 		ui::font.draw(T("(B) Voltar", "(B) Back", "(B) Volver"), 640, 380, 36, 0xFF1A2A55, 1);

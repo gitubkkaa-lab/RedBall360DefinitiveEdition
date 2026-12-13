@@ -76,6 +76,7 @@ Ao terminar um jogo aparece **"<jogo> completo!"** e uma contagem regressiva de 
   flutuação, cordas, pontes, engrenagens, as caixas (a que rola e a de capacete, que fica brava ao ver a bola) e o
   chefe da fase 15 com as três etapas (corrida, caixas e pulos). Corações da bola e do chefe, pontuação com a melhor
   de cada fase, as 16 conquistas com a faixa do jogo e as três músicas que se revezam (a do chefe na fase 15).
+  A animação de abertura abre o jogo novo e a animação final vem depois do chefe, com as músicas delas (B pula).
   Os cinco volumes ficam num card só: (Y) troca de volume, e cada um abre ao terminar o anterior (os Volumes 2 a 5,
   da versão Android, ainda estão "em breve"). Ao terminar um volume, a contagem leva ao próximo.
 - **Tela de abertura** com o autor do port, BimaaDev.
@@ -219,7 +220,8 @@ Duas variáveis de ambiente do renderizador (`tools/assets/Render.java`) corrige
 (`atlasN.png`), grava a estrutura dos MovieClips em `scene.txt` e converte os sons para WAV 48 kHz.
 
 O Volume 1 do Red Ball 4 sai do SWF em Flash (`source/rb4/`) com `tools/assets/build_rb4f.sh`: `data/rb4f` (o HUD
-e os sons) e uma biblioteca por fase (`data/rb4f_l01` a `data/rb4f_l15`), para o Xbox ter na memória só a fase em uso.
+e os sons), uma biblioteca por fase (`data/rb4f_l01` a `data/rb4f_l15`), para o Xbox ter na memória só a fase em uso, e
+as animações de abertura e final (`data/rb4f_intro`, `data/rb4f_end`).
 
 Os Volumes 2 a 5 do Red Ball 4 saem do APK Android (Unity 6, IL2CPP): `tools/rb4/convert.py` (UnityPy) lê as cenas `levelN`, os prefabs e
 os dados do jogo e grava em `data/rb4/levelN/level.json` os GameObjects com seus componentes, um atlas por fase

@@ -26,6 +26,7 @@ public:
 	void Jump();                      // §_-L3§: PlayerJump1..3
 	void Music(const std::string &id, bool loop);
 	void StopMusic();
+	void Fade(float seconds); // §_-Kq§: the music down to nothing, then stopped
 	void Unload();
 	void Update();
 	int Load(const std::string &id);
@@ -35,6 +36,7 @@ private:
 	std::vector<std::pair<std::string, int>> sounds_;
 	std::string music_;
 	bool loop_ = false;
+	float volume_ = 0.8f, fade_ = 0;
 };
 extern Sounds SOUND;
 

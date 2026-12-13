@@ -1,7 +1,8 @@
 // Red Ball 4 Volume 1 from the Flash game (Tournament Edition) as a GameModule: Game.as (the level flow, the
 // levels that follow one another without a stop, the restart at the checkpoint, the board, the achievements, the
 // best score of each level) with console controls. Its data: data/rb4f (the board, the sounds) and one library a
-// level, data/rb4f_lNN. It keeps Red Ball 4's save of volume 1 (rb4v1), which opens volume 2 once it is won.
+// level, data/rb4f_lNN; the animations at the start and at the end, data/rb4f_intro and data/rb4f_end. It keeps
+// Red Ball 4's save of volume 1 (rb4v1), which opens volume 2 once it is won.
 #pragma once
 #include "../engine/library.h"
 #include "../engine/module.h"
@@ -30,6 +31,10 @@ public:
 	void Achievement(int n); // §_-Ml§
 
 private:
+	enum Anim { NONE, INTRO, END };
+	void OpenAnim(Anim a);   // §_-AZ§ (before the first level), §_-Ce§ (after the last)
+	void EndAnim();
+	void TickAnim(const Input &in);
 	void SetLevel(int id);   // §_-4J§
 	void Reset();            // the level again, from its checkpoint
 	void ResetLevelInfo();   // §_-5r§
@@ -53,6 +58,10 @@ private:
 	float shownStep_ = 10;
 	int achShown_ = 0; // the achievement on the banner
 	bool pause_ = false, quit_ = false, completed_ = false, exit_ = false, jump_lock_ = false;
+	Anim anim_ = NONE;
+	DisplayObject *anim_clip_ = nullptr;
+	float anim_acc_ = 0;
+	int anim_t_ = 0, anim_wait_ = 0;
 	int menu_sel_ = 0, chosen_level_ = 0, end_t_ = 0;
 	SettingsMenu settings_menu_;
 };
