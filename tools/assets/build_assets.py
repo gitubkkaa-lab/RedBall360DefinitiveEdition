@@ -28,6 +28,8 @@ ap.add_argument('--page', type=int, default=2048)
 ap.add_argument('--containers', default='', help='character ids to keep as containers (their children are named in code)')
 ap.add_argument('--drop', default='', help='character ids never placed in a container (art left out on purpose)')
 ap.add_argument('--stream', default='', help='sounds to keep mono at their own rate, for streaming (music)')
+ap.add_argument('--zoom-min', default='',
+                help='cid=zoom,... or @file (lines cid=zoom): symbols the game draws bigger than placed (scaled in code) baked at this zoom at least')
 ap.add_argument('--zoom-of', default='', help='cid=zoom,...: a lower zoom for symbols seldom seen (comic pages)')
 ap.add_argument('--split-text', default='',
                 help='sprite ids (one frame) baked without their text fields, which are placed over them on their own '
@@ -189,12 +191,15 @@ if args.placed_scale:
 # --- 4. render baked images
 imgdir = os.path.join(work, 'img'); os.makedirs(imgdir, exist_ok=True)
 zoom_of = {int(k): float(v) for k, v in (e.split('=') for e in args.zoom_of.split(',') if e)}
+zm = [l.split('#')[0].strip() for l in open(args.zoom_min[1:])] if args.zoom_min.startswith('@') else args.zoom_min.split(',')
+zoom_min = {int(k): float(v) for k, v in (e.split('=') for e in zm if e)}
 jobs = []; keys = []
 for cid in sorted(baked):
     s = size(cid) or 1
     z = args.zoom
     if cid in eff: z = args.zoom * max(min(eff[cid], args.upscale), 0.05)
-    z = min(z, 4000.0 / s)  # up to 4000 px: those past a page get a page of their own
+    if cid in zoom_min: z = max(z, zoom_min[cid])
+    z = min(z, 8000.0 / s)  # up to 8000 px (the Xbox's textures go to 8192): those past a page get a page of their own
     if cid in zoom_of: z = min(z, zoom_of[cid])
     if args.big:
         bpx, bz = (float(v) for v in args.big.split('='))

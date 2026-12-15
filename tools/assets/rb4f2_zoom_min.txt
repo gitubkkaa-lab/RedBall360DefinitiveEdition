@@ -1,0 +1,7 @@
+# Red Ball 4 Volume 2: symbols the game scales up in code (measured on screen), cid=zoom
+85=2.25
+171=2
+180=2.5
+182=2
+299=2
+305=2.25
