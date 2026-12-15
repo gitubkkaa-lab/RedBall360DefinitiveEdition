@@ -89,7 +89,7 @@ void DisplayObject::build_frame(int frame, bool initial) {
 			o->m_ = p.m;
 			o->ratio_ = p.ratio;
 			if (p.has_cx) {
-				for (int i = 0; i < 3; i++) o->mul[i] = p.mul[i];
+				for (int i = 0; i < 3; i++) o->mul[i] = p.mul[i], o->add[i] = p.add[i];
 				o->alpha = p.mul[3];
 			}
 		}
@@ -306,49 +306,45 @@ bool DisplayObject::hit_test_point(float gx, float gy, bool shape) const {
 	return hit_local(lx, ly, true);
 }
 
-// the screen y below which nothing is drawn (DisplayObject::clip_bottom), while one is being drawn
-static float g_clip_y = 1e30f;
+// the screen box outside which nothing is drawn (DisplayObject::clip_bottom, a symbol's masks), while one is drawn
+static Rect g_clip = {-1e30f, -1e30f, 1e30f, 1e30f};
+static bool clipping() { return g_clip.x0 > -1e29f || g_clip.y0 > -1e29f || g_clip.x1 < 1e29f || g_clip.y1 < 1e29f; }
+// the colour added (DisplayObject::add, composed through the parents) to what is being drawn
+static float g_add[3] = {0, 0, 0};
+
+// [l0, l1] of an image's local axis drawn at s = k * l + t, cut to the screen's [c0, c1]: false if nothing is left
+static bool cut(float &l0, float &l1, float k, float t, float c0, float c1) {
+	if (k == 0) return true;
+	float a = (c0 - t) / k, b = (c1 - t) / k;
+	if (a > b) std::swap(a, b);
+	l0 = std::max(l0, a);
+	l1 = std::min(l1, b);
+	return l1 > l0;
+}
 
 void draw_image(Library *lib, const Image *im, const Matrix &m, float alpha, const float *mul) {
 	if (!im || alpha <= 0.002f) return;
-	if (g_clip_y < 1e29f && m.b == 0 && m.c == 0 && m.d > 0) {
-		float h = im->ph / im->zoom, top = m.ty + m.d * im->oy, bottom = top + m.d * h;
-		if (top >= g_clip_y) return;
-		if (bottom > g_clip_y) {
-			// the image cut at the line: fewer of its rows, drawn over less height
-			float k = (g_clip_y - top) / (bottom - top);
-			float w = im->pw / im->zoom;
-			float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
-			gfx::Vertex v[4];
-			m.apply(im->ox, im->oy, v[0].x, v[0].y);
-			m.apply(im->ox + w, im->oy, v[1].x, v[1].y);
-			m.apply(im->ox + w, im->oy + h * k, v[2].x, v[2].y);
-			m.apply(im->ox, im->oy + h * k, v[3].x, v[3].y);
-			float v1 = im->v0 + (im->v1 - im->v0) * k;
-			v[0].u = im->u0; v[0].v = im->v0;
-			v[1].u = im->u1; v[1].v = im->v0;
-			v[2].u = im->u1; v[2].v = v1;
-			v[3].u = im->u0; v[3].v = v1;
-			for (auto &vx : v) {
-				vx.r = r * alpha; vx.g = g * alpha; vx.b = b * alpha; vx.a = alpha;
-			}
-			gfx::draw_quad(lib->page_texture(im->page), v);
-			return;
-		}
-	}
 	float w = im->pw / im->zoom, h = im->ph / im->zoom;
+	float lx0 = im->ox, ly0 = im->oy, lx1 = im->ox + w, ly1 = im->oy + h;
+	// a clip cuts an image drawn unturned: fewer of its texels, over less of the screen
+	if (clipping() && m.b == 0 && m.c == 0) {
+		if (!cut(lx0, lx1, m.a, m.tx, g_clip.x0, g_clip.x1) || !cut(ly0, ly1, m.d, m.ty, g_clip.y0, g_clip.y1)) return;
+	}
+	float u0 = im->u0 + (im->u1 - im->u0) * (lx0 - im->ox) / w, u1 = im->u0 + (im->u1 - im->u0) * (lx1 - im->ox) / w;
+	float v0 = im->v0 + (im->v1 - im->v0) * (ly0 - im->oy) / h, v1 = im->v0 + (im->v1 - im->v0) * (ly1 - im->oy) / h;
 	float r = mul ? mul[0] : 1, g = mul ? mul[1] : 1, b = mul ? mul[2] : 1;
 	gfx::Vertex v[4];
-	m.apply(im->ox, im->oy, v[0].x, v[0].y);
-	m.apply(im->ox + w, im->oy, v[1].x, v[1].y);
-	m.apply(im->ox + w, im->oy + h, v[2].x, v[2].y);
-	m.apply(im->ox, im->oy + h, v[3].x, v[3].y);
-	v[0].u = im->u0; v[0].v = im->v0;
-	v[1].u = im->u1; v[1].v = im->v0;
-	v[2].u = im->u1; v[2].v = im->v1;
-	v[3].u = im->u0; v[3].v = im->v1;
+	m.apply(lx0, ly0, v[0].x, v[0].y);
+	m.apply(lx1, ly0, v[1].x, v[1].y);
+	m.apply(lx1, ly1, v[2].x, v[2].y);
+	m.apply(lx0, ly1, v[3].x, v[3].y);
+	v[0].u = u0; v[0].v = v0;
+	v[1].u = u1; v[1].v = v0;
+	v[2].u = u1; v[2].v = v1;
+	v[3].u = u0; v[3].v = v1;
 	for (auto &vx : v) {
 		vx.r = r * alpha; vx.g = g * alpha; vx.b = b * alpha; vx.a = alpha;
+		vx.ar = g_add[0] * alpha; vx.ag = g_add[1] * alpha; vx.ab = g_add[2] * alpha;
 	}
 	gfx::draw_quad(lib->page_texture(im->page), v);
 }
@@ -427,11 +423,13 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 	float m3[3];
 	for (int i = 0; i < 3; i++) m3[i] = (mul_in ? mul_in[i] : 1) * mul[i];
 	Matrix mv = view * m_;
-	float clip_before = g_clip_y;
-	if (clip_bottom >= 0) {
+	Rect clip_before = g_clip;
+	float add_before[3] = {g_add[0], g_add[1], g_add[2]};
+	for (int i = 0; i < 3; i++) g_add[i] = add[i] * (mul_in ? mul_in[i] : 1) + add_before[i];
+	if (clip_bottom >= 0 && mv.b == 0 && mv.c == 0 && mv.d > 0) {
 		float cx, cy;
 		mv.apply(0, clip_bottom, cx, cy);
-		g_clip_y = std::min(g_clip_y, cy);
+		g_clip.y1 = std::min(g_clip.y1, cy);
 	}
 	const TextField *tf = sym_ && lib_ ? lib_->text_field(sym_->id) : nullptr;
 	if (tf && tf->has[settings().lang]) {
@@ -456,8 +454,25 @@ void DisplayObject::render(const Matrix &view, float alpha_in, const float *mul_
 		if (!im && frame_ < (int)sym_->images.size()) im = sym_->images[frame_];
 		draw_image(lib_, im, mv, a, m3);
 	}
-	for (auto *c : children_) c->render(mv, a, m3);
-	g_clip_y = clip_before;
+	if (sym_ && !sym_->masks.empty() && mv.b == 0 && mv.c == 0) {
+		for (auto *c : children_) {
+			Rect inside = g_clip;
+			for (auto &mk : sym_->masks) {
+				if (c->depth <= mk.depth || c->depth > mk.clip) continue;
+				float x0, y0, x1, y1;
+				mv.apply(mk.box.x0, mk.box.y0, x0, y0);
+				mv.apply(mk.box.x1, mk.box.y1, x1, y1);
+				g_clip.x0 = std::max(g_clip.x0, std::min(x0, x1)); g_clip.x1 = std::min(g_clip.x1, std::max(x0, x1));
+				g_clip.y0 = std::max(g_clip.y0, std::min(y0, y1)); g_clip.y1 = std::min(g_clip.y1, std::max(y0, y1));
+			}
+			c->render(mv, a, m3);
+			g_clip = inside;
+		}
+	} else {
+		for (auto *c : children_) c->render(mv, a, m3);
+	}
+	g_clip = clip_before;
+	for (int i = 0; i < 3; i++) g_add[i] = add_before[i];
 }
 
 void LineLayer::render(const Matrix &view, float alpha_in, const float *) const {

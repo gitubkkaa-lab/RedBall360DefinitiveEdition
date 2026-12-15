@@ -54,6 +54,9 @@ struct Symbol {
 	std::map<int, Image *> ratio_images;          // morph shapes by ratio
 	std::vector<std::vector<Placement>> display;  // container: placements per frame
 	std::vector<std::string> labels;
+	// masks the engine draws as rectangles: the children at depths (depth, clip] are cut to the box (container space)
+	struct Mask { int depth, clip; Rect box; };
+	std::vector<Mask> masks;
 };
 
 // A text field of the SWF, which the engine draws itself in the language chosen instead of the baked image

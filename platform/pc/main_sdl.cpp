@@ -23,6 +23,8 @@
 static SDL_Renderer *renderer;
 static SDL_Texture *target;
 static std::vector<SDL_Texture *> textures(1, nullptr);
+// each texture's alpha as white (the colour transforms' add term draws with it, additively)
+static std::vector<SDL_Texture *> silhouettes(1, nullptr);
 static std::string data_dir = "data", save_dir;
 static SDL_AudioStream *audio_stream;
 // SDL's software renderer ignores premultiplied blending on rotated quads; the headless test
@@ -131,12 +133,27 @@ int create_texture(int w, int h, const uint8_t *rgba) {
 	SDL_SetTextureBlendMode(t, straight_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_BLEND_PREMULTIPLIED);
 	SDL_SetTextureScaleMode(t, SDL_SCALEMODE_LINEAR);
 	textures.push_back(t);
+	SDL_Texture *sil = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, w, h);
+	if (sil) {
+		std::vector<uint8_t> px((size_t)w * h * 4);
+		for (size_t i = 0; i < px.size(); i += 4) {
+			uint8_t a = rgba[i + 3];
+			px[i] = px[i + 1] = px[i + 2] = straight_alpha ? 255 : a;
+			px[i + 3] = a;
+		}
+		SDL_UpdateTexture(sil, nullptr, px.data(), w * 4);
+		SDL_SetTextureBlendMode(sil, straight_alpha ? SDL_BLENDMODE_ADD : SDL_BLENDMODE_ADD_PREMULTIPLIED);
+		SDL_SetTextureScaleMode(sil, SDL_SCALEMODE_LINEAR);
+	}
+	silhouettes.push_back(sil);
 	return (int)textures.size() - 1;
 }
 void destroy_texture(int id) {
 	if (id > 0 && id < (int)textures.size() && textures[id]) {
 		SDL_DestroyTexture(textures[id]);
 		textures[id] = nullptr;
+		if (silhouettes[id]) SDL_DestroyTexture(silhouettes[id]);
+		silhouettes[id] = nullptr;
 	}
 }
 void begin_frame(uint32_t rgb) {
@@ -145,7 +162,7 @@ void begin_frame(uint32_t rgb) {
 	SDL_RenderClear(renderer);
 	SDL_SetRenderDrawBlendMode(renderer, straight_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_BLEND_PREMULTIPLIED);
 }
-static void draw_one(SDL_Texture *t, const Vertex q[4]) {
+static void draw_one(SDL_Texture *t, const Vertex q[4], SDL_Texture *sil) {
 	SDL_Vertex v[4];
 	for (int i = 0; i < 4; i++) {
 		v[i].position = {q[i].x, q[i].y};
@@ -158,16 +175,25 @@ static void draw_one(SDL_Texture *t, const Vertex q[4]) {
 		static int errors = 0;
 		if (errors++ < 5) plat::log("gfx: SDL_RenderGeometry: %s", SDL_GetError());
 	}
+	// the added colour: a second pass of the texture's alpha, additive
+	bool add = false;
+	for (int i = 0; i < 4; i++) add |= q[i].ar > 0 || q[i].ag > 0 || q[i].ab > 0;
+	if (!add || (t && !sil)) return;
+	for (int i = 0; i < 4; i++) v[i].color = {SDL_min(q[i].ar, 1.0f), SDL_min(q[i].ag, 1.0f), SDL_min(q[i].ab, 1.0f), 1};
+	if (!t) SDL_SetRenderDrawBlendMode(renderer, straight_alpha ? SDL_BLENDMODE_ADD : SDL_BLENDMODE_ADD_PREMULTIPLIED);
+	SDL_RenderGeometry(renderer, sil, v, 4, idx, 6);
+	if (!t) SDL_SetRenderDrawBlendMode(renderer, straight_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_BLEND_PREMULTIPLIED);
 }
 void draw_quad(int texture, const Vertex q[4]) {
 	SDL_Texture *t = texture > 0 && texture < (int)textures.size() ? textures[texture] : nullptr;
+	SDL_Texture *sil = t ? silhouettes[texture] : nullptr;
 	// SDL's software renderer (the headless tests) overflows an int on big textured triangles and silently drops
 	// them: a big quad goes in pieces there
 	float span = 0;
 	for (int i = 0; i < 4; i++) span = SDL_max(span, SDL_max(SDL_fabsf(q[i].x - q[(i + 1) % 4].x), SDL_fabsf(q[i].y - q[(i + 1) % 4].y)));
 	int n = straight_alpha && t ? (int)SDL_ceilf(span / 256) : 1;
 	if (n <= 1) {
-		draw_one(t, q);
+		draw_one(t, q, sil);
 		return;
 	}
 	auto at = [&](float s, float r) {
@@ -175,7 +201,7 @@ void draw_quad(int texture, const Vertex q[4]) {
 		Vertex top, bottom, out;
 		const float *a = &q[0].x, *b = &q[1].x, *c = &q[3].x, *d = &q[2].x;
 		float *pt = &top.x, *pb = &bottom.x, *po = &out.x;
-		for (int k = 0; k < 8; k++) {
+		for (int k = 0; k < 11; k++) { // every float of a Vertex
 			pt[k] = a[k] + (b[k] - a[k]) * s;
 			pb[k] = c[k] + (d[k] - c[k]) * s;
 			po[k] = pt[k] + (pb[k] - pt[k]) * r;
@@ -186,7 +212,7 @@ void draw_quad(int texture, const Vertex q[4]) {
 		for (int i = 0; i < n; i++) {
 			float s0 = i / (float)n, s1 = (i + 1) / (float)n, r0 = j / (float)n, r1 = (j + 1) / (float)n;
 			Vertex p[4] = {at(s0, r0), at(s1, r0), at(s1, r1), at(s0, r1)};
-			draw_one(t, p);
+			draw_one(t, p, sil);
 		}
 }
 void end_frame() {}

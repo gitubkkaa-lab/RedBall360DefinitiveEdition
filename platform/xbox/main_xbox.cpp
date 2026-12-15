@@ -232,9 +232,9 @@ void audio_unlock() { audio_mutex.unlock(); }
 // ---- renderer: quads batched into GPU memory, a draw per run of one texture ----
 namespace {
 struct GpuVertex {
-	float x, y, r, g, b, a, u, v;
+	float x, y, r, g, b, a, u, v, ar, ag, ab, aa;
 };
-const uint32_t kStride = sizeof(GpuVertex); // 32 bytes
+const uint32_t kStride = sizeof(GpuVertex); // 48 bytes
 const uint32_t kMaxQuads = 16000;           // a frame's worth; draws split in runs of 65535 / 6 quads
 const uint32_t kBuffers = 2;
 
@@ -242,6 +242,7 @@ const XsdkVertexElement kLayout[] = {
 	{.usage = XSDK_USAGE_POSITION, .format = XSDK_VERTEX_FLOAT2, .offset_bytes = 0},
 	{.usage = XSDK_USAGE_COLOR, .format = XSDK_VERTEX_FLOAT4, .offset_bytes = 8},
 	{.usage = XSDK_USAGE_TEXCOORD, .format = XSDK_VERTEX_FLOAT2, .offset_bytes = 24},
+	{.usage = XSDK_USAGE_TEXCOORD, .usage_index = 1, .format = XSDK_VERTEX_FLOAT4, .offset_bytes = 32},
 };
 
 XsdkShader vs, ps;
@@ -333,10 +334,10 @@ void draw_quad(int texture, const Vertex v[4]) {
 	float sx = screen_w / (float)kScreenW, sy = screen_h / (float)kScreenH;
 	volatile uint32_t *out = vbuf[cur] + quads * 4 * kStride / 4;
 	for (int i = 0; i < 4; i++) {
-		GpuVertex gv = {v[i].x * sx, v[i].y * sy, v[i].r, v[i].g, v[i].b, v[i].a, v[i].u, v[i].v};
-		uint32_t words[8];
+		GpuVertex gv = {v[i].x * sx, v[i].y * sy, v[i].r, v[i].g, v[i].b, v[i].a, v[i].u, v[i].v, v[i].ar, v[i].ag, v[i].ab, 0};
+		uint32_t words[12];
 		memcpy(words, &gv, sizeof words);
-		for (int k = 0; k < 8; k++) out[i * 8 + k] = words[k]; // volatile 32-bit stores (docs/PITFALLS.md)
+		for (int k = 0; k < 12; k++) out[i * 12 + k] = words[k]; // volatile 32-bit stores (docs/PITFALLS.md)
 	}
 	quads++;
 	if (quads - run_start >= 65535 / 6) flush(); // a draw takes up to 65535 indices

@@ -1171,6 +1171,9 @@ b2Body *Level::CreateBody(Point p, float angle, b2BodyType type, const float mat
 	datas_.push_back(ud);
 	bd.userData = ud;
 	b2Body *b = world->CreateBody(&bd);
+	// Box2D hands a destroyed body's memory to the next one made: that one is alive (a level that gives its water a
+	// body of its own, Volume 1's level 10, would otherwise lose the new one: its water stopped floating anything)
+	dead_.erase(b);
 	if (geom) {
 		const char *q = geom;
 		Arr a = parse(q);

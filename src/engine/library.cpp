@@ -137,6 +137,12 @@ bool Library::load(const std::string &dir) {
 			}
 			// the last FRAME line names the frame these belong to
 			if (frame_hint < (int)cur->display.size()) cur->display[frame_hint].push_back(p);
+		} else if (f[0] == "MASK" && f.size() >= 8) {
+			// MASK sym depth clip x0 y0 x1 y1 (after the symbols)
+			auto it = symbols_.find(atoi(f[1].c_str()));
+			if (it != symbols_.end())
+				it->second.masks.push_back({atoi(f[2].c_str()), atoi(f[3].c_str()),
+					{(float)atof(f[4].c_str()), (float)atof(f[5].c_str()), (float)atof(f[6].c_str()), (float)atof(f[7].c_str())}});
 		} else if (f[0] == "CLASS") {
 			classes_[f[1]] = atoi(f[2].c_str());
 		}

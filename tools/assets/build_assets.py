@@ -47,6 +47,9 @@ out = os.path.abspath(args.out); os.makedirs(out, exist_ok=True)
 work = os.path.join(out, '_work'); os.makedirs(work, exist_ok=True)
 CP = os.path.join(args.jpexs, 'lib', '*')
 FFDEC = os.path.join(args.jpexs, 'ffdec-cli.jar')
+# JPEXS reads JPEG bitmaps (CMYK ones too) through the JDK's own reader, which a module must be told to open:
+# without it those bitmaps fail to render and are left out of the art
+JPEG_EXPORT = '--add-exports=java.desktop/com.sun.imageio.plugins.jpeg=ALL-UNNAMED'
 
 def run(cmd):
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -70,7 +73,7 @@ if not os.path.exists(os.path.join(jdir, 'Render.class')) or \
 def jrender(jobs):
     jf = os.path.join(work, 'jobs.txt'); of = os.path.join(work, 'jobs.out')
     open(jf, 'w').write('\n'.join(jobs) + '\n')
-    run(['java', '-cp', CP + ':' + jdir, 'Render', args.swf, str(args.zoom), jf, of])
+    run(['java', JPEG_EXPORT, '-cp', CP + ':' + jdir, 'Render', args.swf, str(args.zoom), jf, of])
     res = []
     for l in open(of):
         if l.startswith('ERR'): print(l.strip()); res.append(None); continue
@@ -238,6 +241,70 @@ if blur_of:
         im[3] -= pad / z; im[4] -= pad / z
         print('blurred %d_%d: %.1f px' % (im[0], im[1], sig))
 
+# masks the engine can't draw, baked into what they mask: in a container, a mask shape that never moves over shapes
+# (or morphs) that never move either (the waters: their waves morph inside a still rectangle). Each masked image is
+# cut to the mask's outline, so nothing shows outside it; the mask itself is not drawn (its placement is left out).
+placed_in = {}   # char -> number of placements, anywhere
+for cid in containers:
+    for fr in chars[cid]['frames']:
+        for e in fr['dl'].values():
+            if 'char' in e: placed_in.setdefault(e['char'], set()).add((cid, e.get('clip') is not None))
+mask_of = {}     # masked char -> (mask char, the masked char's matrix, the mask's matrix)
+for cid in containers:
+    groups = {}  # mask depth -> {'mask': {(char, m)}, 'kids': {char: {m}}}
+    bad = set()
+    for fr in chars[cid]['frames']:
+        for d, e in fr['dl'].items():
+            if 'clip' not in e: continue
+            g = groups.setdefault(d, {'mask': set(), 'kids': {}})
+            g['mask'].add((e.get('char'), tuple(e.get('m') or [1, 0, 0, 1, 0, 0])))
+            for d2, e2 in fr['dl'].items():
+                if d < d2 <= e['clip'] and 'char' in e2:
+                    g['kids'].setdefault(e2['char'], set()).add(tuple(e2.get('m') or [1, 0, 0, 1, 0, 0]))
+    for d, g in groups.items():
+        if len(g['mask']) != 1: continue
+        mc, mm = next(iter(g['mask']))
+        if chars.get(mc, {}).get('kind') != 'shape': continue
+        for kid, ms in g['kids'].items():
+            if len(ms) != 1 or chars.get(kid, {}).get('kind') not in ('shape', 'morph'): continue
+            if placed_in.get(kid) != {(cid, False)}: continue   # drawn elsewhere too, unmasked
+            mask_of[kid] = (mc, next(iter(ms)), mm)
+if mask_of:
+    import numpy as np
+    need = sorted({(mc, im[5]) for im in images if im[0] in mask_of for mc in [mask_of[im[0]][0]]})
+    mres = jrender(['%d 0 %s %g' % (mc, os.path.join(imgdir, 'mask%d_%g.png' % (mc, z)), z) for mc, z in need])
+    mimg = {k: r for k, r in zip(need, mres) if r is not None}
+    def inv(m):
+        a, b, c, d, tx, ty = m; det = a * d - b * c
+        return [d / det, -b / det, -c / det, a / det, (c * ty - d * tx) / det, (b * tx - a * ty) / det]
+    def mul(p, q):   # p after q
+        a1, b1, c1, d1, x1, y1 = p; a2, b2, c2, d2, x2, y2 = q
+        return [a1 * a2 + c1 * b2, b1 * a2 + d1 * b2, a1 * c2 + c1 * d2, b1 * c2 + d1 * d2, a1 * x2 + c1 * y2 + x1, b1 * x2 + d1 * y2 + y1]
+    nmask = 0
+    for im in images:
+        if im[0] not in mask_of: continue
+        mc, kid_m, mask_m = mask_of[im[0]]
+        r = mimg.get((mc, im[5]))
+        if not r: continue
+        z = im[5]
+        pic = Image.open(im[2]).convert('RGBA')
+        mpic = Image.open(r[0]).convert('RGBA')
+        mox, moy = int(r[1]) / 20, int(r[2]) / 20
+        # a pixel of the masked image -> its local point -> the stage -> the mask's local point -> a mask pixel
+        to_local = [1 / z, 0, 0, 1 / z, im[3], im[4]]
+        to_mpx = [z, 0, 0, z, -mox * z, -moy * z]
+        t = mul(to_mpx, mul(inv(list(mask_m)), mul(list(kid_m), to_local)))
+        ma = mpic.split()[3]
+        # a mask's outline only: Flash ignores its fill's alpha (the waters' masks are 30% opaque)
+        top = max(ma.getextrema()[1], 1)
+        ma = ma.point(lambda v: min(255, v * 255 // top))
+        cov = ma.transform(pic.size, Image.AFFINE, (t[0], t[2], t[4], t[1], t[3], t[5]), resample=Image.BILINEAR)
+        a = np.asarray(pic).copy()
+        a[..., 3] = (a[..., 3].astype(np.uint32) * np.asarray(cov).astype(np.uint32) // 255).astype(np.uint8)
+        Image.fromarray(a, 'RGBA').save(im[2])
+        nmask += 1
+    print('masks baked into %d images (%d symbols)' % (nmask, len(mask_of)))
+
 # --- 5. trim transparent borders and pack into atlas pages (shelf packer, tallest first)
 P = args.page; PAD = 2
 order = []
@@ -375,6 +442,22 @@ for cid in sorted(SPLIT):
     for d, e in split_texts[cid]:
         kids.append('CHILD %d %d 0 %s %s -' % (d + 1, e['char'], fmt_m(e.get('m')), nm(e.get('name') or '-')))
     L[j:j] = kids
+# the masks no image could take (their children move under them: the flowing water), drawn as boxes: a still
+# shape mask's bounds, in the container's space
+for cid in sorted(containers):
+    seen = {}
+    for fr in chars[cid]['frames']:
+        for d, e in fr['dl'].items():
+            if 'clip' in e: seen.setdefault((d, e['clip']), set()).add((e.get('char'), tuple(e.get('m') or [1, 0, 0, 1, 0, 0])))
+    for (d, cd), ms in sorted(seen.items()):
+        if len(ms) != 1: continue
+        mc, m = next(iter(ms))
+        if chars.get(mc, {}).get('kind') != 'shape': continue
+        b = plain.get(mc, rects.get(mc))
+        if not b: continue
+        xs = [m[0] * x + m[2] * y + m[4] for x in (b[0], b[2]) for y in (b[1], b[3])]
+        ys = [m[1] * x + m[3] * y + m[5] for x in (b[0], b[2]) for y in (b[1], b[3])]
+        L.append('MASK %d %d %d %.2f %.2f %.2f %.2f' % (cid, d, cd, min(xs), min(ys), max(xs), max(ys)))
 for name, cid in sorted(symbols.items()):
     L.append('CLASS %s %d' % (nm(name), cid))
 open(os.path.join(out, 'scene.txt'), 'w').write('\n'.join(L) + '\n')

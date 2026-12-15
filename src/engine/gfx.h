@@ -12,6 +12,8 @@ struct Vertex {
 	float x, y;       // screen pixels, origin top left
 	float u, v;       // 0..1
 	float r, g, b, a; // multiplier, premultiplied (r,g,b already scaled by a)
+	// added colour (Flash colour transforms' add term), premultiplied: out += (ar,ag,ab) * texel alpha
+	float ar = 0, ag = 0, ab = 0;
 };
 
 // Creates a texture from premultiplied RGBA8 pixels (row major, 4 bytes a texel). Returns an id > 0.

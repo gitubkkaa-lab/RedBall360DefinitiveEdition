@@ -26,9 +26,9 @@ done
 wait
 # the animations before the first level and after the last, a library each
 for d in rb4f_intro rb4f_end; do mkdir -p data/$d/_work; [ -f data/$d/_work/swf.xml ] || cp data/rb4f/_work/swf.xml data/$d/_work/; done
-python3 tools/assets/build_assets.py $SWF data/rb4f_intro --zoom 1.5 --placed-scale --fit-page --morph-max 10 --no-levels --no-sounds \
+python3 tools/assets/build_assets.py $SWF data/rb4f_intro --zoom 1.5 --placed-scale --upscale 3 --fit-page --morph-max 24 --no-levels --no-sounds \
 	--classes - --roots _-Ju._-AZ &
-python3 tools/assets/build_assets.py $SWF data/rb4f_end --zoom 1.5 --placed-scale --fit-page --morph-max 10 --no-levels --no-sounds \
+python3 tools/assets/build_assets.py $SWF data/rb4f_end --zoom 1.5 --placed-scale --upscale 3 --fit-page --morph-max 24 --no-levels --no-sounds \
 	--classes - --roots _-Ju._-Ce &
 wait
 # the launcher's card and the level select, from the main menu and the SelectLevel frame
